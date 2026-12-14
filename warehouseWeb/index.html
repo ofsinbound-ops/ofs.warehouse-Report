@@ -22,6 +22,18 @@
                 }
             }
         }
+		// 監聽瀏覽器上一頁/下一頁快取還原 (bfcache) 與分頁切換，自動隱藏讀取遮罩
+function resetLoadingOverlay() {
+  const overlay = document.getElementById('loadingOverlay') || document.querySelector('[id*="loading"], [class*="loading"]');
+  if (overlay) {
+    overlay.style.display = 'none';
+    overlay.classList.add('hidden');
+  }
+}
+window.addEventListener('pageshow', resetLoadingOverlay);
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible') resetLoadingOverlay();
+});
     </script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
