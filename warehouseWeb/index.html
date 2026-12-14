@@ -14,11 +14,7 @@
     --teal: #0d9488;
     --teal-bg: #f0fdfa;
   }
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
     background: radial-gradient(circle at top right, #eff6ff 0%, #f8fafc 45%, #f1f5f9 100%);
@@ -29,14 +25,10 @@
     justify-content: space-between;
     line-height: 1.5;
   }
-
-  /* Top Header */
   header {
     width: 100%;
     border-bottom: 1px solid rgba(226, 232, 240, 0.9);
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.92);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -50,307 +42,96 @@
     align-items: center;
     justify-content: space-between;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .brand { display: flex; align-items: center; gap: 12px; }
   .brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 36px; height: 36px; border-radius: 10px;
     background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    display: flex; align-items: center; justify-content: center; color: #ffffff;
   }
-  .brand-title {
-    font-weight: 700;
-    font-size: 16px;
-    color: #0f172a;
-  }
-  .brand-sub {
-    font-size: 12px;
-    color: #94a3b8;
-    margin-left: 8px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-  }
+  .brand-title { font-weight: 700; font-size: 16px; color: #0f172a; }
+  .brand-sub { font-size: 12px; color: #94a3b8; margin-left: 8px; font-weight: 600; }
   .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #047857;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    padding: 6px 12px;
-    border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+    color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 12px; border-radius: 999px;
   }
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-  }
-
-  /* Main Area */
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
   main {
-    max-width: 1024px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 48px 24px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    max-width: 1024px; width: 100%; margin: 0 auto; padding: 48px 24px;
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
   }
-  .hero {
-    text-align: center;
-    max-width: 640px;
-    margin: 0 auto 44px auto;
-  }
+  .hero { text-align: center; max-width: 640px; margin: 0 auto 44px auto; }
   .hero-pill {
-    display: inline-block;
-    padding: 4px 14px;
-    border-radius: 999px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    color: #1d4ed8;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    margin-bottom: 14px;
+    display: inline-block; padding: 4px 14px; border-radius: 999px;
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; margin-bottom: 14px;
   }
-  .hero h1 {
-    font-size: 32px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 12px;
-  }
-  .hero p {
-    font-size: 15px;
-    color: var(--text-sub);
-  }
-
-  /* Cards Grid */
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 28px;
-  }
+  .hero h1 { font-size: 32px; font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+  .hero p { font-size: 15px; color: var(--text-sub); }
+  .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
   @media (max-width: 768px) {
-    .cards-grid {
-      grid-template-columns: 1fr;
-    }
-    .brand-sub {
-      display: none;
-    }
+    .cards-grid { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
   }
-
   .portal-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 32px;
-    text-decoration: none;
-    color: inherit;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px;
+    text-decoration: none; color: inherit; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; cursor: pointer;
   }
-  .portal-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 28px -6px rgba(15, 23, 42, 0.09);
-  }
-  .portal-card:active {
-    transform: translateY(-1px) scale(0.992);
-  }
-  .card-taipei:hover {
-    border-color: #60a5fa;
-  }
-  .card-nankan:hover {
-    border-color: #2dd4bf;
-  }
-
-  .card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 24px;
-  }
-  .card-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s, color 0.2s;
-  }
-  .card-taipei .card-icon {
-    background: var(--blue-bg);
-    color: var(--blue);
-  }
-  .card-taipei:hover .card-icon {
-    background: var(--blue);
-    color: #ffffff;
-  }
-  .card-nankan .card-icon {
-    background: var(--teal-bg);
-    color: var(--teal);
-  }
-  .card-nankan:hover .card-icon {
-    background: var(--teal);
-    color: #ffffff;
-  }
-
+  .portal-card:hover { transform: translateY(-4px); box-shadow: 0 18px 28px -6px rgba(15, 23, 42, 0.09); }
+  .card-taipei:hover { border-color: #60a5fa; }
+  .card-nankan:hover { border-color: #2dd4bf; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .card-taipei .card-icon { background: var(--blue-bg); color: var(--blue); }
+  .card-taipei:hover .card-icon { background: var(--blue); color: #ffffff; }
+  .card-nankan .card-icon { background: var(--teal-bg); color: var(--teal); }
+  .card-nankan:hover .card-icon { background: var(--teal); color: #ffffff; }
   .card-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    color: #64748b;
-    background: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #64748b;
+    background: #f1f5f9; padding: 4px 10px; border-radius: 6px;
   }
-  .portal-card h2 {
-    font-size: 21px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 10px;
-    transition: color 0.2s;
-  }
-  .card-taipei:hover h2 {
-    color: #1d4ed8;
-  }
-  .card-nankan:hover h2 {
-    color: #0f766e;
-  }
-  .portal-card p {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 28px;
-    line-height: 1.6;
-  }
-
+  .portal-card h2 { font-size: 21px; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+  .card-taipei:hover h2 { color: #1d4ed8; }
+  .card-nankan:hover h2 { color: #0f766e; }
+  .portal-card p { font-size: 14px; color: #64748b; margin-bottom: 28px; line-height: 1.6; }
   .card-footer {
-    padding-top: 16px;
-    border-top: 1px solid #f1f5f9;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    padding-top: 16px; border-top: 1px solid #f1f5f9;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .card-cta {
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .card-taipei .card-cta {
-    color: var(--blue);
-  }
-  .card-nankan .card-cta {
-    color: var(--teal);
-  }
+  .card-cta { font-size: 14px; font-weight: 700; }
+  .card-taipei .card-cta { color: var(--blue); }
+  .card-nankan .card-cta { color: var(--teal); }
   .card-arrow {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
   }
-  .card-taipei .card-arrow {
-    background: var(--blue-bg);
-    color: var(--blue);
-  }
-  .card-taipei:hover .card-arrow {
-    background: var(--blue);
-    color: #ffffff;
-    transform: translateX(3px);
-  }
-  .card-nankan .card-arrow {
-    background: var(--teal-bg);
-    color: var(--teal);
-  }
-  .card-nankan:hover .card-arrow {
-    background: var(--teal);
-    color: #ffffff;
-    transform: translateX(3px);
-  }
-
-  /* Footer */
-  footer {
-    width: 100%;
-    padding: 24px;
-    text-align: center;
-    font-size: 12px;
-    color: #94a3b8;
-  }
-
-  /* Loading Overlay */
+  .card-taipei .card-arrow { background: var(--blue-bg); color: var(--blue); }
+  .card-taipei:hover .card-arrow { background: var(--blue); color: #ffffff; }
+  .card-nankan .card-arrow { background: var(--teal-bg); color: var(--teal); }
+  .card-nankan:hover .card-arrow { background: var(--teal); color: #ffffff; }
+  footer { width: 100%; padding: 24px; text-align: center; font-size: 12px; color: #94a3b8; }
   #loading-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.28);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index: 50;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px;
   }
-  #loading-overlay.show {
-    display: flex;
-  }
+  #loading-overlay.show { display: flex; }
   .loading-box {
-    background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12);
-    border: 1px solid #f1f5f9;
-    padding: 32px 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    max-width: 320px;
-    width: 100%;
+    background: #ffffff; border-radius: 16px; padding: 32px 40px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    max-width: 320px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12);
   }
   .spinner {
-    width: 42px;
-    height: 42px;
-    border: 4px solid #dbeafe;
-    border-top-color: #2563eb;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin-bottom: 16px;
+    width: 42px; height: 42px; border: 4px solid #dbeafe; border-top-color: #2563eb;
+    border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px;
   }
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  .loading-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 4px;
-  }
-  .loading-sub {
-    font-size: 13px;
-    font-weight: 500;
-    color: #64748b;
-  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .loading-sub { font-size: 13px; font-weight: 500; color: #64748b; }
 </style>
 </head>
 <body>
-
-  <!-- Top Navigation Bar -->
   <header>
     <div class="header-inner">
       <div class="brand">
@@ -371,7 +152,6 @@
     </div>
   </header>
 
-  <!-- Main Portal Content -->
   <main>
     <div class="hero">
       <div class="hero-pill">SYSTEM PORTAL</div>
@@ -379,7 +159,6 @@
       <p>歡迎使用倉庫儲位使用率報表系統，請選擇您要檢視的營運據點以進入對應的報表頁面。</p>
     </div>
 
-    <!-- Two Location Cards -->
     <div class="cards-grid">
       <!-- Card 1: Taipei Port & Bali II -->
       <a href="./taipei/index.html" data-site-name="台北港 / 台北港區（含八里二倉）" class="portal-card card-taipei">
@@ -414,4 +193,65 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
               </svg>
             </div>
-            <span class
+            <span class="card-tag">NANKAN HUB</span>
+          </div>
+          <h2>桃園南崁倉</h2>
+          <p>進入桃園南崁倉儲位使用率報表，檢視 A/B/C/D 區溫層貨架、各走道明細與客戶儲位占用統計。</p>
+        </div>
+        <div class="card-footer">
+          <span class="card-cta">立即進入系統</span>
+          <span class="card-arrow">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <footer>© 2026 東方超捷國際物流 Oriental Freight Services ｜ 倉庫儲位統計入口導覽</footer>
+
+  <div id="loading-overlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div class="loading-title">正在前往系統</div>
+      <div id="loading-site-label" class="loading-sub">載入中...</div>
+    </div>
+  </div>
+
+<script>
+  const overlay = document.getElementById('loading-overlay');
+  const siteLabel = document.getElementById('loading-site-label');
+  let navTimer = null;
+
+  function hideLoadingOverlay() {
+    if (navTimer) {
+      clearTimeout(navTimer);
+      navTimer = null;
+    }
+    overlay.classList.remove('show');
+  }
+
+  window.addEventListener('DOMContentLoaded', hideLoadingOverlay);
+  window.addEventListener('pageshow', hideLoadingOverlay);
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') hideLoadingOverlay();
+  });
+
+  document.querySelectorAll('.portal-card').forEach(card => {
+    card.addEventListener('click', function(e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault();
+      const targetUrl = this.getAttribute('href');
+      const siteName = this.getAttribute('data-site-name') || '系統頁面';
+      siteLabel.textContent = siteName;
+      overlay.classList.add('show');
+      navTimer = setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 180);
+    });
+  });
+</script>
+</body>
+</html>
