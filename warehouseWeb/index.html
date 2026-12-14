@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系統入口導覽 | 營運據點選擇</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts 思源黑體與 Inter 字型，提升商務閱讀質感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- 設定 Tailwind 自訂字型與主題色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+
+    <!-- 背景裝飾性網格與柔和光暈 -->
+    <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-blue-100/60 blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-teal-100/60 blur-3xl"></div>
+    </div>
+
+    <!-- 頂部狀態列 -->
+    <header class="w-full py-5 px-6 sm:px-10 border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- 企業幾何識別圖示 -->
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-slate-900">營運管理入口網</span>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>系統連線正常</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區塊 -->
+    <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-12">
+        <div class="w-full max-w-4xl">
+            
+            <!-- 標題與引導說明 -->
+            <div class="text-center mb-10 sm:mb-14">
+                <span class="inline-block py-1 px-3 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold tracking-wider uppercase mb-3 border border-blue-100">
+                    System Portal
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
+                    系統入口導覽
+                </h1>
+                <p class="text-slate-500 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+                    歡迎使用企業營運系統，請選擇您要前往的營運據點以進入對應的操作介面。
+                </p>
+            </div>
+
+            <!-- 兩個據點選擇卡片按鈕 (RWD 響應式網格：手機單欄，平板與電腦雙欄) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+
+                <!-- 按鈕 1：台北倉 / 台北港區 (導向 ./taipei/index.html) -->
+                <a href="./taipei/index.html" 
+                   onclick="handleNavigation(event, './taipei/index.html', '台北倉 / 台北港區')"
+                   class="group relative flex flex-col justify-between p-7 sm:p-9 bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-500/60 hover:-translate-y-1.5 active:translate-y-0 active:scale-[0.99] transition-all duration-300 ease-out cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-500/20">
+                    
+                    <div>
+                        <!-- 頂部圖示與標籤列 -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-14 h-14 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors duration-300 shadow-inner">
+                                <!-- 港口 / 都會建築圖示 -->
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-mono font-semibold text-slate-400 group-hover:text-blue-600 bg-slate-100 group-hover:bg-blue-50 px-3 py-1 rounded-full transition-colors">
+                                TAIPEI HUB
+                            </span>
+                        </div>
+
+                        <!-- 據點名稱與副標題 -->
+                        <h2 class="text-2xl font-bold text-slate-900 group-hover:text-blue-700 transition-colors mb-2">
+                            台北倉 / 台北港區
+                        </h2>
+                        <p class="text-slate-500 text-sm sm:text-base leading-relaxed mb-8">
+                            進入台北區物流中心與台北港區作業系統，管理進出口排程與區域庫存資訊。
+                        </p>
+                    </div>
+
+                    <!-- 底部行動呼籲列 -->
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-blue-600 font-semibold text-sm sm:text-base">
+                        <span>立即進入系統</span>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-all duration-300 transform group-hover:translate-x-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 按鈕 2：桃園南崁倉 (導向 ./Nankan/index.html) -->
+                <a href="./Nankan/index.html" 
+                   onclick="handleNavigation(event, './Nankan/index.html', '桃園南崁倉')"
+                   class="group relative flex flex-col justify-between p-7 sm:p-9 bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-teal-500/60 hover:-translate-y-1.5 active:translate-y-0 active:scale-[0.99] transition-all duration-300 ease-out cursor-pointer focus:outline-none focus:ring-4 focus:ring-teal-500/20">
+                    
+                    <div>
+                        <!-- 頂部圖示與標籤列 -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-14 h-14 rounded-xl bg-teal-50 text-teal-600 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center transition-colors duration-300 shadow-inner">
+                                <!-- 倉儲物流箱圖示 -->
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-mono font-semibold text-slate-400 group-hover:text-teal-600 bg-slate-100 group-hover:bg-teal-50 px-3 py-1 rounded-full transition-colors">
+                                NANKAN HUB
+                            </span>
+                        </div>
+
+                        <!-- 據點名稱與副標題 -->
+                        <h2 class="text-2xl font-bold text-slate-900 group-hover:text-teal-700 transition-colors mb-2">
+                            桃園南崁倉
+                        </h2>
+                        <p class="text-slate-500 text-sm sm:text-base leading-relaxed mb-8">
+                            進入桃園南崁倉儲配送中心系統，管理北區轉運調度、貨物分揀與出入庫作業。
+                        </p>
+                    </div>
+
+                    <!-- 底部行動呼籲列 -->
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-teal-600 font-semibold text-sm sm:text-base">
+                        <span>立即進入系統</span>
+                        <span class="w-8 h-8 rounded-full bg-teal-50 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center transition-all duration-300 transform group-hover:translate-x-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾資訊 -->
+    <footer class="w-full py-6 px-4 text-center text-slate-400 text-xs sm:text-sm border-t border-slate-200/60 bg-white/50">
+        <p>© 2026 企業營運管理系統 ｜ 請確認您的網路連線環境以確保最佳操作體驗</p>
+    </footer>
+
+    <!-- 轉跳過場提示遮罩 (點擊按鈕後提供即時視覺回饋) -->
+    <div id="redirectOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden items-center justify-center transition-opacity duration-200">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-2xl max-w-xs w-full mx-4 text-center transform transition-all">
+            <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">正在前往系統</h3>
+            <p id="redirectTargetName" class="text-sm text-slate-500 font-medium">載入中...</p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 處理按鈕點擊轉跳與視覺回饋
+         * 使用原生 <a> 標籤確保 SEO 與無障礙支援，同時加上平滑過場動畫提升體驗
+         * @param {Event} event - 點擊事件
+         * @param {string} targetUrl - 目標相對路徑 (./taipei/index.html 或 ./Nankan/index.html)
+         * @param {string} siteName - 顯示於過場提示的據點名稱
+         */
+        function handleNavigation(event, targetUrl, siteName) {
+            // 若使用者按住 Ctrl 或 Cmd 鍵想要開新分頁，則不攔截預設行為
+            if (event.ctrlKey || event.metaKey || event.shiftKey) {
+                return;
+            }
+
+            event.preventDefault();
+            
+            const overlay = document.getElementById('redirectOverlay');
+            const targetNameEl = document.getElementById('redirectTargetName');
+            
+            if (overlay && targetNameEl) {
+                targetNameEl.textContent = siteName;
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            }
+
+            // 短暫延遲 250ms 讓使用者看到點擊回饋動畫後立即轉跳
+            setTimeout(() => {
+                window.location.href = targetUrl;
+            }, 250);
+        }
+    </script>
+</body>
+</html>
