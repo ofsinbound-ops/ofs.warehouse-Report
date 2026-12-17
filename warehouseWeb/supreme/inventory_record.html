@@ -486,7 +486,7 @@
     }
 
     // ---------------------------------------------------------
-    // 序號 / 箱號多筆管理
+    // 序號 / 箱號多筆管理（最新刷的顯示在最上面）
     // ---------------------------------------------------------
     function addSerial() {
       const rawVal = serialInput.value.trim();
@@ -511,10 +511,41 @@
         return;
       }
 
-      serialItems.push(parsed);
+      // ★ 改成 unshift：最新刷的排在最前面
+      serialItems.unshift(parsed);
       renderSerials();
       serialInput.value = "";
       boxInput.focus(); // ➔ 跳到箱號
+    }
+
+    function addBox() {
+      const val = boxInput.value.trim();
+      if (!val) {
+        serialInput.focus();
+        return;
+      }
+
+      const isDuplicate = boxes.some(item => item.toUpperCase() === val.toUpperCase());
+      if (isDuplicate) {
+        triggerDuplicateAlert();
+        showToast(`重複箱號：${val}`, "error");
+        boxInput.value = "";
+        boxInput.focus();
+        return;
+      }
+
+      // ★ 改成 unshift：最新刷的排在最前面
+      boxes.unshift(val);
+
+      // ★ 因為最新的序號現在在 index 0，所以改綁定給 serialItems[0]
+      if (serialItems.length > 0 && !serialItems[0].box) {
+        serialItems[0].box = val;
+        renderSerials();
+      }
+
+      renderBoxes();
+      boxInput.value = "";
+      serialInput.focus(); // ➔ 跳回序號
     }
 
     function addBox() {
