@@ -300,7 +300,7 @@
       <div class="form-group">
         <label for="storage">1. 儲位</label>
         <input type="text" id="storage" placeholder="格式：A01-01-01" autocomplete="off" enterkeyhint="next" style="text-transform: uppercase;" />
-        <div class="error-msg" id="storageError">格式錯誤，請輸入如 A01-01-01（1碼英文 + 2碼數字 - 2碼數字 - 2碼數字）</div>
+        <div class="error-msg" id="storageError">格式錯誤，請輸入如 A01-01-11 或 A01-01-1A（最後一碼可為數字或英文）</div>
       </div>
 
       <div class="form-group">
@@ -350,7 +350,7 @@
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyHjtGthTgFvbTSzk_GgQSR24_si2wTGPtkHF11l5aCcl_jx0ZxTONHURUzR21FY1jr/exec";
 
-    const STORAGE_REGEX = /^[A-Z]\d{2}-\d{2}-\d{2}$/;
+    const STORAGE_REGEX = /^[A-Z]\d{2}-\d{2}-\d[A-Z0-9]$/;
     const serialItems = []; // 每筆為 { serial: string, dc: string, box: string }
     const boxes = [];
     let audioCtx = null;
