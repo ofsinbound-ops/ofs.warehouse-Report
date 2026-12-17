@@ -324,7 +324,7 @@
           <input type="text" id="serialInput" placeholder="掃描或輸入序號後按加入" autocomplete="off" />
           <button type="button" class="btn-add" onclick="addSerial()">＋ 加入</button>
         </div>
-        <div class="helper">提示：支援條碼槍掃描自動 Enter 加入，重複掃描會震動並發出警告音</div>
+        <div class="helper">提示：掃描跳轉順序為 儲位 → 貨號 → 產地 → 批號 ⇄ 序號；重複掃描會震動並發出警告音</div>
         <div class="tags-area" id="serialTags"></div>
       </div>
 
@@ -338,7 +338,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ★ 請將下方網址換成你部署的 Google Apps Script 網頁應用程式網址
+    // ★ 請將下方網址換成你部署的 Google Apps Script 網頁應用程式網址（結尾為 /exec）
     const GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
 
     const STORAGE_REGEX = /^[A-Z]\d{2}-\d{2}-\d{2}$/;
@@ -413,11 +413,14 @@
     }
 
     // ---------------------------------------------------------
-    // 儲位與貨號欄位監聽
+    // 欄位元素與游標跳轉規則：儲位 → 貨號 → 產地 → 批號 ⇄ 序號
     // ---------------------------------------------------------
     const storageInput = document.getElementById("storage");
     const storageError = document.getElementById("storageError");
     const skuInput = document.getElementById("sku");
+    const originInput = document.getElementById("origin");
+    const batchInput = document.getElementById("batchInput");
+    const serialInput = document.getElementById("serialInput");
 
     storageInput.addEventListener("input", function () {
       this.value = this.value.toUpperCase();
@@ -429,7 +432,19 @@
 
     storageInput.addEventListener("blur", validateStorage);
 
-    // 貨號離開輸入框或按 Enter 時，自動去除開頭 1P
+    // 1. 儲位：按 Enter 檢查格式，正確則跳到「貨號」
+    storageInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (validateStorage() && this.value.trim() !== "") {
+          skuInput.focus();
+        } else {
+          showToast("儲位格式錯誤，請檢查", "error");
+        }
+      }
+    });
+
+    // 貨號離開輸入框時自動去除開頭 1P
     skuInput.addEventListener("blur", function () {
       const cleaned = cleanSku(this.value);
       if (cleaned !== this.value.trim()) {
@@ -438,11 +453,36 @@
       }
     });
 
+    // 2. 貨號：按 Enter 自動去除開頭 1P，然後跳到「產地」
     skuInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
         this.value = cleanSku(this.value);
-        document.getElementById("origin").focus();
+        originInput.focus();
+      }
+    });
+
+    // 3. 產地：按 Enter 跳到「批號」
+    originInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        batchInput.focus();
+      }
+    });
+
+    // 4. 批號 Enter 事件
+    batchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addBatch();
+      }
+    });
+
+    // 5. 序號 Enter 事件
+    serialInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addSerial();
       }
     });
 
@@ -462,52 +502,43 @@
     // ---------------------------------------------------------
     // 批號 / 序號多筆管理
     // ---------------------------------------------------------
-    document.getElementById("batchInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addBatch();
-      }
-    });
-
-    document.getElementById("serialInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addSerial();
-      }
-    });
-
     function addBatch(valueOverride = null) {
-      const input = document.getElementById("batchInput");
-      const val = (valueOverride !== null ? valueOverride : input.value).trim();
-      if (!val) return;
+      const val = (valueOverride !== null ? valueOverride : batchInput.value).trim();
+      if (!val) {
+        if (valueOverride === null) serialInput.focus();
+        return;
+      }
 
       const isDuplicate = batches.some(item => item.toUpperCase() === val.toUpperCase());
       if (isDuplicate) {
         if (valueOverride === null) {
           triggerDuplicateAlert();
           showToast(`重複批號：${val}`, "error");
-          input.value = "";
-          input.focus();
+          batchInput.value = "";
+          batchInput.focus();
         }
         return;
       }
 
       batches.push(val);
-      if (valueOverride === null) {
-        input.value = "";
-        input.focus();
-      }
       renderBatches();
+
+      if (valueOverride === null) {
+        batchInput.value = "";
+        serialInput.focus(); // ➔ 跳到序號
+      }
     }
 
     function addSerial() {
-      const input = document.getElementById("serialInput");
-      const rawVal = input.value.trim();
-      if (!rawVal) return;
+      const rawVal = serialInput.value.trim();
+      if (!rawVal) {
+        batchInput.focus();
+        return;
+      }
 
       const parsed = parseSerialCode(rawVal);
       if (!parsed.serial) {
-        input.value = "";
+        serialInput.value = "";
         return;
       }
 
@@ -516,8 +547,8 @@
       if (isDuplicate) {
         triggerDuplicateAlert();
         showToast(`重複序號：${parsed.serial}`, "error");
-        input.value = "";
-        input.focus();
+        serialInput.value = "";
+        serialInput.focus(); // 重複時停在序號欄方便重刷
         return;
       }
 
@@ -528,9 +559,9 @@
         addBatch(parsed.lot);
       }
 
-      input.value = "";
-      input.focus();
       renderSerials();
+      serialInput.value = "";
+      batchInput.focus(); // ➔ 跳回批號
     }
 
     function removeBatch(index) {
@@ -592,14 +623,15 @@
       storageInput.classList.remove("invalid");
       storageError.classList.remove("show");
       skuInput.value = "";
-      document.getElementById("origin").value = "";
-      document.getElementById("batchInput").value = "";
-      document.getElementById("serialInput").value = "";
+      originInput.value = "";
+      batchInput.value = "";
+      serialInput.value = "";
       batches.length = 0;
       serialItems.length = 0;
       renderBatches();
       renderSerials();
       showToast("已全部清空");
+      storageInput.focus();
     }
 
     async function submitData() {
@@ -618,10 +650,10 @@
       // 送出前確保貨號已去除 1P，且輸入框內剩餘的批號/序號也納入
       const sku = cleanSku(skuInput.value);
       skuInput.value = sku;
-      if (document.getElementById("batchInput").value.trim()) addBatch();
-      if (document.getElementById("serialInput").value.trim()) addSerial();
+      if (batchInput.value.trim()) addBatch();
+      if (serialInput.value.trim()) addSerial();
 
-      const origin = document.getElementById("origin").value.trim();
+      const origin = originInput.value.trim();
 
       if (GAS_URL === "https://script.google.com/macros/s/AKfycby6cw9GDkkDnulqDMtsBVf7m2MCZ0nNTjNhZCFpa8DAbmUZNWV_FKLw-e6d3itfHhel/exec") {
         showToast("請先在 HTML 中填入 GAS 網址", "error");
@@ -656,8 +688,9 @@
         serialItems.length = 0;
         renderBatches();
         renderSerials();
-        document.getElementById("batchInput").value = "";
-        document.getElementById("serialInput").value = "";
+        batchInput.value = "";
+        serialInput.value = "";
+        batchInput.focus();
       } catch (err) {
         showToast("傳送失敗，請檢查網路", "error");
         console.error(err);
