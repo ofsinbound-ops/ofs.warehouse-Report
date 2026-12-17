@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>儲位與序號記錄工具</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --tag-bg: #e0f2fe;
+      --tag-text: #0369a1;
+      --tag-sn-bg: #fef3c7;
+      --tag-sn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 20px 0;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .count-badge {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input[type="text"].invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .multi-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .multi-input-row input {
+      flex: 1;
+    }
+
+    .btn-add {
+      padding: 0 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-add:active {
+      opacity: 0.85;
+    }
+
+    .tags-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      min-height: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    .tag-batch {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+    }
+
+    .tag-serial {
+      background: var(--tag-sn-bg);
+      color: var(--tag-sn-text);
+    }
+
+    .tag button {
+      border: none;
+      background: rgba(0, 0, 0, 0.1);
+      color: inherit;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-submit:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-submit:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-clear {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      background: #1e293b;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    .helper {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>儲位與序號記錄</h1>
+      <p class="subtitle">輸入完成後將自動寫入 Google 試算表</p>
+
+      <div class="form-group">
+        <label for="storage">1. 儲位</label>
+        <input type="text" id="storage" placeholder="格式：A01-01-01" autocomplete="off" style="text-transform: uppercase;" />
+        <div class="error-msg" id="storageError">格式錯誤，請輸入如 A01-01-01（1碼英文 + 2碼數字 - 2碼數字 - 2碼數字）</div>
+      </div>
+
+      <div class="form-group">
+        <label for="sku">2. 貨號</label>
+        <input type="text" id="sku" placeholder="請輸入或掃描貨號" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="origin">3. 產地</label>
+        <input type="text" id="origin" placeholder="例如：TW、CN、JP" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="batchInput">
+          <span>4. 批號（可多筆）</span>
+          <span class="count-badge" id="batchCount">0 筆</span>
+        </label>
+        <div class="multi-input-row">
+          <input type="text" id="batchInput" placeholder="輸入或掃描批號後按加入" autocomplete="off" />
+          <button type="button" class="btn-add" onclick="addTag('batch')">＋ 加入</button>
+        </div>
+        <div class="tags-area" id="batchTags"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="serialInput">
+          <span>5. 序號（可多筆，自動防重複）</span>
+          <span class="count-badge" id="serialCount">0 筆</span>
+        </label>
+        <div class="multi-input-row">
+          <input type="text" id="serialInput" placeholder="輸入或掃描序號後按加入" autocomplete="off" />
+          <button type="button" class="btn-add" onclick="addTag('serial')">＋ 加入</button>
+        </div>
+        <div class="helper">提示：支援條碼槍掃描後自動 Enter 加入，重複掃描會震動並發出警告音</div>
+        <div class="tags-area" id="serialTags"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-submit" id="submitBtn" onclick="submitData()">送出記錄到試算表</button>
+        <button type="button" class="btn-clear" onclick="clearAll()">全部清空</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ★ 請將下方網址換成你部署的 Google Apps Script 網頁應用程式網址
+    const GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+
+    const STORAGE_REGEX = /^[A-Z]\d{2}-\d{2}-\d{2}$/;
+    const batches = [];
+    const serials = [];
+    let audioCtx = null;
+
+    // 產生警告音效 (兩聲短促低音 Beep-Beep) + 手機震動
+    function triggerDuplicateAlert() {
+      // 1. 手機震動 (Android 支援；iOS Safari 不支援但會安全略過)
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate([150, 80, 150]);
+      }
+
+      // 2. 警告音效 (使用 Web Audio API，不需外部音檔)
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        // 播放兩聲警告音
+        [0, 0.18].forEach((offset) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth"; // 較明顯的警示音色
+          osc.frequency.setValueAtTime(320, now + offset);
+          gain.gain.setValueAtTime(0.2, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.14);
+        });
+      } catch (e) {
+        console.warn("無法播放警告音效:", e);
+      }
+    }
+
+    const storageInput = document.getElementById("storage");
+    const storageError = document.getElementById("storageError");
+
+    // 儲位輸入自動轉大寫並即時清除錯誤狀態
+    storageInput.addEventListener("input", function () {
+      this.value = this.value.toUpperCase();
+      if (STORAGE_REGEX.test(this.value.trim()) || this.value.trim() === "") {
+        this.classList.remove("invalid");
+        storageError.classList.remove("show");
+      }
+    });
+
+    // 離開儲位輸入框時檢查格式
+    storageInput.addEventListener("blur", function () {
+      validateStorage();
+    });
+
+    function validateStorage() {
+      const val = storageInput.value.trim().toUpperCase();
+      storageInput.value = val;
+      if (val && !STORAGE_REGEX.test(val)) {
+        storageInput.classList.add("invalid");
+        storageError.classList.add("show");
+        return false;
+      }
+      storageInput.classList.remove("invalid");
+      storageError.classList.remove("show");
+      return true;
+    }
+
+    // 支援按 Enter 自動加入標籤
+    document.getElementById("batchInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTag("batch");
+      }
+    });
+
+    document.getElementById("serialInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTag("serial");
+      }
+    });
+
+    function addTag(type) {
+      const input = document.getElementById(type === "batch" ? "batchInput" : "serialInput");
+      const val = input.value.trim();
+      if (!val) return;
+
+      const list = type === "batch" ? batches : serials;
+
+      // 防止重複掃描 (忽略大小寫比對)
+      const isDuplicate = list.some(item => item.toUpperCase() === val.toUpperCase());
+      if (isDuplicate) {
+        triggerDuplicateAlert();
+        showToast(type === "serial" ? `重複序號：${val}` : `重複批號：${val}`, "error");
+        input.value = "";
+        input.focus();
+        return;
+      }
+
+      list.push(val);
+      input.value = "";
+      input.focus();
+      renderTags(type);
+    }
+
+    function removeTag(type, index) {
+      const list = type === "batch" ? batches : serials;
+      list.splice(index, 1);
+      renderTags(type);
+    }
+
+    function renderTags(type) {
+      const list = type === "batch" ? batches : serials;
+      const container = document.getElementById(type === "batch" ? "batchTags" : "serialTags");
+      const countEl = document.getElementById(type === "batch" ? "batchCount" : "serialCount");
+
+      countEl.textContent = list.length + " 筆";
+      container.innerHTML = "";
+
+      list.forEach((item, idx) => {
+        const tag = document.createElement("span");
+        tag.className = "tag " + (type === "batch" ? "tag-batch" : "tag-serial");
+        tag.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" aria-label="刪除" onclick="removeTag('${type}', ${idx})">×</button>`;
+        container.appendChild(tag);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+
+    function showToast(msg, type = "") {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast show " + type;
+      setTimeout(() => {
+        toast.className = "toast";
+      }, 2600);
+    }
+
+    function clearAll() {
+      storageInput.value = "";
+      storageInput.classList.remove("invalid");
+      storageError.classList.remove("show");
+      document.getElementById("sku").value = "";
+      document.getElementById("origin").value = "";
+      document.getElementById("batchInput").value = "";
+      document.getElementById("serialInput").value = "";
+      batches.length = 0;
+      serials.length = 0;
+      renderTags("batch");
+      renderTags("serial");
+      showToast("已全部清空");
+    }
+
+    async function submitData() {
+      // 送出前先檢查儲位格式
+      const storage = storageInput.value.trim().toUpperCase();
+      if (!storage) {
+        showToast("請輸入儲位", "error");
+        storageInput.focus();
+        return;
+      }
+      if (!validateStorage()) {
+        showToast("儲位格式錯誤，請檢查", "error");
+        storageInput.focus();
+        return;
+      }
+
+      // 如果輸入框裡還有字沒按「加入」，送出時順便幫使用者檢查並加入
+      if (document.getElementById("batchInput").value.trim()) addTag("batch");
+      if (document.getElementById("serialInput").value.trim()) addTag("serial");
+
+      const sku = document.getElementById("sku").value.trim();
+      const origin = document.getElementById("origin").value.trim();
+
+      if (GAS_URL === "https://script.google.com/macros/s/AKfycbyDUf-lvAVyrpx1qVSJtEDqrJp_7aO6ltzEMLsJZAiUxLt_qRzvoNa-JvVPxWbetRVy/exec") {
+        showToast("請先在 HTML 中填入 GAS 網址", "error");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "傳送中...";
+
+      const payload = { storage, sku, origin, batches, serials };
+
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        showToast("已成功寫入試算表！", "success");
+
+        // 預設清空批號與序號，保留儲位/貨號/產地方便連續記錄
+        batches.length = 0;
+        serials.length = 0;
+        renderTags("batch");
+        renderTags("serial");
+        document.getElementById("batchInput").value = "";
+        document.getElementById("serialInput").value = "";
+      } catch (err) {
+        showToast("傳送失敗，請檢查網路", "error");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "送出記錄到試算表";
+      }
+    }
+  </script>
+</body>
+</html>
