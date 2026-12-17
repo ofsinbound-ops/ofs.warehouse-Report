@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>儲位與序號記錄工具</title>
+  <title>儲位與序號記錄工具（含條碼解析）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -161,7 +161,7 @@
       gap: 6px;
       padding: 8px 12px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 500;
       word-break: break-all;
     }
@@ -174,6 +174,12 @@
     .tag-serial {
       background: var(--tag-sn-bg);
       color: var(--tag-sn-text);
+    }
+
+    .tag-meta {
+      font-size: 0.78rem;
+      opacity: 0.8;
+      margin-left: 2px;
     }
 
     .tag button {
@@ -190,6 +196,7 @@
       justify-content: center;
       cursor: pointer;
       padding: 0;
+      margin-left: 2px;
     }
 
     .actions {
@@ -278,7 +285,7 @@
   <div class="container">
     <div class="card">
       <h1>儲位與序號記錄</h1>
-      <p class="subtitle">輸入完成後將自動寫入 Google 試算表</p>
+      <p class="subtitle">自動去除 1P / S 前綴、提取 D/C 與批號並寫入試算表</p>
 
       <div class="form-group">
         <label for="storage">1. 儲位</label>
@@ -287,7 +294,7 @@
       </div>
 
       <div class="form-group">
-        <label for="sku">2. 貨號</label>
+        <label for="sku">2. 貨號（自動去除開頭 1P）</label>
         <input type="text" id="sku" placeholder="請輸入或掃描貨號" autocomplete="off" />
       </div>
 
@@ -303,21 +310,21 @@
         </label>
         <div class="multi-input-row">
           <input type="text" id="batchInput" placeholder="輸入或掃描批號後按加入" autocomplete="off" />
-          <button type="button" class="btn-add" onclick="addTag('batch')">＋ 加入</button>
+          <button type="button" class="btn-add" onclick="addBatch()">＋ 加入</button>
         </div>
         <div class="tags-area" id="batchTags"></div>
       </div>
 
       <div class="form-group">
         <label for="serialInput">
-          <span>5. 序號（可多筆，自動防重複）</span>
+          <span>5. 序號（自動去 S、解析 D/C 與防重複）</span>
           <span class="count-badge" id="serialCount">0 筆</span>
         </label>
         <div class="multi-input-row">
-          <input type="text" id="serialInput" placeholder="輸入或掃描序號後按加入" autocomplete="off" />
-          <button type="button" class="btn-add" onclick="addTag('serial')">＋ 加入</button>
+          <input type="text" id="serialInput" placeholder="掃描或輸入序號後按加入" autocomplete="off" />
+          <button type="button" class="btn-add" onclick="addSerial()">＋ 加入</button>
         </div>
-        <div class="helper">提示：支援條碼槍掃描後自動 Enter 加入，重複掃描會震動並發出警告音</div>
+        <div class="helper">提示：支援條碼槍掃描自動 Enter 加入，重複掃描會震動並發出警告音</div>
         <div class="tags-area" id="serialTags"></div>
       </div>
 
@@ -336,37 +343,65 @@
 
     const STORAGE_REGEX = /^[A-Z]\d{2}-\d{2}-\d{2}$/;
     const batches = [];
-    const serials = [];
+    const serialItems = []; // 每筆為 { serial: string, dc: string, lot: string }
     let audioCtx = null;
 
-    // 產生警告音效 (兩聲短促低音 Beep-Beep) + 手機震動
+    // ---------------------------------------------------------
+    // 條碼解析核心函式 (1P / S 去前綴 + D/C、批號提取)
+    // ---------------------------------------------------------
+    function cleanSku(raw) {
+      let s = (raw || "").trim();
+      if (/^1P/i.test(s)) {
+        s = s.substring(2);
+      }
+      return s;
+    }
+
+    function parseSerialCode(raw) {
+      let clean = (raw || "").trim();
+      // 去掉開頭第一個 S (不分大小寫)
+      if (/^S/i.test(clean)) {
+        clean = clean.substring(1);
+      }
+
+      let dc = "";
+      let lot = "";
+
+      // 若條碼本身含有明顯標記（例如 D/C:2401 或 LOT:ABC123），自動提取
+      const dcMatch = clean.match(/D\/?C[:\s-]*([A-Z0-9]+)/i);
+      if (dcMatch) dc = dcMatch[1];
+
+      const lotMatch = clean.match(/LOT(?:\s*NO)?[:\s-]*([A-Z0-9]+)/i);
+      if (lotMatch) lot = lotMatch[1];
+
+      // 如果有固定位置的 D/C 或批號切片規則，可在此處調整：
+      // 例如：if (!dc && clean.length >= 10) dc = clean.substring(4, 8);
+
+      return { serial: clean, dc, lot };
+    }
+
+    // ---------------------------------------------------------
+    // 警告音效 + 手機震動
+    // ---------------------------------------------------------
     function triggerDuplicateAlert() {
-      // 1. 手機震動 (Android 支援；iOS Safari 不支援但會安全略過)
       if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
         navigator.vibrate([150, 80, 150]);
       }
 
-      // 2. 警告音效 (使用 Web Audio API，不需外部音檔)
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
 
         const now = audioCtx.currentTime;
-        // 播放兩聲警告音
         [0, 0.18].forEach((offset) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "sawtooth"; // 較明顯的警示音色
+          osc.type = "sawtooth";
           osc.frequency.setValueAtTime(320, now + offset);
           gain.gain.setValueAtTime(0.2, now + offset);
           gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
-
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now + offset);
@@ -377,10 +412,13 @@
       }
     }
 
+    // ---------------------------------------------------------
+    // 儲位與貨號欄位監聽
+    // ---------------------------------------------------------
     const storageInput = document.getElementById("storage");
     const storageError = document.getElementById("storageError");
+    const skuInput = document.getElementById("sku");
 
-    // 儲位輸入自動轉大寫並即時清除錯誤狀態
     storageInput.addEventListener("input", function () {
       this.value = this.value.toUpperCase();
       if (STORAGE_REGEX.test(this.value.trim()) || this.value.trim() === "") {
@@ -389,9 +427,23 @@
       }
     });
 
-    // 離開儲位輸入框時檢查格式
-    storageInput.addEventListener("blur", function () {
-      validateStorage();
+    storageInput.addEventListener("blur", validateStorage);
+
+    // 貨號離開輸入框或按 Enter 時，自動去除開頭 1P
+    skuInput.addEventListener("blur", function () {
+      const cleaned = cleanSku(this.value);
+      if (cleaned !== this.value.trim()) {
+        this.value = cleaned;
+        showToast("已自動去除貨號前綴 1P");
+      }
+    });
+
+    skuInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        this.value = cleanSku(this.value);
+        document.getElementById("origin").focus();
+      }
     });
 
     function validateStorage() {
@@ -407,68 +459,121 @@
       return true;
     }
 
-    // 支援按 Enter 自動加入標籤
+    // ---------------------------------------------------------
+    // 批號 / 序號多筆管理
+    // ---------------------------------------------------------
     document.getElementById("batchInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
-        addTag("batch");
+        addBatch();
       }
     });
 
     document.getElementById("serialInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
-        addTag("serial");
+        addSerial();
       }
     });
 
-    function addTag(type) {
-      const input = document.getElementById(type === "batch" ? "batchInput" : "serialInput");
-      const val = input.value.trim();
+    function addBatch(valueOverride = null) {
+      const input = document.getElementById("batchInput");
+      const val = (valueOverride !== null ? valueOverride : input.value).trim();
       if (!val) return;
 
-      const list = type === "batch" ? batches : serials;
+      const isDuplicate = batches.some(item => item.toUpperCase() === val.toUpperCase());
+      if (isDuplicate) {
+        if (valueOverride === null) {
+          triggerDuplicateAlert();
+          showToast(`重複批號：${val}`, "error");
+          input.value = "";
+          input.focus();
+        }
+        return;
+      }
 
-      // 防止重複掃描 (忽略大小寫比對)
-      const isDuplicate = list.some(item => item.toUpperCase() === val.toUpperCase());
+      batches.push(val);
+      if (valueOverride === null) {
+        input.value = "";
+        input.focus();
+      }
+      renderBatches();
+    }
+
+    function addSerial() {
+      const input = document.getElementById("serialInput");
+      const rawVal = input.value.trim();
+      if (!rawVal) return;
+
+      const parsed = parseSerialCode(rawVal);
+      if (!parsed.serial) {
+        input.value = "";
+        return;
+      }
+
+      // 防重複比對 (以去 S 後的序號為準)
+      const isDuplicate = serialItems.some(item => item.serial.toUpperCase() === parsed.serial.toUpperCase());
       if (isDuplicate) {
         triggerDuplicateAlert();
-        showToast(type === "serial" ? `重複序號：${val}` : `重複批號：${val}`, "error");
+        showToast(`重複序號：${parsed.serial}`, "error");
         input.value = "";
         input.focus();
         return;
       }
 
-      list.push(val);
+      serialItems.push(parsed);
+
+      // 如果有從序號解析出批號，自動加入批號區（不重複加入）
+      if (parsed.lot) {
+        addBatch(parsed.lot);
+      }
+
       input.value = "";
       input.focus();
-      renderTags(type);
+      renderSerials();
     }
 
-    function removeTag(type, index) {
-      const list = type === "batch" ? batches : serials;
-      list.splice(index, 1);
-      renderTags(type);
+    function removeBatch(index) {
+      batches.splice(index, 1);
+      renderBatches();
     }
 
-    function renderTags(type) {
-      const list = type === "batch" ? batches : serials;
-      const container = document.getElementById(type === "batch" ? "batchTags" : "serialTags");
-      const countEl = document.getElementById(type === "batch" ? "batchCount" : "serialCount");
+    function removeSerial(index) {
+      serialItems.splice(index, 1);
+      renderSerials();
+    }
 
-      countEl.textContent = list.length + " 筆";
+    function renderBatches() {
+      const container = document.getElementById("batchTags");
+      document.getElementById("batchCount").textContent = batches.length + " 筆";
       container.innerHTML = "";
-
-      list.forEach((item, idx) => {
+      batches.forEach((item, idx) => {
         const tag = document.createElement("span");
-        tag.className = "tag " + (type === "batch" ? "tag-batch" : "tag-serial");
-        tag.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" aria-label="刪除" onclick="removeTag('${type}', ${idx})">×</button>`;
+        tag.className = "tag tag-batch";
+        tag.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" aria-label="刪除" onclick="removeBatch(${idx})">×</button>`;
+        container.appendChild(tag);
+      });
+    }
+
+    function renderSerials() {
+      const container = document.getElementById("serialTags");
+      document.getElementById("serialCount").textContent = serialItems.length + " 筆";
+      container.innerHTML = "";
+      serialItems.forEach((item, idx) => {
+        const metaParts = [];
+        if (item.dc) metaParts.push(`D/C:${item.dc}`);
+        if (item.lot) metaParts.push(`LOT:${item.lot}`);
+        const metaHtml = metaParts.length ? `<span class="tag-meta">(${escapeHtml(metaParts.join(" / "))})</span>` : "";
+
+        const tag = document.createElement("span");
+        tag.className = "tag tag-serial";
+        tag.innerHTML = `<span>${escapeHtml(item.serial)}${metaHtml}</span><button type="button" aria-label="刪除" onclick="removeSerial(${idx})">×</button>`;
         container.appendChild(tag);
       });
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, function (m) {
+      return String(str).replace(/[&<>"']/g, function (m) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
       });
     }
@@ -486,19 +591,18 @@
       storageInput.value = "";
       storageInput.classList.remove("invalid");
       storageError.classList.remove("show");
-      document.getElementById("sku").value = "";
+      skuInput.value = "";
       document.getElementById("origin").value = "";
       document.getElementById("batchInput").value = "";
       document.getElementById("serialInput").value = "";
       batches.length = 0;
-      serials.length = 0;
-      renderTags("batch");
-      renderTags("serial");
+      serialItems.length = 0;
+      renderBatches();
+      renderSerials();
       showToast("已全部清空");
     }
 
     async function submitData() {
-      // 送出前先檢查儲位格式
       const storage = storageInput.value.trim().toUpperCase();
       if (!storage) {
         showToast("請輸入儲位", "error");
@@ -511,11 +615,12 @@
         return;
       }
 
-      // 如果輸入框裡還有字沒按「加入」，送出時順便幫使用者檢查並加入
-      if (document.getElementById("batchInput").value.trim()) addTag("batch");
-      if (document.getElementById("serialInput").value.trim()) addTag("serial");
+      // 送出前確保貨號已去除 1P，且輸入框內剩餘的批號/序號也納入
+      const sku = cleanSku(skuInput.value);
+      skuInput.value = sku;
+      if (document.getElementById("batchInput").value.trim()) addBatch();
+      if (document.getElementById("serialInput").value.trim()) addSerial();
 
-      const sku = document.getElementById("sku").value.trim();
       const origin = document.getElementById("origin").value.trim();
 
       if (GAS_URL === "https://script.google.com/macros/s/AKfycbyDUf-lvAVyrpx1qVSJtEDqrJp_7aO6ltzEMLsJZAiUxLt_qRzvoNa-JvVPxWbetRVy/exec") {
@@ -527,7 +632,14 @@
       btn.disabled = true;
       btn.textContent = "傳送中...";
 
-      const payload = { storage, sku, origin, batches, serials };
+      const payload = {
+        storage,
+        sku,
+        origin,
+        batches,
+        serialItems,
+        serials: serialItems.map(i => i.serial)
+      };
 
       try {
         await fetch(GAS_URL, {
@@ -541,9 +653,9 @@
 
         // 預設清空批號與序號，保留儲位/貨號/產地方便連續記錄
         batches.length = 0;
-        serials.length = 0;
-        renderTags("batch");
-        renderTags("serial");
+        serialItems.length = 0;
+        renderBatches();
+        renderSerials();
         document.getElementById("batchInput").value = "";
         document.getElementById("serialInput").value = "";
       } catch (err) {
