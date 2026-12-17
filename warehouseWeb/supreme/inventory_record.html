@@ -199,6 +199,16 @@
       margin-left: 2px;
     }
 
+    /* 讓箱號區一排只顯示一個且滿版對齊 */
+    #boxTags {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #boxTags .tag {
+      justify-content: space-between;
+    }
+
     .actions {
       display: flex;
       flex-direction: column;
@@ -278,14 +288,6 @@
       font-size: 0.82rem;
       color: var(--muted);
       margin-top: 6px;
-    }
-	#boxTags {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    #boxTags .tag {
-      justify-content: space-between;
     }
   </style>
 </head>
@@ -519,7 +521,7 @@
         return;
       }
 
-      // ★ 改成 unshift：最新刷的排在最前面
+      // 最新刷的排在最前面
       serialItems.unshift(parsed);
       renderSerials();
       serialInput.value = "";
@@ -542,40 +544,10 @@
         return;
       }
 
-      // ★ 改成 unshift：最新刷的排在最前面
-      boxes.unshift(val);
-
-      // ★ 因為最新的序號現在在 index 0，所以改綁定給 serialItems[0]
-      if (serialItems.length > 0 && !serialItems[0].box) {
-        serialItems[0].box = val;
-        renderSerials();
-      }
-
-      renderBoxes();
-      boxInput.value = "";
-      serialInput.focus(); // ➔ 跳回序號
-    }
-
-    function addBox() {
-      const val = boxInput.value.trim();
-      if (!val) {
-        serialInput.focus();
-        return;
-      }
-
-      const isDuplicate = boxes.some(item => item.toUpperCase() === val.toUpperCase());
-      if (isDuplicate) {
-        triggerDuplicateAlert();
-        showToast(`重複箱號：${val}`, "error");
-        boxInput.value = "";
-        boxInput.focus();
-        return;
-      }
-
       // 最新的箱號排在最上面
       boxes.unshift(val);
 
-      // ★ 更保險的綁定法：從最上面 (index 0) 開始找「第一筆還沒綁定箱號的序號」
+      // 從最上面 (index 0) 開始找「第一筆還沒綁定箱號的序號」
       const targetSerial = serialItems.find(item => !item.box);
       if (targetSerial) {
         targetSerial.box = val;
@@ -585,7 +557,6 @@
       renderBoxes();
       boxInput.value = "";
       serialInput.focus(); // ➔ 跳回序號
-    }
     }
 
     function removeSerial(index) {
