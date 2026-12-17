@@ -572,17 +572,20 @@
         return;
       }
 
-      boxes.push(val);
+      // 最新的箱號排在最上面
+      boxes.unshift(val);
 
-      // 將這個箱號綁定給最新一筆還沒填箱號的序號
-      if (serialItems.length > 0 && !serialItems[serialItems.length - 1].box) {
-        serialItems[serialItems.length - 1].box = val;
+      // ★ 更保險的綁定法：從最上面 (index 0) 開始找「第一筆還沒綁定箱號的序號」
+      const targetSerial = serialItems.find(item => !item.box);
+      if (targetSerial) {
+        targetSerial.box = val;
         renderSerials();
       }
 
       renderBoxes();
       boxInput.value = "";
       serialInput.focus(); // ➔ 跳回序號
+    }
     }
 
     function removeSerial(index) {
