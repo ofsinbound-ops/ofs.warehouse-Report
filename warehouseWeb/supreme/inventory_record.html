@@ -552,6 +552,15 @@
         return;
       }
 
+      // ★ 核心修改：如果序號本身沒有 D/C，就取「最新一筆批號的前 4 碼」作為 D/C
+      if (!parsed.dc && batches.length > 0) {
+        const latestBatch = batches[batches.length - 1];
+        parsed.dc = latestBatch.substring(0, 4);
+        if (!parsed.lot) {
+          parsed.lot = latestBatch; // 順便把對應的批號綁定到這筆序號上
+        }
+      }
+
       serialItems.push(parsed);
 
       // 如果有從序號解析出批號，自動加入批號區（不重複加入）
