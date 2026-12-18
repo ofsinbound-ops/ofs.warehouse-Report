@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISO 9001:2015 文件導覽中心</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient-1: #f4f7fb;
+      --bg-gradient-2: #e6eef8;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #1d4ed8;       /* 一階 藍 */
+      --primary-bg: rgba(29, 78, 216, 0.08);
+      --secondary: #0f766e;     /* 二階 青綠 */
+      --secondary-bg: rgba(15, 118, 110, 0.09);
+      --tertiary: #b45309;      /* 三階 琥珀橘 */
+      --tertiary-bg: rgba(180, 83, 9, 0.09);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 28px;
+      padding: 32px 32px 28px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 頂部時間與返回列 */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--primary);
+      border-color: rgba(29, 78, 216, 0.35);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      padding: 10px 18px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.88rem;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .status-value {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 標題區 */
+    .header {
+      text-align: center;
+      margin: 16px 0 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: var(--primary-bg);
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.96rem;
+      color: var(--text-subtle);
+    }
+
+    /* 搜尋與篩選控制列 */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .tab-btn.active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .tab-btn.active[data-filter="L1"] {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active[data-filter="L2"] {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .tab-btn.active[data-filter="L3"] {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+
+    /* 階層區塊 */
+    .tier-section {
+      margin-bottom: 32px;
+    }
+
+    .tier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .tier-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tier-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .tier-pill.L1 { background: var(--primary-bg); color: var(--primary); }
+    .tier-pill.L2 { background: var(--secondary-bg); color: var(--secondary); }
+    .tier-pill.L3 { background: var(--tertiary-bg); color: var(--tertiary); }
+
+    .tier-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .tier-count {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+    }
+
+    /* 文件卡片網格 */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .doc-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .doc-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-left-width: 5px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .doc-card.L1 { border-left-color: var(--primary); }
+    .doc-card.L2 { border-left-color: var(--secondary); }
+    .doc-card.L3 { border-left-color: var(--tertiary); }
+
+    .doc-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .doc-card.L1:hover { border-color: rgba(29, 78, 216, 0.45); }
+    .doc-card.L2:hover { border-color: rgba(15, 118, 110, 0.45); }
+    .doc-card.L3:hover { border-color: rgba(180, 83, 9, 0.45); }
+
+    .doc-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .doc-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .doc-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+    }
+
+    .doc-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .doc-filename {
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .doc-card.L1 .doc-btn { color: var(--primary); }
+    .doc-card.L2 .doc-btn { color: var(--secondary); }
+    .doc-card.L3 .doc-btn { color: var(--tertiary); }
+
+    .doc-card.L1:hover .doc-btn { background: var(--primary); color: #ffffff; }
+    .doc-card.L2:hover .doc-btn { background: var(--secondary); color: #ffffff; }
+    .doc-card.L3:hover .doc-btn { background: var(--tertiary); color: #ffffff; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-subtle);
+      background: #ffffff;
+      border: 1.5px dashed var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .doc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 22px 16px 20px;
+        border-radius: 20px;
+      }
+
+      .status-bar {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .header h1 {
+        font-size: 1.55rem;
+      }
+
+      .doc-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .doc-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 頂部返回與時間列 -->
+    <div class="top-bar">
+      <a href="../index.html" class="back-link">
+        <span aria-hidden="true">←</span>
+        返回認證文件中心
+      </a>
+      <div class="status-bar" aria-label="系統時間資訊">
+        <div class="status-item">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>現在時間：</span>
+          <span class="status-value" id="currentTime">讀取中...</span>
+        </div>
+        <div class="status-item">
+          <span>更新時間：</span>
+          <span class="status-value" id="lastUpdated">讀取中...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 標題 -->
+    <header class="header">
+      <span class="badge">ISO 9001:2015 QMS</span>
+      <h1>品質管理系統文件導覽</h1>
+      <p>東方超捷國際物流（OFS）一至三階受控文件總覽</p>
+    </header>
+
+    <!-- 搜尋與篩選 -->
+    <section class="controls" aria-label="文件搜尋與階層篩選">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="搜尋編號或文件名稱（例如：QP-11、保稅、稽核、溫溼度）..." />
+      </div>
+      <div class="filter-tabs" role="tablist" aria-label="依文件階層篩選">
+        <button class="tab-btn active" data-filter="ALL">全部 (25)</button>
+        <button class="tab-btn" data-filter="L1">一階文件 (1)</button>
+        <button class="tab-btn" data-filter="L2">二階程序書 (20)</button>
+        <button class="tab-btn" data-filter="L3">三階作業辦法 (4)</button>
+      </div>
+    </section>
+
+    <!-- 文件清單容器（由下方 JS 自動渲染） -->
+    <div id="docContainer"></div>
+
+    <footer class="footer">
+      東方超捷國際物流 &middot; ISO 9001:2015 品質管理系統內部文件導覽頁面
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * 【手動更新時間設定】
+     */
+    const MANUAL_UPDATED_AT = "2026/12/18 17:58";
+
+    /**
+     * 【文件清單與超連結設定區】
+     */
+    const DOCS = [
+      // 一階文件：品質手冊
+      {
+        tier: "L1",
+        code: "OFS-QM-01",
+        version: "V.03 修正版",
+        title: "品質手冊",
+        filename: "東方超捷-OFS-QM-01(V.03)品質手冊_修正版.docx",
+        url: "https://docs.google.com/document/d/1-9FFT4LFCa42oVcEQro8pfQKmBhBxBM9/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+
+      // 二階文件：程序書 (QP-01 ~ QP-20)
+      {
+        tier: "L2",
+        code: "OFS-QP-01",
+        version: "修正版",
+        title: "基礎設施管理程序",
+        filename: "東方超捷-OFS-QP-01基礎設施管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/16rSaKwXT04VBYR7y3p7VVEOa9isYmYkl/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-02",
+        version: "修正版",
+        title: "資訊管理程序",
+        filename: "東方超捷-OFS-QP-02資訊管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1bZZbqyfZBizukOld1u3LZ0ud4kLtl0GN/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-03",
+        version: "修正版",
+        title: "量規儀器校正管理程序",
+        filename: "東方超捷-OFS-QP-03量規儀器校正管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1rxGIEBjXSSMZ5dqCVOXGmU9-fT--Y0cs/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-04",
+        version: "修正版",
+        title: "教育訓練管理程序",
+        filename: "東方超捷-OFS-QP-04教育訓練管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1vdfOinenz9m6ZyoqS-mlHUPCpQ8Bncgc/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-05",
+        version: "修正版",
+        title: "內外部溝通管理程序",
+        filename: "東方超捷-OFS-QP-05內外部溝通管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/14BrQlKQSmI-WJhyTgfoCoBNOR3sfmlWO/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-06",
+        version: "修正版",
+        title: "文件與紀錄管理程序",
+        filename: "東方超捷-OFS-QP-06文件與紀錄管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1Fcp_gycF4bcCHGJt0K5PwuudTBUhB0_6/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-07",
+        version: "修正版",
+        title: "客戶需求管理程序",
+        filename: "東方超捷-OFS-QP-07客戶需求管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/11APoViwNtQjNn32cOMPQnXHess9dhRuS/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-08",
+        version: "修正版",
+        title: "客戶服務管理程序",
+        filename: "東方超捷-OFS-QP-08客戶服務管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/15PndcRrfyOLlcIAV8GLzYv0cE-5unh3w/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-09",
+        version: "修正版",
+        title: "供應商及協力商評鑑管理程序",
+        filename: "東方超捷-OFS-QP-09供應商及協力商評鑑管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1DR4ZUhH11XK2owlDknmfKFcdzKMVATBw/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-10",
+        version: "修正版",
+        title: "採購管理程序",
+        filename: "東方超捷-OFS-QP-10採購管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1iWgq_iLJcEtkRa9lCqxRLz_YuzVDSX8z/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-11",
+        version: "修正版",
+        title: "一般倉儲作業及派車管理程序",
+        filename: "東方超捷-OFS-QP-11一般倉儲作業及派車管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/17aHpTPAdJJlpSY2ibRnt3AxceX-mxfTW/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-12",
+        version: "修正版",
+        title: "加工作業管理程序",
+        filename: "東方超捷-OFS-QP-12加工作業管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1TSACwsCC9qC1O0yImENJf0eACWSWQntg/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-13",
+        version: "修正版",
+        title: "進料檢驗管理程序",
+        filename: "東方超捷-OFS-QP-13進料檢驗管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1UCS0nB2GwHMQTRhjvzoWcySiL0pgvJTQ/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-14",
+        version: "修正版",
+        title: "鑑別與追溯管理程序",
+        filename: "東方超捷-OFS-QP-14鑑別與追溯管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1bGzYHOXy499DDZkxk28ApO1G8M1BGHPG/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-15",
+        version: "修正版",
+        title: "不合格品管制程序",
+        filename: "東方超捷-OFS-QP-15不合格品管制程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1lDYTit_n05cWRn5Wn8HOAgUKWlu-3-Ol/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-16",
+        version: "修正版",
+        title: "資料分析及評估管理程序",
+        filename: "東方超捷-OFS-QP-16資料分析及評估管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1IpD-pgBzMK_bCU3y3Do29XDLF04kki-B/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-17",
+        version: "修正版",
+        title: "內部稽核管理程序",
+        filename: "東方超捷-OFS-QP-17內部稽核管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1jKq2DGBtPF1gAJEcRrUlhZ6RswvPZzwI/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-18",
+        version: "修正版",
+        title: "管理審查程序",
+        filename: "東方超捷-OFS-QP-18管理審查程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1K5GMwLKLp83iPLBDhcIFpCB9g7huoUjp/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-19",
+        version: "修正版",
+        title: "矯正措施管理程序",
+        filename: "東方超捷-OFS-QP-19矯正措施管理程序_修正版.docx",
+        url: "https://docs.google.com/document/d/1f_20oCFoA9xWjD1hsO0VS3znr3ZaeGvh/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L2",
+        code: "OFS-QP-20",
+        version: "修正版",
+        title: "溫溼度管理與異常應變程序書",
+        filename: "東方超捷-OFS-QP-20溫溼度管理與異常應變程序書_修正版.docx",
+        url: "https://docs.google.com/document/d/1I_HTGNmiRl5kvomnl4ADgmYduQyirbOs/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+
+      // 三階文件：作業辦法 / 工作指導書 (QP-11 子文件 S01 ~ S04)
+      {
+        tier: "L3",
+        code: "OFS-QP-11-S01",
+        version: "修正版",
+        title: "進貨倉儲作業管理辦法",
+        filename: "東方超捷-OFS-QP-11-S01進貨倉儲作業管理辦法_修正版.docx",
+        url: "https://docs.google.com/document/d/1MjbTq9qxI1o7ys0WRatUvXdUW-tmtRyV/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L3",
+        code: "OFS-QP-11-S02",
+        version: "修正版",
+        title: "保稅倉儲作業辦法",
+        filename: "東方超捷-OFS-QP-11-S02保稅倉儲作業辦法_修正版.docx",
+        url: "https://docs.google.com/document/d/137NAdPsJevmpqrAWNoIthcVKWEAuBd69/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L3",
+        code: "OFS-QP-11-S03",
+        version: "修正版",
+        title: "出貨倉儲作業管理辦法",
+        filename: "東方超捷-OFS-QP-11-S03出貨倉儲作業管理辦法_修正版.docx",
+        url: "https://docs.google.com/document/d/1kPBv0Wg0JxlAJXYYKeFsiTISEsuBOZRs/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      },
+      {
+        tier: "L3",
+        code: "OFS-QP-11-S04",
+        version: "修正版",
+        title: "庫存及盤點作業管理辦法",
+        filename: "東方超捷-OFS-QP-11-S04庫存及盤點作業管理辦法_修正版.docx",
+        url: "https://docs.google.com/document/d/1zsMGWEo7SuJk57HrvbFmBQhVYkaeFcZ7/edit?usp=drive_link&ouid=111702865400036925042&rtpof=true&sd=true"
+      }
+    ];
+
+    const TIER_META = {
+      L1: { pill: "第一階文件", title: "品質手冊（Quality Manual）", singleCol: true },
+      L2: { pill: "第二階文件", title: "程序書（Quality Procedures）", singleCol: false },
+      L3: { pill: "第三階文件", title: "作業辦法／子程序（QP-11 倉儲作業指引）", singleCol: false }
+    };
+
+    let currentFilter = "ALL";
+
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function formatDateTime(date, includeSeconds = true) {
+      const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+      const y = date.getFullYear();
+      const m = pad(date.getMonth() + 1);
+      const d = pad(date.getDate());
+      const w = weekdays[date.getDay()];
+      const hh = pad(date.getHours());
+      const mm = pad(date.getMinutes());
+      const ss = pad(date.getSeconds());
+      return includeSeconds
+        ? `${y}/${m}/${d} (週${w}) ${hh}:${mm}:${ss}`
+        : `${y}/${m}/${d} ${hh}:${mm}`;
+    }
+
+    function updateClock() {
+      const el = document.getElementById("currentTime");
+      if (el) el.textContent = formatDateTime(new Date(), true);
+    }
+
+    function renderLastUpdated() {
+      const el = document.getElementById("lastUpdated");
+      if (!el) return;
+      if (MANUAL_UPDATED_AT && MANUAL_UPDATED_AT.trim() !== "") {
+        el.textContent = MANUAL_UPDATED_AT.trim();
+        return;
+      }
+      if (document.lastModified) {
+        const modDate = new Date(document.lastModified);
+        if (!isNaN(modDate.getTime())) {
+          el.textContent = formatDateTime(modDate, false);
+          return;
+        }
+      }
+      el.textContent = "無法取得";
+    }
+
+    function renderDocs() {
+      const container = document.getElementById("docContainer");
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = DOCS.filter((doc) => {
+        const matchTier = currentFilter === "ALL" || doc.tier === currentFilter;
+        const matchKeyword =
+          !keyword ||
+          doc.code.toLowerCase().includes(keyword) ||
+          doc.title.toLowerCase().includes(keyword) ||
+          doc.filename.toLowerCase().includes(keyword);
+        return matchTier && matchKeyword;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">找不到符合「${keyword}」的文件，請試試其他關鍵字。</div>`;
+        return;
+      }
+
+      const tiers = ["L1", "L2", "L3"];
+      let html = "";
+
+      tiers.forEach((tier) => {
+        const items = filtered.filter((d) => d.tier === tier);
+        if (items.length === 0) return;
+
+        const meta = TIER_META[tier];
+        html += `
+          <section class="tier-section" aria-label="${meta.title}">
+            <div class="tier-header">
+              <div class="tier-title-wrap">
+                <span class="tier-pill ${tier}">${meta.pill}</span>
+                <h2 class="tier-title">${meta.title}</h2>
+              </div>
+              <span class="tier-count">${items.length} 份文件</span>
+            </div>
+            <div class="doc-grid ${meta.singleCol ? "single-col" : ""}">
+              ${items
+                .map((doc) => `
+                  <a href="${doc.url}" class="doc-card ${doc.tier}" target="_blank" rel="noopener noreferrer">
+                    <div class="doc-info">
+                      <div class="doc-meta">
+                        <span class="doc-code">${doc.code}</span>
+                        <span class="doc-tag">${doc.version}</span>
+                      </div>
+                      <div class="doc-title">${doc.title}</div>
+                      <div class="doc-filename" title="${doc.filename}">${doc.filename}</div>
+                    </div>
+                    <span class="doc-btn">開啟文件 ↗</span>
+                  </a>
+                `)
+                .join("")}
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderDocs);
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.getAttribute("data-filter");
+        renderDocs();
+      });
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderLastUpdated();
+    renderDocs();
+  </script>
+</body>
+</html>
