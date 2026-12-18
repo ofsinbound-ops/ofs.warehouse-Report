@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>員工評分表系統入口</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient-1: #f4f7fb;
+      --bg-gradient-2: #e6eef8;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --secondary: #0f766e;
+      --secondary-hover: #115e59;
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.1);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      padding: 40px 36px 32px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 頂部時間與資訊列 */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.9rem;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .status-value {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    /* 標題區 */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: rgba(29, 78, 216, 0.08);
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 1rem;
+      color: var(--text-subtle);
+    }
+
+    /* 按鈕卡片區 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .nav-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px 28px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .nav-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--primary);
+      transition: height 0.22s ease;
+    }
+
+    .nav-card.secondary::before {
+      background: var(--secondary);
+    }
+
+    .nav-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(29, 78, 216, 0.35);
+    }
+
+    .nav-card.secondary:hover {
+      border-color: rgba(15, 118, 110, 0.35);
+    }
+
+    .nav-card:active {
+      transform: translateY(-2px) scale(0.99);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(29, 78, 216, 0.08);
+      color: var(--primary);
+    }
+
+    .nav-card.secondary .icon-box {
+      background: rgba(15, 118, 110, 0.09);
+      color: var(--secondary);
+    }
+
+    .folder-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .nav-card h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .nav-card p {
+      font-size: 0.92rem;
+      color: var(--text-subtle);
+      margin-bottom: 24px;
+    }
+
+    .card-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-card.secondary .card-action {
+      color: var(--secondary);
+    }
+
+    .nav-card:hover .card-action {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .nav-card.secondary:hover .card-action {
+      background: var(--secondary);
+      color: #ffffff;
+    }
+
+    .arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .nav-card:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* 頁尾 */
+    .footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* 轉跳載入遮罩 */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .loading-box {
+      background: #ffffff;
+      padding: 28px 36px;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* 手機版適配 */
+    @media (max-width: 680px) {
+      .container {
+        padding: 28px 20px 24px;
+        border-radius: 22px;
+      }
+
+      .status-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .header h1 {
+        font-size: 1.65rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .nav-card {
+        padding: 26px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 時間資訊列 -->
+    <div class="status-bar" aria-label="系統時間資訊">
+      <div class="status-item">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>現在時間：</span>
+        <span class="status-value" id="currentTime">讀取中...</span>
+      </div>
+      <div class="status-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+        </svg>
+        <span>網頁更新時間：</span>
+        <span class="status-value" id="lastUpdated">讀取中...</span>
+      </div>
+    </div>
+
+    <!-- 標題 -->
+    <header class="header">
+      <span class="badge">AEPEF EVALUATION PORTAL</span>
+      <h1>員工評分表系統入口</h1>
+      <p>請選擇要前往的站點評分與統計報表頁面</p>
+    </header>
+
+    <!-- 導航卡片 -->
+    <section class="grid" aria-label="評分站點選擇">
+      <!-- 台北區 -->
+      <a href="./taipei/index.html" class="nav-card" data-name="台北區員工評分表">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <span class="folder-tag">/taipei</span>
+          </div>
+          <h2>台北區評分表</h2>
+          <p>進入台北港 / 八里二倉員工評分輸入與統計分析頁面</p>
+        </div>
+        <div class="card-action">
+          <span>前往系統</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 南崁區 -->
+      <a href="./nankan/index.html" class="nav-card secondary" data-name="南崁區員工評分表">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <span class="folder-tag">/nankan</span>
+          </div>
+          <h2>南崁區評分表</h2>
+          <p>進入桃園南崁倉員工評分輸入與統計分析頁面</p>
+        </div>
+        <div class="card-action">
+          <span>前往系統</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+    </section>
+
+    <footer class="footer">
+      內部評分系統導覽頁面 &middot; 支援 Ctrl + 點擊或中鍵以新分頁開啟
+    </footer>
+  </main>
+
+  <!-- 轉跳提示遮罩 -->
+  <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="loading-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loading-text" id="loadingText">正在前往系統...</div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 【手動更新時間設定】
+     * 若要固定顯示指定的更新時間，請在下方引號內填入日期時間（例如 "2026/12/18 14:30"）；
+     * 若留空 ""，則會自動嘗試讀取 document.lastModified。
+     */
+    const MANUAL_UPDATED_AT = "2026/12/18 14:30";
+
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function formatDateTime(date, includeSeconds = true) {
+      const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+      const y = date.getFullYear();
+      const m = pad(date.getMonth() + 1);
+      const d = pad(date.getDate());
+      const w = weekdays[date.getDay()];
+      const hh = pad(date.getHours());
+      const mm = pad(date.getMinutes());
+      const ss = pad(date.getSeconds());
+      return includeSeconds
+        ? `${y}/${m}/${d} (週${w}) ${hh}:${mm}:${ss}`
+        : `${y}/${m}/${d} ${hh}:${mm}`;
+    }
+
+    function updateClock() {
+      const el = document.getElementById("currentTime");
+      if (el) {
+        el.textContent = formatDateTime(new Date(), true);
+      }
+    }
+
+    function renderLastUpdated() {
+      const el = document.getElementById("lastUpdated");
+      if (!el) return;
+
+      if (MANUAL_UPDATED_AT && MANUAL_UPDATED_AT.trim() !== "") {
+        el.textContent = MANUAL_UPDATED_AT.trim();
+        return;
+      }
+
+      if (document.lastModified) {
+        const modDate = new Date(document.lastModified);
+        if (!isNaN(modDate.getTime())) {
+          el.textContent = formatDateTime(modDate, false);
+          return;
+        }
+      }
+      el.textContent = "無法取得";
+    }
+
+    function bindNavigationCards() {
+      const overlay = document.getElementById("loadingOverlay");
+      const loadingText = document.getElementById("loadingText");
+      const cards = document.querySelectorAll(".nav-card");
+
+      cards.forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) {
+            return;
+          }
+          const targetName = card.getAttribute("data-name") || "系統";
+          loadingText.textContent = `正在前往 ${targetName}...`;
+          overlay.classList.add("active");
+        });
+      });
+
+      window.addEventListener("pageshow", () => {
+        overlay.classList.remove("active");
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderLastUpdated();
+    bindNavigationCards();
+  </script>
+</body>
+</html>
