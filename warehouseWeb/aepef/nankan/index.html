@@ -1,0 +1,3901 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東方超捷倉庫-桃園南崁-績效考核表2026-12-15_23_59_33 — 員工評分統計分析結果</title>
+<style>
+
+  :root {
+    --primary: #1f4e78;
+    --primary-light: #2f6ca3;
+    --accent: #d9e1f2;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #d9dfe7;
+    --text: #1e293b;
+    --muted: #64748b;
+    --good: #15803d;
+    --good-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --low: #b91c1c;
+    --low-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #163a5c, #1f4e78);
+    color: #fff;
+    padding: 18px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+  }
+  header .sub {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  button, .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-pdf { background: #dc2626; color: #fff; }
+  .btn-pdf:hover { background: #b91c1c; }
+  .btn-excel { background: #15803d; color: #fff; }
+  .btn-excel:hover { background: #166534; }
+  .btn-html { background: #0284c7; color: #fff; }
+  .btn-html:hover { background: #0369a1; }
+  .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+
+  .container {
+    max-width: 1440px;
+    margin: 20px auto;
+    padding: 0 20px 40px;
+  }
+
+
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .empty-state {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-state h3 { margin: 0 0 8px; color: var(--primary); font-size: 17px; }
+  .empty-state p { margin: 0; font-size: 13.5px; }
+
+
+  .btn-supp { background: #d97706; color: #fff; }
+  .btn-supp:hover { background: #b45309; }
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 820px) {
+    .upload-grid { grid-template-columns: 1fr; }
+  }
+  .upload-grid .upload-panel { margin-bottom: 0; }
+  .upload-panel.supp-panel {
+    border-color: #f59e0b;
+    background: #fffdf7;
+  }
+  .upload-panel.supp-panel.dragover {
+    border-color: #d97706;
+    background: #fef3c7;
+  }
+  .upload-panel.supp-panel strong { color: #b45309; }
+  .supp-status-bar {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 6px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #78350f;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .supp-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+    font-weight: 600;
+  }
+
+  /* Dropzone */
+  .upload-panel {
+    background: var(--card);
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 18px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .upload-panel.dragover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  .upload-panel strong, .upload-panel p { pointer-events: none; }
+  .upload-panel strong { color: var(--primary); font-size: 15px; }
+  .upload-panel p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  /* Paste Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 720px;
+    padding: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+  .modal-box h3 { margin: 0 0 8px; color: var(--primary); }
+  .modal-box textarea {
+    width: 100%;
+    height: 220px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 12px;
+    resize: vertical;
+  }
+
+  /* Alert / Notice */
+  .notice-bar {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #78350f;
+    display: none;
+  }
+  .notice-bar ul { margin: 4px 0 0 18px; padding: 0; }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-value { font-size: 22px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Tabs & Filter Bar */
+  .control-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .filters select, .filters input {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .chk-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+
+  /* Per-section & per-list filter bar */
+  .sec-filter-bar {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .sec-filter-bar label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .sec-filter-bar select, .sec-filter-bar input {
+    padding: 5px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .btn-xs {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+  }
+  .btn-xs:hover { background: #cbd5e1; }
+  .sub-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+  }
+  .sub-header-row h3 {
+    margin: 0 !important;
+  }
+
+  /* Report Sections */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .section-header h2 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--primary);
+  }
+  .badge {
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  th {
+    background: #e2e8f0;
+    color: #1e293b;
+    font-weight: 700;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  th.sticky-col, td.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #f8fafc;
+    text-align: left;
+    font-weight: 600;
+  }
+  th.sticky-col {
+    background: #cbd5e1;
+    z-index: 4;
+  }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  tbody tr:nth-child(even) td.sticky-col { background: #f1f5f9; }
+  tbody tr:hover td { background: #eff6ff; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.center { text-align: center; }
+
+  .score-high { color: var(--good); font-weight: 700; }
+  .score-mid { color: #0f172a; }
+  .score-warn { color: var(--warn); font-weight: 600; }
+  .score-low { color: var(--low); font-weight: 700; background: #fef2f2 !important; }
+  .total-col { background: #eef2ff !important; font-weight: 700; color: var(--primary); }
+  tr.summary-row td {
+    background: #e2e8f0 !important;
+    font-weight: 700;
+    border-top: 2px solid #64748b;
+  }
+
+  /* Print Header (Only visible when exporting PDF) */
+  .print-only-header { display: none; }
+
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 8mm 10mm 8mm 10mm;
+    }
+    body { background: #fff; font-size: 9.5pt; margin: 0; padding: 0; }
+    header, .upload-grid, .upload-panel, .supp-status-bar, .control-bar, .notice-bar, .kpi-grid, .empty-state, .vertical-block, .sub-table-title, .sec-filter-bar, .sub-header-row, .no-print {
+      display: none !important;
+    }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .print-only-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #1f4e78;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .print-only-header h1 { margin: 0; font-size: 14pt; color: #1f4e78; }
+    .print-only-header .meta { font-size: 8.5pt; color: #475569; text-align: right; }
+    .section-card {
+      display: block !important;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .section-header { margin-bottom: 6px; padding-bottom: 4px; }
+    .section-header h2 { font-size: 13pt; }
+    .table-wrap { overflow: visible !important; }
+    table { width: 100%; font-size: 8.5pt; }
+    th, td { padding: 4px 6px; border: 1px solid #94a3b8; }
+    th.sticky-col, td.sticky-col { position: static; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    .page-break-before { page-break-before: always; break-before: page; }
+  }
+
+.result-banner {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.result-banner strong { color: var(--primary); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>東方超捷倉庫-桃園南崁-績效考核表2026-12-15_23_59_33 — 員工評分統計分析結果</h1>
+    <div class="sub">篩選條件：全部部門／職稱 ｜ 排序方式：最新週期優先 ｜ 匯出時間：2026/12/16 14:39</div>
+  </div>
+  <div class="toolbar">
+    <button class="btn-pdf" onclick="window.print()">🖨️ 導出 PDF 統計報告</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="print-only-header">
+    <div>
+      <h1>東方超捷倉庫-桃園南崁-績效考核表2026-12-15_23_59_33 — 統計分析報告</h1>
+      <div style="font-size:9.5pt; color:#334155; margin-top:2px;">篩選條件：全部部門／職稱 ｜ 排序方式：最新週期優先</div>
+    </div>
+    <div class="meta">製表時間：2026/12/16 14:39<br>共 327 筆評分資料</div>
+  </div>
+
+  <div class="result-banner no-print">
+    <div><strong>📊 靜態統計報告快照</strong>（可直接分享或離線開啟檢視，各清單皆內建即時篩選功能）</div>
+    <div>篩選條件：全部部門／職稱 ｜ 製表時間：2026/12/16 14:39</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">統計人數／總資料筆數</div>
+      <div class="kpi-value">20 人 / 327 筆</div>
+      <div class="kpi-sub">來源：東方超捷倉庫-桃園南崁-績效考核表2026-12-15_23_59_33 (含補打分 54 筆)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">全期總平均分數</div>
+      <div class="kpi-value">85.45 分</div>
+      <div class="kpi-sub">涵蓋 4 個雙月區間</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">最新雙月平均（十一十二月）</div>
+      <div class="kpi-value">85.22 分</div>
+      <div class="kpi-sub">最新雙月最高：張惠娟 (98.00)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">最新一週平均（week35 (8/24~8/30)）</div>
+      <div class="kpi-value">83.38 分</div>
+      <div class="kpi-sub">共 17 週明細</div>
+    </div>
+  </div>
+
+  <div class="control-bar">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterSec('all', this)">📊 全部總覽</button>
+      <button class="tab-btn" onclick="filterSec('bimonthly', this)">🗓️ 雙月平均</button>
+      <button class="tab-btn" onclick="filterSec('monthly', this)">📅 月平均</button>
+      <button class="tab-btn" onclick="filterSec('weekly', this)">⏱️ 週平均</button>
+    </div>
+    <div class="filters">
+      <label class="chk-label">
+        <input type="checkbox" checked onchange="toggleVert(this.checked)"> 顯示垂直明細表（最新排最上）
+      </label>
+    </div>
+  </div>
+
+  <div id="sec-bimonthly" class="section-card" data-kw="" data-score="ALL">
+    <div class="section-header">
+      <h2>1. 雙月平均統計（1,2月一次；3,4月一次以此類推 — 最新排最左／最上）</h2>
+      <span class="badge">顯示 4 個雙月區間・20 人</span>
+    </div>
+    
+    <div class="sec-filter-bar no-print">
+      <label>🔍 雙月清單篩選：</label>
+      <input type="text" placeholder="搜尋工號、姓名、部門或週期..." oninput="filterLocalTables('bimonthly', this.value)">
+      <select onchange="filterLocalScore('bimonthly', this.value)">
+        <option value="ALL">全部分數等級</option>
+        <option value="HIGH">含 90分以上</option>
+        <option value="WARN">含 未滿80分</option>
+        <option value="LOW">含 未滿75分</option>
+      </select>
+    </div>
+    <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【橫向趨勢對照表】最新雙月排最左側</h3>
+    <div class="table-wrap"><table><thead><tr><th class="sticky-col">人員（工號／姓名／部門）</th><th>十一十二月</th><th>九十月</th><th>七八月</th><th>五六月</th><th class="total-col">篩選區間總平均</th></tr></thead><tbody><tr><td class="sticky-col">D02438 侯虹妙 (就業實習生-內勤)</td><td class="num score-high" title="含補打分">95.00</td><td class="num score-high" title="含補打分">93.50</td><td class="num score-high">92.95</td><td class="num score-high">95.88</td><td class="num total-col score-high">94.33</td></tr><tr><td class="sticky-col">D02484 鄭子妤 (客服課)</td><td class="num score-high" title="含補打分">91.00</td><td class="num score-mid" title="含補打分">89.00</td><td class="num score-mid">87.67</td><td class="num score-mid">85.40</td><td class="num total-col score-mid">88.27</td></tr><tr><td class="sticky-col">D02466 曾國烜 (客服課)</td><td class="num score-mid" title="含補打分">81.00</td><td class="num score-mid" title="含補打分">81.00</td><td class="num score-low">74.60</td><td class="num score-warn">76.80</td><td class="num total-col score-warn">78.35</td></tr><tr><td class="sticky-col">D02445 羅凰余 (客服課)</td><td class="num score-warn" title="含補打分">75.00</td><td class="num score-warn" title="含補打分">76.50</td><td class="num score-low">72.72</td><td class="num score-low">74.00</td><td class="num total-col score-low">74.56</td></tr><tr><td class="sticky-col">D02247 鐘玉真 (客服課)</td><td class="num score-mid" title="含補打分">80.00</td><td class="num score-mid" title="含補打分">80.00</td><td class="num score-warn">77.80</td><td class="num score-mid">80.30</td><td class="num total-col score-warn">79.53</td></tr><tr><td class="sticky-col">D02130 沈淯湘 (客服課)</td><td class="num score-high" title="含補打分">92.00</td><td class="num score-high" title="含補打分">90.50</td><td class="num score-high">90.15</td><td class="num score-high">90.63</td><td class="num total-col score-high">90.82</td></tr><tr><td class="sticky-col">D01840 張惠娟 (客服課)</td><td class="num score-high" title="含補打分">98.00</td><td class="num score-high" title="含補打分">97.50</td><td class="num score-high">98.75</td><td class="num score-high">99.83</td><td class="num total-col score-high">98.52</td></tr><tr><td class="sticky-col">A02188 曹溦芯 (倉儲副理)</td><td class="num score-high" title="含補打分">95.00</td><td class="num score-high" title="含補打分">94.00</td><td class="num score-high">90.85</td><td class="num score-high">92.10</td><td class="num total-col score-high">92.99</td></tr><tr><td class="sticky-col">D02463 謝曜竹 (倉管副理)</td><td class="num score-high" title="含補打分">90.00</td><td class="num score-high" title="含補打分">90.00</td><td class="num score-mid">88.25</td><td class="num score-mid">87.10</td><td class="num total-col score-mid">88.84</td></tr><tr><td class="sticky-col">D02009 王韋翔 (課長)</td><td class="num score-mid" title="含補打分">83.00</td><td class="num score-mid" title="含補打分">83.50</td><td class="num score-mid">83.13</td><td class="num score-mid">81.80</td><td class="num total-col score-mid">82.86</td></tr><tr><td class="sticky-col">D02443 徐莘渝 (就業實習生-內勤)</td><td class="num score-mid" title="含補打分">80.00</td><td class="num score-mid" title="含補打分">84.00</td><td class="num score-mid">80.63</td><td class="num score-mid">80.07</td><td class="num total-col score-mid">81.17</td></tr><tr><td class="sticky-col">D02148 周璟彣 (倉管人員)</td><td class="num score-low" title="含補打分">68.00</td><td class="num score-warn" title="含補打分">78.50</td><td class="num score-mid">82.38</td><td class="num score-mid">81.27</td><td class="num total-col score-warn">77.54</td></tr><tr><td class="sticky-col">D02196 曾于恩 (倉管人員)</td><td class="num score-high" title="含補打分">90.00</td><td class="num score-high" title="含補打分">90.00</td><td class="num score-mid">87.50</td><td class="num score-mid">88.10</td><td class="num total-col score-mid">88.90</td></tr><tr><td class="sticky-col">D02385 鐘鎧光 (倉管人員)</td><td class="num score-low" title="含補打分">72.00</td><td class="num score-mid" title="含補打分">80.00</td><td class="num score-mid">80.50</td><td class="num score-warn">77.97</td><td class="num total-col score-warn">77.62</td></tr><tr><td class="sticky-col">D02195 許采涵 (物流課)</td><td class="num score-mid" title="含補打分">83.00</td><td class="num score-mid" title="含補打分">85.00</td><td class="num score-mid">83.38</td><td class="num score-mid">83.03</td><td class="num total-col score-mid">83.60</td></tr><tr><td class="sticky-col">A02153 陳又德 (IT部門)</td><td class="num score-high" title="含補打分">98.00</td><td class="num score-high" title="含補打分">97.50</td><td class="num score-high">95.63</td><td class="num score-high">98.10</td><td class="num total-col score-high">97.31</td></tr><tr><td class="sticky-col">D02464 羅翊菱 (倉管人員)</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num score-warn">76.17</td><td class="num total-col score-warn">76.17</td></tr><tr><td class="sticky-col">D02439 曾苡慈 (就業實習生-內勤)</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num score-mid">80.00</td><td class="num total-col score-mid">80.00</td></tr><tr><td class="sticky-col">D02509 張禕庭 (客服課)</td><td class="num score-warn" title="含補打分">77.00</td><td class="num score-warn" title="含補打分">75.00</td><td class="center">-</td><td class="center">-</td><td class="num total-col score-warn">76.00</td></tr><tr><td class="sticky-col">D02495 林育賢 (倉管人員)</td><td class="num score-mid" title="含補打分">86.00</td><td class="num score-mid" title="含補打分">86.50</td><td class="center">-</td><td class="center">-</td><td class="num total-col score-mid">86.25</td></tr><tr class="summary-row"><td class="sticky-col">各期全員平均</td><td class="num">85.22</td><td class="num">86.22</td><td class="num">85.43</td><td class="num">84.92</td><td class="num total-col">85.45</td></tr></tbody></table></div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【垂直分期明細表】最新雙月排最上方</h3>
+      <div class="table-wrap"><table><thead><tr><th>週期（最新排最上）</th><th>工號</th><th>姓名</th><th>人員統整</th><th>資料筆數</th><th>平均分數</th></tr></thead><tbody><tr>
+        <td class="center" style="font-weight:700;">十一十二月</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-low">68.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-low">72.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02509</td>
+        <td>張禕庭</td>
+        <td>D02509 張禕庭 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">十一十二月</td>
+        <td class="center">D02495</td>
+        <td>林育賢</td>
+        <td>D02495 林育賢 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">九十月</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-high">93.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">89.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-warn">76.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-high">90.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-high">97.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-high">94.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">83.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">84.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-warn">78.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-high">97.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02509</td>
+        <td>張禕庭</td>
+        <td>D02509 張禕庭 (客服課)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">九十月</td>
+        <td class="center">D02495</td>
+        <td>林育賢</td>
+        <td>D02495 林育賢 (倉管人員)<span class="supp-tag no-print">含補打分</span></td>
+        <td class="center">2</td>
+        <td class="num score-mid">86.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">七八月</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">9</td>
+        <td class="num score-high">92.95</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">9</td>
+        <td class="num score-mid">87.67</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">9</td>
+        <td class="num score-low">74.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">9</td>
+        <td class="num score-low">72.72</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">9</td>
+        <td class="num score-warn">77.80</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">9</td>
+        <td class="num score-high">90.15</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">9</td>
+        <td class="num score-high">98.75</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">9</td>
+        <td class="num score-high">90.85</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">88.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">83.13</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">80.63</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">82.38</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">87.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">80.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">83.38</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">七八月</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">5</td>
+        <td class="num score-high">95.63</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">五六月</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">7</td>
+        <td class="num score-high">95.88</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">85.40</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">8</td>
+        <td class="num score-warn">76.80</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">8</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">80.30</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">8</td>
+        <td class="num score-high">90.63</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">8</td>
+        <td class="num score-high">99.83</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">8</td>
+        <td class="num score-high">92.10</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">87.10</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">81.80</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">80.07</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">81.27</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">88.10</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">8</td>
+        <td class="num score-warn">77.97</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">83.03</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">8</td>
+        <td class="num score-high">98.10</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">8</td>
+        <td class="num score-warn">76.17</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">五六月</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">8</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr class="summary-row"><td colspan="4" class="center">顯示明細總平均（共 70 筆彙總）</td><td class="center">70</td><td class="num">85.45</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="sec-monthly" class="section-card page-break-before" data-kw="" data-score="ALL">
+    <div class="section-header">
+      <h2>2. 月平均統計（最新月份排最左／最上）</h2>
+      <span class="badge">顯示 7 個月份・20 人</span>
+    </div>
+    
+    <div class="sec-filter-bar no-print">
+      <label>🔍 月平均清單篩選：</label>
+      <input type="text" placeholder="搜尋工號、姓名、部門或週期..." oninput="filterLocalTables('monthly', this.value)">
+      <select onchange="filterLocalScore('monthly', this.value)">
+        <option value="ALL">全部分數等級</option>
+        <option value="HIGH">含 90分以上</option>
+        <option value="WARN">含 未滿80分</option>
+        <option value="LOW">含 未滿75分</option>
+      </select>
+    </div>
+    <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【橫向趨勢對照表】最新月份排最左側</h3>
+    <div class="table-wrap"><table><thead><tr><th class="sticky-col">人員（工號／姓名／部門）</th><th>Nov</th><th>Oct</th><th>Sep</th><th>Aug</th><th>Jul</th><th>Jun</th><th>May</th><th class="total-col">篩選區間總平均</th></tr></thead><tbody><tr><td class="sticky-col">D02438 侯虹妙 (就業實習生-內勤)</td><td class="num score-high" title="補打分">95.00</td><td class="num score-high" title="補打分">94.00</td><td class="num score-high" title="補打分">93.00</td><td class="num score-high">90.50</td><td class="num score-high">95.40</td><td class="num score-high">95.75</td><td class="num score-high">96.00</td><td class="num total-col score-high">94.24</td></tr><tr><td class="sticky-col">D02484 鄭子妤 (客服課)</td><td class="num score-high" title="補打分">91.00</td><td class="num score-high" title="補打分">90.00</td><td class="num score-mid" title="補打分">88.00</td><td class="num score-mid">88.75</td><td class="num score-mid">86.60</td><td class="num score-mid">85.40</td><td class="center">-</td><td class="num total-col score-mid">88.29</td></tr><tr><td class="sticky-col">D02466 曾國烜 (客服課)</td><td class="num score-mid" title="補打分">81.00</td><td class="num score-mid" title="補打分">81.00</td><td class="num score-mid" title="補打分">81.00</td><td class="num score-low">73.00</td><td class="num score-warn">76.20</td><td class="num score-warn">77.60</td><td class="num score-warn">76.00</td><td class="num total-col score-warn">77.97</td></tr><tr><td class="sticky-col">D02445 羅凰余 (客服課)</td><td class="num score-warn" title="補打分">75.00</td><td class="num score-warn" title="補打分">77.00</td><td class="num score-warn" title="補打分">76.00</td><td class="num score-low">70.25</td><td class="num score-warn">75.20</td><td class="num score-low">74.00</td><td class="num score-low">74.00</td><td class="num total-col score-low">74.49</td></tr><tr><td class="sticky-col">D02247 鐘玉真 (客服課)</td><td class="num score-mid" title="補打分">80.00</td><td class="num score-mid" title="補打分">81.00</td><td class="num score-warn" title="補打分">79.00</td><td class="num score-warn">77.00</td><td class="num score-warn">78.60</td><td class="num score-warn">79.60</td><td class="num score-mid">81.00</td><td class="num total-col score-warn">79.46</td></tr><tr><td class="sticky-col">D02130 沈淯湘 (客服課)</td><td class="num score-high" title="補打分">92.00</td><td class="num score-high" title="補打分">90.00</td><td class="num score-high" title="補打分">91.00</td><td class="num score-mid">89.50</td><td class="num score-high">90.80</td><td class="num score-high">90.60</td><td class="num score-high">90.67</td><td class="num total-col score-high">90.65</td></tr><tr><td class="sticky-col">D01840 張惠娟 (客服課)</td><td class="num score-high" title="補打分">98.00</td><td class="num score-high" title="補打分">97.00</td><td class="num score-high" title="補打分">98.00</td><td class="num score-high">97.50</td><td class="num score-high">100.00</td><td class="num score-high">100.00</td><td class="num score-high">99.67</td><td class="num total-col score-high">98.60</td></tr><tr><td class="sticky-col">A02188 曹溦芯 (倉儲副理)</td><td class="num score-high" title="補打分">95.00</td><td class="num score-high" title="補打分">94.00</td><td class="num score-high" title="補打分">94.00</td><td class="num score-high">91.50</td><td class="num score-high">90.20</td><td class="num score-high">91.20</td><td class="num score-high">93.00</td><td class="num total-col score-high">92.70</td></tr><tr><td class="sticky-col">D02463 謝曜竹 (倉管副理)</td><td class="num score-high" title="補打分">90.00</td><td class="num score-high" title="補打分">92.00</td><td class="num score-mid" title="補打分">88.00</td><td class="num score-high">90.25</td><td class="num score-mid">86.25</td><td class="num score-mid">85.20</td><td class="num score-mid">89.00</td><td class="num total-col score-mid">88.67</td></tr><tr><td class="sticky-col">D02009 王韋翔 (課長)</td><td class="num score-mid" title="補打分">83.00</td><td class="num score-mid" title="補打分">85.00</td><td class="num score-mid" title="補打分">82.00</td><td class="num score-mid">83.75</td><td class="num score-mid">82.50</td><td class="num score-mid">81.60</td><td class="num score-mid">82.00</td><td class="num total-col score-mid">82.84</td></tr><tr><td class="sticky-col">D02443 徐莘渝 (就業實習生-內勤)</td><td class="num score-mid" title="補打分">80.00</td><td class="num score-mid" title="補打分">83.00</td><td class="num score-mid" title="補打分">85.00</td><td class="num score-mid">82.00</td><td class="num score-warn">79.25</td><td class="num score-warn">78.80</td><td class="num score-mid">81.33</td><td class="num total-col score-mid">81.34</td></tr><tr><td class="sticky-col">D02148 周璟彣 (倉管人員)</td><td class="num score-low" title="補打分">68.00</td><td class="num score-warn" title="補打分">77.00</td><td class="num score-mid" title="補打分">80.00</td><td class="num score-mid">84.25</td><td class="num score-mid">80.50</td><td class="num score-warn">79.20</td><td class="num score-mid">83.33</td><td class="num total-col score-warn">78.90</td></tr><tr><td class="sticky-col">D02196 曾于恩 (倉管人員)</td><td class="num score-high" title="補打分">90.00</td><td class="num score-high" title="補打分">92.00</td><td class="num score-mid" title="補打分">88.00</td><td class="num score-mid">88.00</td><td class="num score-mid">87.00</td><td class="num score-mid">87.20</td><td class="num score-mid">89.00</td><td class="num total-col score-mid">88.74</td></tr><tr><td class="sticky-col">D02385 鐘鎧光 (倉管人員)</td><td class="num score-low" title="補打分">72.00</td><td class="num score-warn" title="補打分">78.00</td><td class="num score-mid" title="補打分">82.00</td><td class="num score-mid">80.25</td><td class="num score-mid">80.75</td><td class="num score-warn">78.60</td><td class="num score-warn">77.33</td><td class="num total-col score-warn">78.42</td></tr><tr><td class="sticky-col">D02195 許采涵 (物流課)</td><td class="num score-mid" title="補打分">83.00</td><td class="num score-mid" title="補打分">85.00</td><td class="num score-mid" title="補打分">85.00</td><td class="num score-mid">84.75</td><td class="num score-mid">82.00</td><td class="num score-mid">81.40</td><td class="num score-mid">84.67</td><td class="num total-col score-mid">83.69</td></tr><tr><td class="sticky-col">A02153 陳又德 (IT部門)</td><td class="num score-high" title="補打分">98.00</td><td class="num score-high" title="補打分">97.00</td><td class="num score-high" title="補打分">98.00</td><td class="num score-high">95.00</td><td class="num score-high">96.25</td><td class="num score-high">97.20</td><td class="num score-high">99.00</td><td class="num total-col score-high">97.21</td></tr><tr><td class="sticky-col">D02464 羅翊菱 (倉管人員)</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num score-warn">79.00</td><td class="num score-low">73.33</td><td class="num total-col score-warn">76.17</td></tr><tr><td class="sticky-col">D02439 曾苡慈 (就業實習生-內勤)</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num score-mid">80.00</td><td class="num score-mid">80.00</td><td class="num total-col score-mid">80.00</td></tr><tr><td class="sticky-col">D02509 張禕庭 (客服課)</td><td class="num score-warn" title="補打分">77.00</td><td class="num score-warn" title="補打分">76.00</td><td class="num score-low" title="補打分">74.00</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num total-col score-warn">75.67</td></tr><tr><td class="sticky-col">D02495 林育賢 (倉管人員)</td><td class="num score-mid" title="補打分">86.00</td><td class="num score-mid" title="補打分">87.00</td><td class="num score-mid" title="補打分">86.00</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num total-col score-mid">86.33</td></tr><tr class="summary-row"><td class="sticky-col">各期全員平均</td><td class="num">85.22</td><td class="num">86.44</td><td class="num">86.00</td><td class="num">85.39</td><td class="num">85.47</td><td class="num">84.58</td><td class="num">85.25</td><td class="num total-col">85.48</td></tr></tbody></table></div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【垂直分期明細表】最新月份排最上方</h3>
+      <div class="table-wrap"><table><thead><tr><th>週期（最新排最上）</th><th>工號</th><th>姓名</th><th>人員統整</th><th>資料筆數</th><th>平均分數</th></tr></thead><tbody><tr>
+        <td class="center" style="font-weight:700;">Nov</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-low">68.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-low">72.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02509</td>
+        <td>張禕庭</td>
+        <td>D02509 張禕庭 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Nov</td>
+        <td class="center">D02495</td>
+        <td>林育賢</td>
+        <td>D02495 林育賢 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">Oct</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">94.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">97.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">94.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">97.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02509</td>
+        <td>張禕庭</td>
+        <td>D02509 張禕庭 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Oct</td>
+        <td class="center">D02495</td>
+        <td>林育賢</td>
+        <td>D02495 林育賢 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">Sep</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">94.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02509</td>
+        <td>張禕庭</td>
+        <td>D02509 張禕庭 (客服課)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Sep</td>
+        <td class="center">D02495</td>
+        <td>林育賢</td>
+        <td>D02495 林育賢 (倉管人員)<span class="supp-tag no-print">補打分</span></td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">Aug</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">4</td>
+        <td class="num score-high">90.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">88.75</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">4</td>
+        <td class="num score-low">73.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">4</td>
+        <td class="num score-low">70.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">4</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">89.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">4</td>
+        <td class="num score-high">97.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">4</td>
+        <td class="num score-high">91.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">4</td>
+        <td class="num score-high">90.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">83.75</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">84.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">80.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">84.75</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Aug</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">Jul</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">5</td>
+        <td class="num score-high">95.40</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">86.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">76.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">75.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">78.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-high">90.80</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">5</td>
+        <td class="num score-high">90.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">86.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">82.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">4</td>
+        <td class="num score-warn">79.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">80.50</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">80.75</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">4</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jul</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">4</td>
+        <td class="num score-high">96.25</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">Jun</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">4</td>
+        <td class="num score-high">95.75</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">85.40</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">77.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">79.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-high">90.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">5</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">5</td>
+        <td class="num score-high">91.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">85.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">81.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">78.80</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">79.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">87.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">78.60</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">81.40</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">5</td>
+        <td class="num score-high">97.20</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">5</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">Jun</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">5</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">May</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">3</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">3</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">3</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">3</td>
+        <td class="num score-high">90.67</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">3</td>
+        <td class="num score-high">99.67</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">3</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">89.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">81.33</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">83.33</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">89.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">3</td>
+        <td class="num score-warn">77.33</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">84.67</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">3</td>
+        <td class="num score-high">99.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">3</td>
+        <td class="num score-low">73.33</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">May</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">3</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr class="summary-row"><td colspan="4" class="center">顯示明細總平均（共 121 筆彙總）</td><td class="center">121</td><td class="num">85.48</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="sec-weekly" class="section-card page-break-before" data-kw="" data-score="ALL">
+    <div class="section-header">
+      <h2>3. 週平均統計（最新週別排最左／最上）</h2>
+      <span class="badge">顯示 17 週・18 人</span>
+    </div>
+    
+    <div class="sec-filter-bar no-print">
+      <label>🔍 週平均清單篩選：</label>
+      <input type="text" placeholder="搜尋工號、姓名、部門或週期..." oninput="filterLocalTables('weekly', this.value)">
+      <select onchange="filterLocalScore('weekly', this.value)">
+        <option value="ALL">全部分數等級</option>
+        <option value="HIGH">含 90分以上</option>
+        <option value="WARN">含 未滿80分</option>
+        <option value="LOW">含 未滿75分</option>
+      </select>
+    </div>
+    <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【橫向趨勢對照表】最新週別排最左側（PDF 列印自動顯示最近 10 週以確保版面清晰）</h3>
+    <div class="table-wrap"><table><thead><tr><th class="sticky-col">人員（工號／姓名／部門）</th><th>week35 (8/24~8/30)</th><th>week34 (8/17~8/23)</th><th>week33 (8/10~8/16)</th><th>week32 (8/3~8/9)</th><th>week31 (7/27~8/2)</th><th>week30 (7/20~7/26)</th><th>week29 (7/13~7/19)</th><th>week28 (7/6~7/12)</th><th>week27 (6/29~7/5)</th><th>week26 (6/22~6/28)</th><th class="no-print">week25 (6/15~6/21)</th><th class="no-print">week24 (6/8~6/14)</th><th class="no-print">week23 (6/1~6/7)</th><th class="no-print">week22 (5/25~5/31)</th><th class="no-print">week21 (5/18~5/24)</th><th class="no-print">week20 (5/11~5/17)</th><th class="no-print">week19 (5/4~5/10)</th><th class="total-col">篩選區間總平均</th></tr></thead><tbody><tr><td class="sticky-col">D02438 侯虹妙 (就業實習生-內勤)</td><td class="num score-warn">77.00</td><td class="num score-high">95.00</td><td class="num score-high">95.00</td><td class="num score-high">95.00</td><td class="num score-high">96.00</td><td class="num score-high">95.00</td><td class="num score-high">96.00</td><td class="num score-high">94.00</td><td class="num score-high">96.00</td><td class="num score-high">96.00</td><td class="num score-high no-print">95.00</td><td class="num score-high no-print">97.00</td><td class="center no-print">-</td><td class="num score-high no-print">95.00</td><td class="num score-high no-print">96.00</td><td class="num score-high no-print">96.00</td><td class="num score-high no-print">96.00</td><td class="num total-col score-high">94.38</td></tr><tr><td class="sticky-col">D02484 鄭子妤 (客服課)</td><td class="num score-high">90.00</td><td class="num score-mid">89.00</td><td class="num score-mid">88.00</td><td class="num score-mid">88.00</td><td class="num score-mid">88.00</td><td class="num score-mid">88.00</td><td class="num score-mid">86.00</td><td class="num score-mid">85.00</td><td class="num score-mid">86.00</td><td class="num score-mid">86.00</td><td class="num score-mid no-print">86.00</td><td class="num score-mid no-print">86.00</td><td class="num score-mid no-print">86.00</td><td class="num score-mid no-print">83.00</td><td class="center no-print">-</td><td class="center no-print">-</td><td class="center no-print">-</td><td class="num total-col score-mid">86.79</td></tr><tr><td class="sticky-col">D02466 曾國烜 (客服課)</td><td class="num score-low">71.00</td><td class="num score-low">73.00</td><td class="num score-low">74.00</td><td class="num score-low">74.00</td><td class="num score-warn">76.00</td><td class="num score-warn">77.00</td><td class="num score-warn">78.00</td><td class="num score-low">74.00</td><td class="num score-warn">76.00</td><td class="num score-warn">76.00</td><td class="num score-warn no-print">78.00</td><td class="num score-warn no-print">79.00</td><td class="num score-warn no-print">78.00</td><td class="num score-warn no-print">77.00</td><td class="num score-warn no-print">76.00</td><td class="num score-warn no-print">76.00</td><td class="num score-warn no-print">76.00</td><td class="num total-col score-warn">75.82</td></tr><tr><td class="sticky-col">D02445 羅凰余 (客服課)</td><td class="num score-low">72.00</td><td class="num score-low">72.00</td><td class="num score-low">68.00</td><td class="num score-low">69.00</td><td class="num score-warn">78.00</td><td class="num score-low">73.00</td><td class="num score-warn">77.00</td><td class="num score-low">74.00</td><td class="num score-low">74.00</td><td class="num score-low">74.00</td><td class="num score-low no-print">73.00</td><td class="num score-warn no-print">77.00</td><td class="num score-low no-print">73.00</td><td class="num score-low no-print">73.00</td><td class="num score-low no-print">74.00</td><td class="num score-low no-print">74.00</td><td class="num score-low no-print">74.00</td><td class="num total-col score-low">73.47</td></tr><tr><td class="sticky-col">D02247 鐘玉真 (客服課)</td><td class="num score-low">74.00</td><td class="num score-warn">78.00</td><td class="num score-warn">78.00</td><td class="num score-warn">78.00</td><td class="num score-warn">79.00</td><td class="num score-mid">81.00</td><td class="num score-warn">78.00</td><td class="num score-warn">76.00</td><td class="num score-warn">79.00</td><td class="num score-warn">79.00</td><td class="num score-mid no-print">80.00</td><td class="num score-warn no-print">78.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">81.00</td><td class="num score-mid no-print">81.00</td><td class="num score-mid no-print">81.00</td><td class="num score-mid no-print">81.00</td><td class="num total-col score-warn">78.94</td></tr><tr><td class="sticky-col">D02130 沈淯湘 (客服課)</td><td class="num score-high">91.00</td><td class="num score-high">91.00</td><td class="num score-mid">85.00</td><td class="num score-high">91.00</td><td class="num score-high">91.00</td><td class="num score-mid">88.00</td><td class="num score-high">92.00</td><td class="num score-high">92.00</td><td class="num score-high">91.00</td><td class="num score-high">91.00</td><td class="num score-high no-print">91.00</td><td class="num score-high no-print">93.00</td><td class="num score-high no-print">90.00</td><td class="num score-mid no-print">88.00</td><td class="num score-high no-print">92.00</td><td class="num score-high no-print">90.00</td><td class="num score-high no-print">90.00</td><td class="num total-col score-high">90.41</td></tr><tr><td class="sticky-col">D01840 張惠娟 (客服課)</td><td class="num score-high">100.00</td><td class="num score-high">100.00</td><td class="num score-high">99.00</td><td class="num score-high">91.00</td><td class="num score-high">100.00</td><td class="num score-high">100.00</td><td class="num score-high">100.00</td><td class="num score-high">100.00</td><td class="num score-high">100.00</td><td class="num score-high">100.00</td><td class="num score-high no-print">100.00</td><td class="num score-high no-print">100.00</td><td class="num score-high no-print">100.00</td><td class="num score-high no-print">100.00</td><td class="num score-high no-print">100.00</td><td class="num score-high no-print">99.00</td><td class="num score-high no-print">100.00</td><td class="num total-col score-high">99.35</td></tr><tr><td class="sticky-col">A02188 曹溦芯 (倉儲副理)</td><td class="num score-high">92.00</td><td class="num score-high">92.00</td><td class="num score-high">91.00</td><td class="num score-high">91.00</td><td class="num score-high">91.00</td><td class="num score-high">91.00</td><td class="num score-mid">86.00</td><td class="num score-high">92.00</td><td class="num score-high">91.00</td><td class="num score-high">91.00</td><td class="num score-high no-print">92.00</td><td class="num score-high no-print">91.00</td><td class="num score-high no-print">91.00</td><td class="num score-high no-print">91.00</td><td class="num score-high no-print">93.00</td><td class="num score-high no-print">93.00</td><td class="num score-high no-print">93.00</td><td class="num total-col score-high">91.29</td></tr><tr><td class="sticky-col">D02463 謝曜竹 (倉管副理)</td><td class="center">-</td><td class="num score-mid">89.00</td><td class="num score-high">94.00</td><td class="num score-high">93.00</td><td class="num score-mid">85.00</td><td class="num score-mid">87.00</td><td class="num score-mid">86.00</td><td class="num score-mid">87.00</td><td class="num score-mid">85.00</td><td class="num score-mid">85.00</td><td class="num score-mid no-print">85.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">88.00</td><td class="num score-mid no-print">88.00</td><td class="num score-mid no-print">88.00</td><td class="num score-mid no-print">88.00</td><td class="num score-high no-print">91.00</td><td class="num total-col score-mid">87.44</td></tr><tr><td class="sticky-col">D02009 王韋翔 (課長)</td><td class="center">-</td><td class="num score-mid">86.00</td><td class="num score-mid">84.00</td><td class="num score-mid">83.00</td><td class="num score-mid">82.00</td><td class="num score-mid">83.00</td><td class="num score-mid">82.00</td><td class="num score-mid">83.00</td><td class="num score-mid">82.00</td><td class="num score-mid">82.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">82.00</td><td class="num total-col score-mid">82.44</td></tr><tr><td class="sticky-col">D02443 徐莘渝 (就業實習生-內勤)</td><td class="center">-</td><td class="num score-mid">84.00</td><td class="num score-warn">79.00</td><td class="num score-mid">87.00</td><td class="num score-warn">78.00</td><td class="num score-mid">80.00</td><td class="num score-warn">79.00</td><td class="num score-mid">80.00</td><td class="num score-warn">78.00</td><td class="num score-warn">78.00</td><td class="num score-warn no-print">78.00</td><td class="num score-warn no-print">78.00</td><td class="num score-warn no-print">78.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">80.00</td><td class="num total-col score-mid">80.19</td></tr><tr><td class="sticky-col">D02148 周璟彣 (倉管人員)</td><td class="center">-</td><td class="num score-mid">85.00</td><td class="num score-mid">87.00</td><td class="num score-mid">85.00</td><td class="num score-mid">80.00</td><td class="num score-mid">81.00</td><td class="num score-mid">80.00</td><td class="num score-mid">81.00</td><td class="num score-mid">80.00</td><td class="num score-mid">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-low no-print">74.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">85.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">83.00</td><td class="num total-col score-mid">81.56</td></tr><tr><td class="sticky-col">D02196 曾于恩 (倉管人員)</td><td class="center">-</td><td class="num score-mid">87.00</td><td class="num score-mid">87.00</td><td class="num score-high">93.00</td><td class="num score-mid">85.00</td><td class="num score-mid">87.00</td><td class="num score-mid">87.00</td><td class="num score-mid">88.00</td><td class="num score-mid">86.00</td><td class="num score-mid">86.00</td><td class="num score-mid no-print">86.00</td><td class="num score-mid no-print">88.00</td><td class="num score-mid no-print">88.00</td><td class="num score-mid no-print">88.00</td><td class="num score-mid no-print">88.00</td><td class="num score-mid no-print">88.00</td><td class="num score-high no-print">91.00</td><td class="num total-col score-mid">87.69</td></tr><tr><td class="sticky-col">D02385 鐘鎧光 (倉管人員)</td><td class="center">-</td><td class="num score-mid">81.00</td><td class="num score-mid">87.00</td><td class="num score-warn">78.00</td><td class="num score-warn">75.00</td><td class="num score-mid">81.00</td><td class="num score-mid">80.00</td><td class="num score-mid">82.00</td><td class="num score-mid">80.00</td><td class="num score-warn">75.00</td><td class="num score-warn no-print">75.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">81.00</td><td class="num score-mid no-print">82.00</td><td class="num score-mid no-print">80.00</td><td class="num score-low no-print">71.00</td><td class="num score-mid no-print">81.00</td><td class="num total-col score-warn">79.31</td></tr><tr><td class="sticky-col">D02195 許采涵 (物流課)</td><td class="center">-</td><td class="num score-mid">88.00</td><td class="num score-mid">87.00</td><td class="num score-mid">83.00</td><td class="num score-mid">81.00</td><td class="num score-mid">84.00</td><td class="num score-mid">81.00</td><td class="num score-mid">82.00</td><td class="num score-mid">81.00</td><td class="num score-mid">81.00</td><td class="num score-mid no-print">81.00</td><td class="num score-mid no-print">81.00</td><td class="num score-mid no-print">81.00</td><td class="num score-mid no-print">83.00</td><td class="num score-mid no-print">83.00</td><td class="num score-mid no-print">83.00</td><td class="num score-mid no-print">88.00</td><td class="num total-col score-mid">83.00</td></tr><tr><td class="sticky-col">A02153 陳又德 (IT部門)</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num score-high">95.00</td><td class="num score-high">96.00</td><td class="num score-high">95.00</td><td class="num score-high">97.00</td><td class="num score-high">97.00</td><td class="num score-high">97.00</td><td class="num score-high no-print">97.00</td><td class="num score-high no-print">96.00</td><td class="num score-high no-print">98.00</td><td class="num score-high no-print">98.00</td><td class="num score-high no-print">99.00</td><td class="num score-high no-print">99.00</td><td class="num score-high no-print">99.00</td><td class="num total-col score-high">97.15</td></tr><tr><td class="sticky-col">D02464 羅翊菱 (倉管人員)</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num score-mid">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-warn no-print">75.00</td><td class="num score-low no-print">74.00</td><td class="num score-warn no-print">75.00</td><td class="num score-low no-print">71.00</td><td class="num total-col score-warn">76.88</td></tr><tr><td class="sticky-col">D02439 曾苡慈 (就業實習生-內勤)</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="center">-</td><td class="num score-mid">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num score-mid no-print">80.00</td><td class="num total-col score-mid">80.00</td></tr><tr class="summary-row"><td class="sticky-col">各期全員平均</td><td class="num">83.38</td><td class="num">86.00</td><td class="num">85.53</td><td class="num">85.27</td><td class="num">85.00</td><td class="num">85.75</td><td class="num">85.19</td><td class="num">85.44</td><td class="num">85.13</td><td class="num">84.28</td><td class="num no-print">84.39</td><td class="num no-print">84.78</td><td class="num no-print">84.00</td><td class="num no-print">84.78</td><td class="num no-print">85.47</td><td class="num no-print">84.65</td><td class="num no-print">85.65</td><td class="num total-col">85.01</td></tr></tbody></table></div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【垂直分期明細表】最新週別排最上方</h3>
+      <div class="table-wrap"><table><thead><tr><th>週期（最新排最上）</th><th>工號</th><th>姓名</th><th>人員統整</th><th>資料筆數</th><th>平均分數</th></tr></thead><tbody><tr>
+        <td class="center" style="font-weight:700;">week35 (8/24~8/30)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week35 (8/24~8/30)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week35 (8/24~8/30)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">71.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week35 (8/24~8/30)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">72.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week35 (8/24~8/30)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week35 (8/24~8/30)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week35 (8/24~8/30)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week35 (8/24~8/30)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week34 (8/17~8/23)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">89.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">73.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">72.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">89.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">84.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week34 (8/17~8/23)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week33 (8/10~8/16)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">68.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">99.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">94.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">84.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week33 (8/10~8/16)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week32 (8/3~8/9)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">69.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week32 (8/3~8/9)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week31 (7/27~8/2)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week31 (7/27~8/2)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week30 (7/20~7/26)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">73.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">84.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week30 (7/20~7/26)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week29 (7/13~7/19)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week29 (7/13~7/19)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week28 (7/6~7/12)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">94.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">87.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week28 (7/6~7/12)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">97.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week27 (6/29~7/5)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week27 (6/29~7/5)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">97.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week26 (6/22~6/28)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">97.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week26 (6/22~6/28)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week25 (6/15~6/21)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">73.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">97.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week25 (6/15~6/21)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week24 (6/8~6/14)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">97.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">79.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week24 (6/8~6/14)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week23 (6/1~6/7)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">86.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">73.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">78.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week23 (6/1~6/7)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week22 (5/25~5/31)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">95.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02484</td>
+        <td>鄭子妤</td>
+        <td>D02484 鄭子妤 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">77.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">73.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">98.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week22 (5/25~5/31)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week21 (5/18~5/24)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">92.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">85.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">99.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week21 (5/18~5/24)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week20 (5/11~5/17)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">99.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-low">71.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">99.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">75.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week20 (5/11~5/17)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:700;">week19 (5/4~5/10)</td>
+        <td class="center">D02438</td>
+        <td>侯虹妙</td>
+        <td>D02438 侯虹妙 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-high">96.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02466</td>
+        <td>曾國烜</td>
+        <td>D02466 曾國烜 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-warn">76.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02445</td>
+        <td>羅凰余</td>
+        <td>D02445 羅凰余 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-low">74.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02247</td>
+        <td>鐘玉真</td>
+        <td>D02247 鐘玉真 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02130</td>
+        <td>沈淯湘</td>
+        <td>D02130 沈淯湘 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">90.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D01840</td>
+        <td>張惠娟</td>
+        <td>D01840 張惠娟 (客服課)</td>
+        <td class="center">1</td>
+        <td class="num score-high">100.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">A02188</td>
+        <td>曹溦芯</td>
+        <td>A02188 曹溦芯 (倉儲副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">93.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02463</td>
+        <td>謝曜竹</td>
+        <td>D02463 謝曜竹 (倉管副理)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02009</td>
+        <td>王韋翔</td>
+        <td>D02009 王韋翔 (課長)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">82.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02443</td>
+        <td>徐莘渝</td>
+        <td>D02443 徐莘渝 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02148</td>
+        <td>周璟彣</td>
+        <td>D02148 周璟彣 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">83.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02196</td>
+        <td>曾于恩</td>
+        <td>D02196 曾于恩 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-high">91.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02385</td>
+        <td>鐘鎧光</td>
+        <td>D02385 鐘鎧光 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">81.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02195</td>
+        <td>許采涵</td>
+        <td>D02195 許采涵 (物流課)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">88.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">A02153</td>
+        <td>陳又德</td>
+        <td>A02153 陳又德 (IT部門)</td>
+        <td class="center">1</td>
+        <td class="num score-high">99.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02464</td>
+        <td>羅翊菱</td>
+        <td>D02464 羅翊菱 (倉管人員)</td>
+        <td class="center">1</td>
+        <td class="num score-low">71.00</td>
+      </tr><tr>
+        <td class="center" style="font-weight:400;">week19 (5/4~5/10)</td>
+        <td class="center">D02439</td>
+        <td>曾苡慈</td>
+        <td>D02439 曾苡慈 (就業實習生-內勤)</td>
+        <td class="center">1</td>
+        <td class="num score-mid">80.00</td>
+      </tr><tr class="summary-row"><td colspan="4" class="center">顯示明細總平均（共 273 筆彙總）</td><td class="center">273</td><td class="num">85.01</td></tr></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterSec(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['bimonthly', 'monthly', 'weekly'].forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    el.style.display = (tab === 'all' || tab === s) ? 'block' : 'none';
+  });
+}
+function toggleVert(show) {
+  document.querySelectorAll('.vertical-block').forEach(el => {
+    el.style.display = show ? 'block' : 'none';
+  });
+}
+function applySecTableFilter(secId) {
+  const sec = document.getElementById('sec-' + secId);
+  const kw = (sec.dataset.kw || '').toLowerCase();
+  const sc = sec.dataset.score || 'ALL';
+  sec.querySelectorAll('tbody tr:not(.summary-row)').forEach(tr => {
+    const txt = tr.textContent.toLowerCase();
+    const matchKw = !kw || txt.includes(kw);
+    let matchSc = true;
+    if (sc === 'HIGH') matchSc = tr.querySelector('.score-high') !== null;
+    else if (sc === 'WARN') matchSc = tr.querySelector('.score-warn, .score-low') !== null;
+    else if (sc === 'LOW') matchSc = tr.querySelector('.score-low') !== null;
+    tr.style.display = (matchKw && matchSc) ? '' : 'none';
+  });
+}
+function filterLocalTables(secId, val) {
+  document.getElementById('sec-' + secId).dataset.kw = val.trim();
+  applySecTableFilter(secId);
+}
+function filterLocalScore(secId, val) {
+  document.getElementById('sec-' + secId).dataset.score = val;
+  applySecTableFilter(secId);
+}
+</script>
+</body>
+</html>
