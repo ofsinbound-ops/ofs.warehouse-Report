@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台北港 / 八里二倉 — 分倉獨立儲位使用率統計工具（完全離線版 v3.6）</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0f766e;
+    --primary-light: #f0fdfa;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --success: #059669;
+    --success-light: #ecfdf5;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 24px;
+  }
+  .container { max-width: 1380px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #115e59 0%, #0d9488 100%);
+    color: white;
+    padding: 24px 32px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  header.theme-bali {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  }
+  header h1 { font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+  header .meta { font-size: 13px; opacity: 0.92; margin-top: 4px; }
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-header {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-header:hover { background: rgba(255,255,255,0.28); }
+
+  /* Upload Grid */
+  .upload-section {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .upload-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .upload-hint { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .upload-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .drop-zone {
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 24px 18px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+  }
+  .drop-zone.loaded {
+    border-color: var(--success);
+    background: var(--success-light);
+    border-style: solid;
+  }
+  .drop-zone * { pointer-events: none; }
+  .dz-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .drop-zone.loaded .dz-badge {
+    background: var(--success);
+    color: white;
+  }
+  .dz-name { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .dz-desc { font-size: 12px; color: var(--muted); }
+  .dz-file {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    word-break: break-all;
+  }
+  .drop-zone.loaded .dz-file { color: var(--success); }
+
+  .action-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .btn-run {
+    padding: 12px 32px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(13,148,136,0.25);
+    transition: all 0.15s;
+  }
+  .btn-run:hover:not(:disabled) { background: #115e59; transform: translateY(-1px); }
+  .btn-run:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+  .btn-reset {
+    padding: 12px 20px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-reset:hover { background: #e2e8f0; }
+
+  #report-container { display: none; }
+
+  /* Top Warehouse Switcher Banner */
+  .wh-switcher {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .wh-btn {
+    flex: 1;
+    min-width: 240px;
+    padding: 16px 22px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wh-btn:hover { border-color: #94a3b8; }
+  .wh-btn.active-tpe {
+    border-color: #0d9488;
+    background: #f0fdfa;
+    box-shadow: 0 3px 10px rgba(13, 148, 136, 0.12);
+  }
+  .wh-btn.active-bali {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+  }
+  .wh-btn-title { font-size: 18px; font-weight: 700; }
+  .wh-btn-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .wh-btn-rate { font-size: 24px; font-weight: 700; }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .kpi-label { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .kpi-value { font-size: 28px; font-weight: 700; margin: 6px 0; color: var(--text); }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+  .progress-wrap {
+    background: #e2e8f0;
+    border-radius: 999px;
+    height: 9px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-bar { height: 100%; border-radius: 999px; }
+
+  /* Section Cards */
+  .section-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .section-title { font-size: 17px; font-weight: 700; color: var(--text); }
+  .section-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Sub Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .tab-count {
+    background: rgba(0,0,0,0.08);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .tab-btn.active .tab-count { background: rgba(255,255,255,0.25); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; max-height: 540px; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+  thead th {
+    background: #f8fafc;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 11px 12px;
+    font-weight: 600;
+    color: #334155;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-teal { background: var(--primary-light); color: var(--primary); }
+  .pill-blue { background: var(--blue-light); color: var(--blue); }
+  .pill-green { background: var(--success-light); color: var(--success); }
+  .pill-amber { background: var(--warning-light); color: var(--warning); }
+  .pill-red { background: var(--danger-light); color: var(--danger); }
+  .pill-purple { background: var(--purple-light); color: var(--purple); }
+
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type="text"], select {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    background: white;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--primary); }
+  .btn-export {
+    padding: 7px 14px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-export:hover { background: #334155; }
+
+  .mini-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 125px;
+  }
+  .mini-track {
+    flex: 1;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .mini-fill { height: 100%; border-radius: 999px; }
+
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background: white; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .container { max-width: 100%; }
+    header { padding: 14px 20px; margin-bottom: 14px; border-radius: 10px; box-shadow: none; }
+    header h1 { font-size: 18px; }
+    .upload-section, .wh-switcher, .tabs, .controls, .btn-export, .header-actions { display: none !important; }
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { padding: 12px 14px; box-shadow: none; }
+    .kpi-value { font-size: 22px; margin: 4px 0; }
+    .tab-panel { display: none !important; }
+    #tab-core { display: block !important; }
+    #tab-core .two-col { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+    #tab-core .two-col .section-card { padding: 14px; margin-bottom: 0; box-shadow: none; break-inside: avoid; }
+    #tab-clients { display: block !important; page-break-before: always; break-before: page; margin-top: 0; }
+    #tab-clients > .section-card:first-child { padding: 14px; margin-bottom: 0; box-shadow: none; }
+    #client-detail-card { display: none !important; }
+    #tbl-clients th:last-child, #tbl-clients td:last-child { display: none !important; }
+    #tbl-clients tr { break-inside: avoid; }
+    .table-wrap { max-height: none; overflow: visible; }
+    table { font-size: 11.5px; }
+    thead th, tbody td { padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header id="main-header">
+    <div>
+      <h1>台北港 / 八里二倉 — 分倉獨立儲位使用率統計工具（完全離線版 v3.6）</h1>
+      <div class="meta" id="header-meta">100% 內建原生解析引擎（無需連網）｜ 台北港 (H 區貨架・T 平面) 與 八里二倉 (F/G 貨架・Q 平面) 各自獨立統計</div>
+    </div>
+    <div class="header-actions" id="header-actions" style="display:none;">
+      <button class="btn-header" id="btn-export-html" onclick="exportResultHtml()">產生最終結果 HTML 頁面</button>
+      <button class="btn-header" onclick="exportCurrentWhExcel()">匯出目前倉別 Excel (.xlsx)</button>
+      <button class="btn-header" onclick="exportBothWhExcel()">匯出兩倉完整 Excel (.xlsx)</button>
+      <button class="btn-header" onclick="window.print()">列印 / 另存 PDF</button>
+    </div>
+  </header>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="file-master" style="display:none" accept=".xlsx,.csv" onchange="handleSingleFile(this.files[0], 'master')">
+  <input type="file" id="file-yousu" style="display:none" accept=".xlsx,.csv" onchange="handleSingleFile(this.files[0], 'yousu')">
+
+  <!-- File Upload Zone -->
+  <div class="upload-section">
+    <div class="upload-title">
+      <span>步驟 1：分別拖曳或點擊上傳兩個 Excel 檔案（.xlsx / .csv）</span>
+      <span id="lib-status" style="font-size:12px;font-weight:700;color:#d97706;">正在初始化引擎...</span>
+    </div>
+    <div class="upload-hint">
+      分倉計算口徑：① <strong>台北港</strong>：<code>H</code> 區貨架儲位（<code>J</code> 區不計入統計，<code>J</code> 開頭庫存自動忽略）（排除尾碼 0，庫存尾碼 0/A/B/C 展開同層 2 格）＋ <code>T</code> 開頭台北港平面儲位；② <strong>八里二倉</strong>：<code>F / G</code> 區貨架儲位（排除尾碼 0，庫存尾碼 0/A/B/C 展開同層 2 格）＋ <code>Q</code> 開頭八里二倉平面儲位（其他非 F/G/H/J/T/Q 代碼如 <code>P</code> 歸入其他平面儲位獨立檢視）；③ <strong>平面儲位容量分母</strong>：台北港 <strong>1,100 板（疊 3 層）</strong>、八里二倉 <strong>1,575 板（疊 2.5 層）</strong>，自動計算平面使用率。
+    </div>
+
+    <div class="upload-grid">
+      <div class="drop-zone" id="dz-master">
+        <div class="dz-badge" id="badge-master">1. 全儲位主檔（必選）</div>
+        <div class="dz-name">台北港八里二倉儲位清單</div>
+        <div class="dz-desc">需含欄位：儲位、貨架編號、區域編號、儲位型態、正式虛擬</div>
+        <div class="dz-file" id="fname-master">點擊選擇或拖曳檔案至此</div>
+      </div>
+
+      <div class="drop-zone" id="dz-yousu">
+        <div class="dz-badge" id="badge-yousu">2. 優速 WMS 庫存（必選）</div>
+        <div class="dz-name">YES 庫存明細查詢</div>
+        <div class="dz-desc">需含欄位：儲位、客戶編號、貨號、貨品名稱、庫存數量</div>
+        <div class="dz-file" id="fname-yousu">點擊選擇或拖曳檔案至此</div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-run" id="btn-calculate" disabled onclick="runCalculation()">開始統計（台北港 / 八里二倉分開計算）</button>
+      <button class="btn-reset" onclick="resetAll()">清空重設</button>
+    </div>
+  </div>
+
+  <!-- Report Output Container -->
+  <div id="report-container">
+    <!-- Top Warehouse Switcher -->
+    <div class="wh-switcher">
+      <button class="wh-btn active-tpe" id="btn-wh-tpe" onclick="selectWarehouse('台北港')">
+        <div>
+          <div class="wh-btn-title" style="color:#0f766e;">台北港統計報表</div>
+          <div class="wh-btn-sub" id="sw-tpe-sub">H 區貨架 ｜ T 開頭平面儲位</div>
+        </div>
+        <div class="wh-btn-rate" style="color:#0f766e;" id="sw-tpe-rate">0.00%</div>
+      </button>
+
+      <button class="wh-btn" id="btn-wh-bali" onclick="selectWarehouse('八里二倉')">
+        <div>
+          <div class="wh-btn-title" style="color:#2563eb;">八里二倉統計報表</div>
+          <div class="wh-btn-sub" id="sw-bali-sub">F 區 + G 區貨架 ｜ Q 開頭平面儲位</div>
+        </div>
+        <div class="wh-btn-rate" style="color:#2563eb;" id="sw-bali-rate">0.00%</div>
+      </button>
+    </div>
+
+    <!-- 4 Core KPI Cards for Selected Warehouse -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-tag" id="tag-kpi-1">指標 1</span>
+        <div class="kpi-label" id="lbl-kpi-1">各類型貨架儲位總數</div>
+        <div class="kpi-value" id="kpi-total-bins">0 <span style="font-size:15px;font-weight:500;">格</span></div>
+        <div class="kpi-sub" id="kpi-type-sub">-</div>
+        <div class="progress-wrap"><div class="progress-bar" style="width: 100%; background: #0f172a;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-tag" id="tag-kpi-2">指標 2</span>
+        <div class="kpi-label" id="lbl-kpi-2">本倉所有貨架儲位使用率</div>
+        <div class="kpi-value" id="kpi-total-rate" style="color:var(--primary);">0.00%</div>
+        <div class="kpi-sub" id="kpi-total-sub">-</div>
+        <div class="progress-wrap"><div class="progress-bar" id="kpi-total-bar" style="width: 0%; background: var(--primary);"></div></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-tag" id="tag-kpi-3">指標 3</span>
+        <div class="kpi-label" id="lbl-kpi-3">各區貨架使用率</div>
+        <div class="kpi-value" id="kpi-zone-rates" style="font-size:17px;line-height:1.65;margin:6px 0;">-</div>
+        <div class="kpi-sub" id="kpi-zone-sub">-</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-tag" id="tag-kpi-5">指標 5</span>
+        <div class="kpi-label" id="lbl-kpi-5">本倉平面儲位使用率</div>
+        <div class="kpi-value" id="kpi-flat-pallets" style="color:var(--warning);">0 <span style="font-size:15px;font-weight:500;">板</span></div>
+        <div class="kpi-sub" id="kpi-flat-sub">-</div>
+        <div class="progress-wrap"><div class="progress-bar" id="kpi-flat-bar" style="width: 0%; background: var(--warning);"></div></div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-core', this)">1. 類型與區域總覽 (指標 1~3)</button>
+      <button class="tab-btn" onclick="switchTab('tab-aisles', this)">2. 每一條走道使用率 (指標 4) <span class="tab-count" id="cnt-aisles">0 條</span></button>
+      <button class="tab-btn" onclick="switchTab('tab-flat', this)">3. 平面儲位總板數明細 (指標 5) <span class="tab-count" id="cnt-flat">0 板</span></button>
+      <button class="tab-btn" onclick="switchTab('tab-clients', this)">4. 客戶占用統計查詢 <span class="tab-count" id="cnt-clients">0 家</span></button>
+      <button class="tab-btn" onclick="switchTab('tab-empty', this)">5. 可用空儲位查詢 <span class="tab-count" id="cnt-empty">0 格</span></button>
+      <button class="tab-btn" onclick="switchTab('tab-exceptions', this)">6. 條件以外與其他平面 <span class="tab-count" id="cnt-ex" style="background:#fef3c7;color:#b45309;">0 項</span></button>
+    </div>
+
+    <!-- TAB 1: Core Metrics -->
+    <div id="tab-core" class="tab-panel active">
+      <div class="two-col">
+        <div class="section-card">
+          <div class="section-header">
+            <div>
+              <div class="section-title" id="sec-type-title">【指標 1】各種類型貨架儲位總數與使用率</div>
+              <div class="section-desc">已排除主檔尾碼 0 之虛擬跨板格，依儲位型態統計</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="tbl-type">
+              <thead>
+                <tr>
+                  <th>儲位型態</th>
+                  <th class="num">儲位總數</th>
+                  <th class="num">占本倉比例</th>
+                  <th class="num">已占用</th>
+                  <th class="num">空置數</th>
+                  <th>使用率</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <div>
+              <div class="section-title" id="sec-zone-title">【指標 2 & 3】各區貨架使用率明細</div>
+              <div class="section-desc">含標準儲位與跨板展開 (尾碼 0/A/B/C 佔同層 2 格) 去重後結果</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="tbl-zone">
+              <thead>
+                <tr>
+                  <th>區域</th>
+                  <th class="num">總儲位</th>
+                  <th class="num">已占用</th>
+                  <th class="num">標準占用</th>
+                  <th class="num">跨板新增</th>
+                  <th class="num">雙重重疊</th>
+                  <th class="num">空置數</th>
+                  <th>使用率</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Metric 4 - Each Aisle Utilization -->
+    <div id="tab-aisles" class="tab-panel">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="sec-aisle-title">【指標 4】每一條走道（貨架排別）使用率明細</div>
+            <div class="section-desc">同一走道若同時包含大儲位與小儲位，自動合併為該走道整體使用率</div>
+          </div>
+          <div class="controls">
+            <select id="filter-aisle-zone" onchange="renderAisles()">
+              <option value="ALL">全部區域</option>
+            </select>
+            <select id="sort-aisle" onchange="renderAisles()">
+              <option value="ID_ASC">依走道編號排序 (小 → 大)</option>
+              <option value="RATE_DESC">依使用率高 → 低排序</option>
+              <option value="RATE_ASC">依使用率低 → 高排序</option>
+              <option value="EMPTY_DESC">依空置格數多 → 少排序</option>
+            </select>
+            <input type="text" id="search-aisle" placeholder="搜尋走道編號..." oninput="renderAisles()">
+            <button class="btn-export" onclick="exportAisleCSV()">匯出走道 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-aisles">
+            <thead>
+              <tr>
+                <th>區域</th>
+                <th>走道編號</th>
+                <th>儲位型態</th>
+                <th class="num">總儲位</th>
+                <th class="num">已占用</th>
+                <th class="num">標準占用</th>
+                <th class="num">跨板新增</th>
+                <th class="num">空置數</th>
+                <th>走道使用率</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Metric 5 - Flat Bins Total Pallets -->
+    <div id="tab-flat" class="tab-panel">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="sec-flat-title">【指標 5】本倉平面儲位總板數明細</div>
+            <div class="section-desc" id="flat-summary-desc">-</div>
+          </div>
+          <div class="controls">
+            <input type="text" id="search-flat" placeholder="搜尋平面儲位、客戶或品號..." oninput="renderFlatBins()">
+            <button class="btn-export" onclick="exportFlatCSV()">匯出本倉平面儲位 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-flat-bins">
+            <thead>
+              <tr>
+                <th>平面儲位編號</th>
+                <th>儲位型態</th>
+                <th>客戶編號</th>
+                <th>存放品號摘要</th>
+                <th class="num">明細筆數</th>
+                <th class="num">板數</th>
+                <th class="num">件數總和</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Client / Owner Utilization -->
+    <div id="tab-clients" class="tab-panel">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="title-clients">本倉各客戶儲位占用統計明細</div>
+            <div class="section-desc">統計各客戶在本倉占用的貨架儲位數（含跨板展開去重）及平面儲位板數；點擊「查看儲位」可檢視完整明細</div>
+          </div>
+          <div class="controls">
+            <select id="sort-client" onchange="renderClients()">
+              <option value="TOTAL_DESC">依總占用(貨架+平面) 高 → 低</option>
+              <option value="SHELF_DESC">依貨架儲位數 高 → 低</option>
+              <option value="FLAT_DESC">依平面板數 高 → 低</option>
+              <option value="QTY_DESC">依庫存總件數 高 → 低</option>
+              <option value="NAME_ASC">依客戶編號 A → Z</option>
+            </select>
+            <input type="text" id="search-client" placeholder="搜尋客戶編號..." oninput="renderClients()">
+            <button class="btn-export" onclick="exportClientsCSV()">匯出客戶占用 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-clients">
+            <thead>
+              <tr id="tbl-clients-head"></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Client Drill-Down Detail Box -->
+      <div class="section-card" id="client-detail-card" style="display:none; border: 2px solid var(--primary);">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="client-detail-title">客戶儲位明細</div>
+            <div class="section-desc" id="client-detail-desc">-</div>
+          </div>
+          <div class="controls">
+            <select id="filter-cd-kind" onchange="renderClientDetailRows()">
+              <option value="ALL">全部類型 (貨架 + 平面)</option>
+              <option value="SHELF">僅貨架儲位</option>
+              <option value="FLAT">僅平面儲位</option>
+            </select>
+            <input type="text" id="search-cd" placeholder="篩選儲位或品號..." oninput="renderClientDetailRows()">
+            <button class="btn-export" onclick="exportSingleClientCSV()">匯出此客戶明細 CSV</button>
+            <button class="btn-reset" style="padding:6px 12px;font-size:13px;" onclick="document.getElementById('client-detail-card').style.display='none'">關閉明細</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 420px;">
+          <table id="tbl-client-detail">
+            <thead>
+              <tr>
+                <th>儲位類別</th>
+                <th>實體/平面儲位</th>
+                <th>區域 / 前綴</th>
+                <th>儲位型態</th>
+                <th>原始帳務儲位</th>
+                <th>存放品號摘要</th>
+                <th class="num">庫存件數</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Empty Bins -->
+    <div id="tab-empty" class="tab-panel">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="title-empty">本倉目前可用空儲位查詢</div>
+            <div class="section-desc">已排除所有標準占用與跨板展開占用之實體儲位</div>
+          </div>
+          <div class="controls">
+            <select id="filter-empty-zone" onchange="renderEmptyBins()">
+              <option value="ALL">全部區域</option>
+            </select>
+            <select id="filter-empty-type" onchange="renderEmptyBins()">
+              <option value="ALL">全部儲位型態</option>
+            </select>
+            <input type="text" id="search-empty" placeholder="搜尋空儲位或走道..." oninput="renderEmptyBins()">
+            <button class="btn-export" onclick="exportEmptyCSV()">匯出空儲位 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-empty">
+            <thead>
+              <tr>
+                <th>空儲位編號</th>
+                <th>區域</th>
+                <th>走道編號</th>
+                <th>儲位型態</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: Other Flat & Exceptions -->
+    <div id="tab-exceptions" class="tab-panel">
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="title-other-flat">【其他平面儲位】非 T / Q 開頭之平面儲位（如 P 開頭）</div>
+            <div class="section-desc">此區儲位未限定於台北港(T)或八里二倉(Q)，獨立列出供核對</div>
+          </div>
+          <button class="btn-export" onclick="exportOtherFlatCSV()">匯出其他平面儲位 CSV</button>
+        </div>
+        <div class="table-wrap" style="max-height: 360px;">
+          <table id="tbl-other-flat">
+            <thead>
+              <tr>
+                <th>平面儲位編號</th>
+                <th>前綴</th>
+                <th>儲位型態</th>
+                <th>客戶編號</th>
+                <th>存放品號摘要</th>
+                <th class="num">板數</th>
+                <th class="num">件數總和</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title" id="title-legacy">【異常清單】格式錯誤、跨板主檔缺失或雙重佔帳重疊</div>
+            <div class="section-desc">供倉管人員核帳與清理</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height: 360px;">
+          <table id="tbl-exceptions">
+            <thead>
+              <tr>
+                <th>異常類型</th>
+                <th>儲位編號</th>
+                <th>說明 / 對應儲位</th>
+                <th>客戶編號</th>
+                <th>存放品號</th>
+                <th class="num">數量</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 100% Native Offline XLSX Reader & Writer (Zero External CDN Dependencies)
+// ============================================================================
+const OfflineXLSX = (() => {
+  const decoder = new TextDecoder('utf-8');
+  const encoder = new TextEncoder();
+
+  async function inflateRaw(compressedBytes) {
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(compressedBytes);
+    writer.close();
+    const resp = new Response(ds.readable);
+    const buf = await resp.arrayBuffer();
+    return new Uint8Array(buf);
+  }
+
+  async function unzipEntries(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset === -1) {
+      throw new Error('找不到 ZIP 目錄結構，請確認檔案為標準 .xlsx 格式（若為舊版 .xls 請先另存為 .xlsx）。');
+    }
+
+    const totalEntries = view.getUint16(eocdOffset + 10, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+
+    const files = {};
+    let ptr = cdOffset;
+    for (let i = 0; i < totalEntries; i++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const compression = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const fileNameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localHeaderOffset = view.getUint32(ptr + 42, true);
+
+      const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + fileNameLen));
+      ptr += 46 + fileNameLen + extraLen + commentLen;
+
+      if (fileName.endsWith('/')) continue;
+
+      const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+      if (compression === 0) {
+        files[fileName] = compData;
+      } else if (compression === 8) {
+        files[fileName] = await inflateRaw(compData);
+      }
+    }
+    return files;
+  }
+
+  function colLettersToIndex(letters) {
+    let idx = 0;
+    for (let i = 0; i < letters.length; i++) {
+      idx = idx * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return idx - 1;
+  }
+
+  function parseSharedStrings(xmlBytes) {
+    if (!xmlBytes) return [];
+    const xmlStr = decoder.decode(xmlBytes);
+    const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    const siNodes = doc.getElementsByTagName('si');
+    const strings = new Array(siNodes.length);
+    for (let i = 0; i < siNodes.length; i++) {
+      const tNodes = siNodes[i].getElementsByTagName('t');
+      if (tNodes.length === 1) {
+        strings[i] = tNodes[0].textContent || '';
+      } else {
+        let combined = '';
+        for (let j = 0; j < tNodes.length; j++) {
+          combined += tNodes[j].textContent || '';
+        }
+        strings[i] = combined;
+      }
+    }
+    return strings;
+  }
+
+  function parseSheetToObjects(sheetXmlBytes, sharedStrings) {
+    const xmlStr = decoder.decode(sheetXmlBytes);
+    const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    const rowNodes = doc.getElementsByTagName('row');
+    if (rowNodes.length === 0) return [];
+
+    let headers = [];
+    const result = [];
+
+    for (let rIdx = 0; rIdx < rowNodes.length; rIdx++) {
+      const rowNode = rowNodes[rIdx];
+      const cNodes = rowNode.getElementsByTagName('c');
+      const rowValues = [];
+      let fallbackCol = 0;
+
+      for (let cIdx = 0; cIdx < cNodes.length; cIdx++) {
+        const c = cNodes[cIdx];
+        const ref = c.getAttribute('r');
+        let colIndex = fallbackCol;
+        if (ref) {
+          const match = ref.match(/^([A-Z]+)/);
+          if (match) colIndex = colLettersToIndex(match[1]);
+        }
+        fallbackCol = colIndex + 1;
+
+        const t = c.getAttribute('t');
+        let val = '';
+        if (t === 's') {
+          const vNode = c.getElementsByTagName('v')[0];
+          const sIdx = vNode ? parseInt(vNode.textContent, 10) : -1;
+          val = (sIdx >= 0 && sIdx < sharedStrings.length) ? sharedStrings[sIdx] : '';
+        } else if (t === 'inlineStr') {
+          const tNodes = c.getElementsByTagName('t');
+          let combined = '';
+          for (let k = 0; k < tNodes.length; k++) combined += tNodes[k].textContent || '';
+          val = combined;
+        } else if (t === 'str' || t === 'b') {
+          const vNode = c.getElementsByTagName('v')[0];
+          val = vNode ? (vNode.textContent || '') : '';
+        } else {
+          const vNode = c.getElementsByTagName('v')[0];
+          if (vNode && vNode.textContent !== '') {
+            const num = Number(vNode.textContent);
+            val = Number.isNaN(num) ? vNode.textContent : num;
+          }
+        }
+        rowValues[colIndex] = val;
+      }
+
+      if (rIdx === 0) {
+        headers = rowValues.map((h, idx) => String(h ?? '').trim() || `COL_${idx}`);
+      } else {
+        const obj = {};
+        let hasData = false;
+        for (let hIdx = 0; hIdx < headers.length; hIdx++) {
+          const v = rowValues[hIdx] !== undefined ? rowValues[hIdx] : '';
+          if (v !== '') hasData = true;
+          obj[headers[hIdx]] = v;
+        }
+        if (hasData) result.push(obj);
+      }
+    }
+    return result;
+  }
+
+  async function readXlsxBuffer(arrayBuffer) {
+    const files = await unzipEntries(arrayBuffer);
+    const sharedStrings = parseSharedStrings(files['xl/sharedStrings.xml']);
+
+    let firstSheetPath = 'xl/worksheets/sheet1.xml';
+    if (!files[firstSheetPath]) {
+      const sheetKeys = Object.keys(files).filter(k => k.startsWith('xl/worksheets/sheet') && k.endsWith('.xml')).sort();
+      if (sheetKeys.length > 0) firstSheetPath = sheetKeys[0];
+    }
+    if (!files[firstSheetPath]) {
+      throw new Error('Excel 檔案中找不到工作表內容');
+    }
+    return parseSheetToObjects(files[firstSheetPath], sharedStrings);
+  }
+
+  const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[i] = c;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function escapeXml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function indexToColLetters(idx) {
+    let s = '';
+    let n = idx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function buildSheetXml(aoa) {
+    let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+    for (let r = 0; r < aoa.length; r++) {
+      const row = aoa[r] || [];
+      xml += `<row r="${r + 1}">`;
+      for (let c = 0; c < row.length; c++) {
+        const val = row[c];
+        if (val === null || val === undefined || val === '') continue;
+        const ref = `${indexToColLetters(c)}${r + 1}`;
+        if (typeof val === 'number' && !Number.isNaN(val)) {
+          xml += `<c r="${ref}"><v>${val}</v></c>`;
+        } else {
+          xml += `<c r="${ref}" t="inlineStr"><is><t>${escapeXml(val)}</t></is></c>`;
+        }
+      }
+      xml += '</row>';
+    }
+    xml += '</sheetData></worksheet>';
+    return encoder.encode(xml);
+  }
+
+  function writeMultiSheetXlsx(sheets, filename) {
+    const zipEntries = [];
+
+    let contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>';
+    sheets.forEach((_, idx) => {
+      contentTypes += `<Override PartName="/xl/worksheets/sheet${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+    });
+    contentTypes += '</Types>';
+    zipEntries.push({ name: '[Content_Types].xml', data: encoder.encode(contentTypes) });
+
+    const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+    zipEntries.push({ name: '_rels/.rels', data: encoder.encode(rootRels) });
+
+    let wbXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>';
+    let wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+    sheets.forEach((sh, idx) => {
+      wbXml += `<sheet name="${escapeXml(sh.name)}" sheetId="${idx + 1}" r:id="rId${idx + 1}"/>`;
+      wbRels += `<Relationship Id="rId${idx + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${idx + 1}.xml"/>`;
+      zipEntries.push({ name: `xl/worksheets/sheet${idx + 1}.xml`, data: buildSheetXml(sh.data) });
+    });
+    wbXml += '</sheets></workbook>';
+    wbRels += '</Relationships>';
+    zipEntries.push({ name: 'xl/workbook.xml', data: encoder.encode(wbXml) });
+    zipEntries.push({ name: 'xl/_rels/workbook.xml.rels', data: encoder.encode(wbRels) });
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const entry of zipEntries) {
+      const nameBytes = encoder.encode(entry.name);
+      const dataBytes = entry.data;
+      const checksum = crc32(dataBytes);
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lhv = new DataView(lh.buffer);
+      lhv.setUint32(0, 0x04034b50, true);
+      lhv.setUint16(4, 20, true);
+      lhv.setUint16(8, 0, true);
+      lhv.setUint32(14, checksum, true);
+      lhv.setUint32(18, dataBytes.length, true);
+      lhv.setUint32(22, dataBytes.length, true);
+      lhv.setUint16(26, nameBytes.length, true);
+      lh.set(nameBytes, 30);
+
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const chv = new DataView(ch.buffer);
+      chv.setUint32(0, 0x02014b50, true);
+      chv.setUint16(4, 20, true);
+      chv.setUint16(6, 20, true);
+      chv.setUint16(10, 0, true);
+      chv.setUint32(16, checksum, true);
+      chv.setUint32(20, dataBytes.length, true);
+      chv.setUint32(24, dataBytes.length, true);
+      chv.setUint16(28, nameBytes.length, true);
+      chv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+
+      centralParts.push(ch);
+      offset += lh.length + dataBytes.length;
+    }
+
+    const cdSize = centralParts.reduce((acc, b) => acc + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const eocdv = new DataView(eocd.buffer);
+    eocdv.setUint32(0, 0x06054b50, true);
+    eocdv.setUint16(8, zipEntries.length, true);
+    eocdv.setUint16(10, zipEntries.length, true);
+    eocdv.setUint32(12, cdSize, true);
+    eocdv.setUint32(16, offset, true);
+
+    const blob = new Blob([...localParts, ...centralParts, eocd], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return { readXlsxBuffer, writeMultiSheetXlsx };
+})();
+
+// ============================================================================
+// Application State & Drag-Drop Handlers
+// ============================================================================
+const uploadedFiles = { master: null, yousu: null };
+let FULL_DATA = null; // Holds { '台北港': {...}, '八里二倉': {...}, otherFlatList: [...], exceptionsList: [...] }
+let CURRENT_WH = '台北港';
+let isDraggingFile = false;
+
+document.getElementById('lib-status').style.color = '#059669';
+document.getElementById('lib-status').textContent = '✓ 內建離線 Excel 解析引擎就緒（支援拖曳與點擊上傳）';
+
+document.addEventListener('dragover', function(e) { e.preventDefault(); }, false);
+document.addEventListener('drop', function(e) { e.preventDefault(); }, false);
+
+['master', 'yousu'].forEach(slot => {
+  const dz = document.getElementById('dz-' + slot);
+
+  dz.addEventListener('click', function() {
+    if (isDraggingFile) return;
+    document.getElementById('file-' + slot).click();
+  });
+
+  dz.addEventListener('dragenter', function(e) {
+    e.preventDefault(); e.stopPropagation();
+    isDraggingFile = true;
+    dz.classList.add('dragover');
+  });
+
+  dz.addEventListener('dragover', function(e) {
+    e.preventDefault(); e.stopPropagation();
+    isDraggingFile = true;
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    dz.classList.add('dragover');
+  });
+
+  dz.addEventListener('dragleave', function(e) {
+    e.preventDefault(); e.stopPropagation();
+    dz.classList.remove('dragover');
+  });
+
+  dz.addEventListener('drop', function(e) {
+    e.preventDefault(); e.stopPropagation();
+    dz.classList.remove('dragover');
+    setTimeout(() => { isDraggingFile = false; }, 150);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleSingleFile(e.dataTransfer.files[0], slot);
+    }
+  });
+});
+
+function parseCsvText(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim() !== '');
+  if (lines.length === 0) return [];
+  const parseLine = line => {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const headers = parseLine(lines[0]);
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseLine(lines[i]);
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = vals[idx] ?? ''; });
+    rows.push(obj);
+  }
+  return rows;
+}
+
+async function readSpreadsheetFile(file) {
+  const lowerName = file.name.toLowerCase();
+  if (lowerName.endsWith('.csv')) {
+    const text = await file.text();
+    return { fileName: file.name, rows: parseCsvText(text) };
+  }
+  const buf = await file.arrayBuffer();
+  const rows = await OfflineXLSX.readXlsxBuffer(buf);
+  return { fileName: file.name, rows };
+}
+
+function detectSlotFromData(fileName, rows) {
+  if (!rows || rows.length === 0) return null;
+  const cols = Object.keys(rows[0]);
+  if (cols.includes('貨架編號') && cols.includes('區域編號')) return 'master';
+  if (cols.includes('儲位') && (cols.includes('客戶編號') || cols.includes('庫存數量'))) return 'yousu';
+  if (fileName.includes('儲位清單') || fileName.includes('全儲位') || fileName.includes('主檔')) return 'master';
+  if (fileName.includes('庫存') || fileName.includes('YES') || fileName.includes('優速')) return 'yousu';
+  return null;
+}
+
+async function handleSingleFile(file, targetSlot) {
+  if (!file) return;
+  try {
+    document.getElementById('fname-' + targetSlot).textContent = '解析中...';
+    const parsed = await readSpreadsheetFile(file);
+    const detected = detectSlotFromData(file.name, parsed.rows);
+    const finalSlot = detected || targetSlot;
+    if (finalSlot !== targetSlot) {
+      document.getElementById('fname-' + targetSlot).textContent = '點擊選擇或拖曳檔案至此';
+    }
+    setSlotLoaded(finalSlot, parsed);
+  } catch (err) {
+    document.getElementById('fname-' + targetSlot).textContent = '點擊選擇或拖曳檔案至此';
+    alert('讀取檔案失敗：' + file.name + '\n' + err.message);
+  }
+}
+
+function setSlotLoaded(slot, parsed) {
+  uploadedFiles[slot] = parsed;
+  const dz = document.getElementById('dz-' + slot);
+  dz.classList.add('loaded');
+  document.getElementById('fname-' + slot).textContent = `✓ ${parsed.fileName}（${parsed.rows.length.toLocaleString()} 筆）`;
+  checkReady();
+}
+
+function checkReady() {
+  const ready = uploadedFiles.master && uploadedFiles.yousu;
+  document.getElementById('btn-calculate').disabled = !ready;
+}
+
+function resetAll() {
+  uploadedFiles.master = null;
+  uploadedFiles.yousu = null;
+  ['master', 'yousu'].forEach(slot => {
+    document.getElementById('dz-' + slot).classList.remove('loaded');
+    document.getElementById('file-' + slot).value = '';
+    document.getElementById('fname-' + slot).textContent = '點擊選擇或拖曳檔案至此';
+  });
+  document.getElementById('btn-calculate').disabled = true;
+  document.getElementById('report-container').style.display = 'none';
+  document.getElementById('header-actions').style.display = 'none';
+}
+
+function runCalculation() {
+  const mRows = uploadedFiles.master.rows;
+  const yRows = uploadedFiles.yousu.rows;
+  const hasFormalCol = mRows.length > 0 && ('正式虛擬' in mRows[0]);
+
+  // 1. Parse Master separated into 台北港 (H, J) and 八里二倉 (F, G), excluding tail '0'
+  const masterAll = [];
+  const masterSet = new Set();
+  const masterLookup = new Map();
+
+  mRows.forEach(r => {
+    const bin = String(r['儲位'] || '').trim().toUpperCase();
+    const zone = String(r['區域編號'] || bin[0] || '').trim().toUpperCase();
+    if (!bin) return;
+    if (!['F', 'G', 'H'].includes(zone)) return;
+    if (hasFormalCol && String(r['正式虛擬'] || '').trim() !== '正式') return;
+    if (bin.endsWith('0')) return;
+
+    if (!masterSet.has(bin)) {
+      masterSet.add(bin);
+      const wh = (zone === 'F' || zone === 'G') ? '八里二倉' : '台北港';
+      const obj = {
+        bin,
+        wh,
+        aisle: String(r['貨架編號'] || '').trim().toUpperCase(),
+        zone,
+        stype: String(r['儲位型態'] || '未分類').trim()
+      };
+      masterAll.push(obj);
+      masterLookup.set(bin, obj);
+    }
+  });
+
+  // 2. Parse Inventory
+  const invAll = [];
+  yRows.forEach(r => {
+    const rawBin = String(r['儲位'] || '').trim();
+    if (!rawBin) return;
+    invAll.push({
+      whCode: String(r['倉別'] || 'W04').trim(),
+      rawBin,
+      stdBin: rawBin.toUpperCase(),
+      client: String(r['客戶編號'] || '').trim(),
+      sku: String(r['貨號'] || '').trim(),
+      name: String(r['貨品名稱'] || '').trim(),
+      qty: Number(r['庫存數量'] || 0),
+      stype: String(r['儲位型態'] || '').trim()
+    });
+  });
+
+  // 3. Classify Inventory
+  const stdOccupied = new Set();
+  const crossOccupied = new Set();
+  const exceptionsList = [];
+  const flatTpeRows = []; // T prefix -> 台北港平面
+  const flatBaliRows = []; // Q prefix -> 八里二倉平面
+  const flatOtherRows = []; // Other non-FGHJ prefixes -> 其他平面
+
+  // Also keep track of std vs cross rows for overlap check
+  const stdByBin = new Map();
+  const crossByBin = new Map();
+
+  invAll.forEach(item => {
+    const loc = item.stdBin;
+    const fc = loc[0] || '';
+    if (fc === 'J') return; // Ignore J-prefix inventory
+    if (fc === 'F' || fc === 'G' || fc === 'H') {
+      if ((fc === 'F' || fc === 'G') && !loc.includes('-')) {
+        exceptionsList.push({
+          type: 'F/G 缺少「-」符號',
+          bin: item.rawBin,
+          detail: '未計入八里二倉使用率',
+          client: item.client,
+          sku: item.sku,
+          qty: item.qty
+        });
+      } else if (masterSet.has(loc)) {
+        stdOccupied.add(loc);
+        if (!stdByBin.has(loc)) stdByBin.set(loc, []);
+        stdByBin.get(loc).push(item);
+      } else if (['0', 'A', 'B', 'C'].includes(loc.slice(-1))) {
+        const prefix = loc.slice(0, -1);
+        [prefix + '1', prefix + '2'].forEach(t => {
+          if (masterSet.has(t)) {
+            crossOccupied.add(t);
+            if (!crossByBin.has(t)) crossByBin.set(t, []);
+            crossByBin.get(t).push(item);
+          } else {
+            exceptionsList.push({
+              type: '跨板展開主檔缺失',
+              bin: item.rawBin,
+              detail: `主檔缺少 ${t}`,
+              client: item.client,
+              sku: item.sku,
+              qty: item.qty
+            });
+          }
+        });
+      } else {
+        exceptionsList.push({
+          type: '主檔不存在之貨架儲位',
+          bin: item.rawBin,
+          detail: '不在正式主檔中',
+          client: item.client,
+          sku: item.sku,
+          qty: item.qty
+        });
+      }
+    } else if (fc === 'T') {
+      flatTpeRows.push(item);
+    } else if (fc === 'Q') {
+      flatBaliRows.push(item);
+    } else {
+      flatOtherRows.push(item);
+    }
+  });
+
+  // Check overlap conflicts
+  stdOccupied.forEach(bin => {
+    if (crossOccupied.has(bin)) {
+      const sArr = stdByBin.get(bin) || [];
+      const cArr = crossByBin.get(bin) || [];
+      exceptionsList.push({
+        type: '標準與跨板雙重佔帳',
+        bin,
+        detail: `標準(${sArr.map(x=>x.client).join(',')}) 與跨板(${Array.from(new Set(cArr.map(x=>x.rawBin))).join(',')}) 重疊`,
+        client: Array.from(new Set([...sArr.map(x=>x.client), ...cArr.map(x=>x.client)])).join('、'),
+        sku: '-',
+        qty: sArr.reduce((a, b) => a + b.qty, 0)
+      });
+    }
+  });
+
+  const totalOccupied = new Set([...stdOccupied, ...crossOccupied]);
+
+  // Helper to build flat bin list from raw rows
+  function buildFlatBinList(rows) {
+    const map = new Map();
+    rows.forEach(r => {
+      const loc = r.stdBin;
+      const pMatch = loc.match(/^[A-Z]+/);
+      const prefix = pMatch ? pMatch[0] : '其他';
+      const multMatch = r.name.match(/佔(\d+)板/);
+      const mult = multMatch ? parseInt(multMatch[1], 10) : 1;
+      if (!map.has(loc)) {
+        map.set(loc, {
+          bin: loc,
+          prefix,
+          stypes: new Set(),
+          clients: new Set(),
+          skus: new Set(),
+          pallets: 1,
+          qty: 0,
+          rows: 0
+        });
+      }
+      const f = map.get(loc);
+      if (r.stype) f.stypes.add(r.stype);
+      if (r.client) f.clients.add(r.client);
+      if (r.sku) f.skus.add(r.sku);
+      if (mult > f.pallets) f.pallets = mult;
+      f.qty += r.qty;
+      f.rows++;
+    });
+    return Array.from(map.values()).sort((a, b) => a.bin.localeCompare(b.bin)).map(x => {
+      const skuArr = Array.from(x.skus);
+      return {
+        bin: x.bin,
+        prefix: x.prefix,
+        stype: Array.from(x.stypes).join('、') || '平面儲位',
+        client: Array.from(x.clients).sort().join('、'),
+        skus: skuArr.length > 3 ? `${skuArr.slice(0, 3).join('、')} 等${skuArr.length}品項` : skuArr.join('、'),
+        pallets: x.pallets,
+        qty: x.qty,
+        rows: x.rows
+      };
+    });
+  }
+
+  // Helper to build complete warehouse report object
+  function getSplitZoneKey(m) {
+    if (m.zone === 'H') {
+      return (m.aisle && m.aisle <= 'H09') ? 'H01~H09' : 'H10~H17';
+    }
+    return m.zone;
+  }
+
+  function buildWarehouseReport(whName, zonesAllowed, whFlatRows) {
+    const whMaster = masterAll.filter(m => m.wh === whName);
+    const splitZones = whName === '台北港' ? ['H01~H09', 'H10~H17'] : zonesAllowed;
+    const typeMap = new Map();
+    const zoneMap = new Map();
+    const aisleMap = new Map();
+    const emptyList = [];
+    let occCount = 0;
+
+    splitZones.forEach(sz => {
+      zoneMap.set(sz, { zone: sz, total: 0, occ: 0, stdOcc: 0, crossOnly: 0, overlap: 0 });
+    });
+
+    whMaster.forEach(m => {
+      const isStd = stdOccupied.has(m.bin);
+      const isCross = crossOccupied.has(m.bin);
+      const isOcc = totalOccupied.has(m.bin);
+      const isCrossOnly = !isStd && isCross;
+      const isOverlap = isStd && isCross;
+
+      if (isOcc) occCount++;
+      else emptyList.push(m);
+
+      // Type
+      if (!typeMap.has(m.stype)) typeMap.set(m.stype, { stype: m.stype, total: 0, occ: 0 });
+      const tObj = typeMap.get(m.stype);
+      tObj.total++;
+      if (isOcc) tObj.occ++;
+
+      // Split Zone
+      const szKey = getSplitZoneKey(m);
+      const zObj = zoneMap.get(szKey);
+      if (zObj) {
+        zObj.total++;
+        if (isOcc) zObj.occ++;
+        if (isStd) zObj.stdOcc++;
+        if (isCrossOnly) zObj.crossOnly++;
+        if (isOverlap) zObj.overlap++;
+      }
+
+      // Aisle
+      const aKey = `${m.zone}|${m.aisle}`;
+      if (!aisleMap.has(aKey)) {
+        aisleMap.set(aKey, { zone: m.zone, aisle: m.aisle, stypes: new Set(), total: 0, occ: 0, stdOcc: 0, crossOnly: 0 });
+      }
+      const aObj = aisleMap.get(aKey);
+      aObj.stypes.add(m.stype);
+      aObj.total++;
+      if (isOcc) aObj.occ++;
+      if (isStd) aObj.stdOcc++;
+      if (isCrossOnly) aObj.crossOnly++;
+    });
+
+    const typeList = Array.from(typeMap.values()).map(x => ({
+      ...x,
+      empty: x.total - x.occ,
+      rate: x.total ? (x.occ / x.total * 100) : 0
+    }));
+
+    const zoneList = Array.from(zoneMap.values()).map(x => ({
+      ...x,
+      empty: x.total - x.occ,
+      rate: x.total ? (x.occ / x.total * 100) : 0
+    }));
+
+    const aisleList = Array.from(aisleMap.values()).sort((a, b) => a.aisle.localeCompare(b.aisle)).map(x => ({
+      zone: x.zone,
+      aisle: x.aisle,
+      stype: Array.from(x.stypes).join(' + '),
+      total: x.total,
+      occ: x.occ,
+      stdOcc: x.stdOcc,
+      crossOnly: x.crossOnly,
+      empty: x.total - x.occ,
+      rate: x.total ? (x.occ / x.total * 100) : 0
+    }));
+
+    const flatBinList = buildFlatBinList(whFlatRows);
+
+    // Client stats scoped strictly to THIS warehouse (its shelf zones + its flat bins)
+    const clientMap = new Map();
+    function getClientObj(cName) {
+      const k = cName || '未標示客戶';
+      if (!clientMap.has(k)) {
+        const zBins = {};
+        splitZones.forEach(sz => { zBins[sz] = new Set(); });
+        clientMap.set(k, {
+          client: k,
+          shelfBins: new Set(),
+          zoneBins: zBins,
+          flatBins: new Set(),
+          skus: new Set(),
+          totalQty: 0,
+          detailsMap: new Map()
+        });
+      }
+      return clientMap.get(k);
+    }
+
+    function addClientDetail(cObj, kind, bin, area, stype, rawBin, sku, qty) {
+      const dk = `${kind}|${bin}`;
+      if (!cObj.detailsMap.has(dk)) {
+        cObj.detailsMap.set(dk, { kind, bin, area, stype, rawBins: new Set(), skus: new Set(), qty: 0 });
+      }
+      const d = cObj.detailsMap.get(dk);
+      if (rawBin) d.rawBins.add(rawBin);
+      if (sku) d.skus.add(sku);
+      d.qty += qty;
+    }
+
+    // Shelf inventory belonging to this warehouse
+    invAll.forEach(item => {
+      const loc = item.stdBin;
+      const fc = loc[0] || '';
+      if (!zonesAllowed.includes(fc)) return;
+      if ((fc === 'F' || fc === 'G') && !loc.includes('-')) return;
+
+      if (masterLookup.has(loc)) {
+        const mInfo = masterLookup.get(loc);
+        const szKey = getSplitZoneKey(mInfo);
+        const cObj = getClientObj(item.client);
+        cObj.shelfBins.add(loc);
+        if (cObj.zoneBins[szKey]) cObj.zoneBins[szKey].add(loc);
+        if (item.sku) cObj.skus.add(item.sku);
+        cObj.totalQty += item.qty;
+        addClientDetail(cObj, 'SHELF', loc, `${szKey}`, mInfo.stype, item.rawBin, item.sku, item.qty);
+      } else if (['0', 'A', 'B', 'C'].includes(loc.slice(-1))) {
+        const prefix = loc.slice(0, -1);
+        [prefix + '1', prefix + '2'].forEach(t => {
+          if (masterLookup.has(t)) {
+            const mInfo = masterLookup.get(t);
+            const szKey = getSplitZoneKey(mInfo);
+            const cObj = getClientObj(item.client);
+            cObj.shelfBins.add(t);
+            if (cObj.zoneBins[szKey]) cObj.zoneBins[szKey].add(t);
+            if (item.sku) cObj.skus.add(item.sku);
+            cObj.totalQty += item.qty / 2;
+            addClientDetail(cObj, 'SHELF', t, `${szKey}`, mInfo.stype, item.rawBin, item.sku, item.qty / 2);
+          }
+        });
+      }
+    });
+
+    // Flat inventory belonging to this warehouse
+    whFlatRows.forEach(item => {
+      const loc = item.stdBin;
+      const pMatch = loc.match(/^[A-Z]+/);
+      const pfx = pMatch ? pMatch[0] : '其他';
+      const cObj = getClientObj(item.client);
+      cObj.flatBins.add(loc);
+      if (item.sku) cObj.skus.add(item.sku);
+      cObj.totalQty += item.qty;
+      addClientDetail(cObj, 'FLAT', loc, `${pfx} 開頭`, item.stype || '平面儲位', item.rawBin, item.sku, item.qty);
+    });
+
+    const clientList = Array.from(clientMap.values()).map(c => {
+      const shelfCount = c.shelfBins.size;
+      const flatCount = c.flatBins.size;
+      const zCounts = {};
+      splitZones.forEach(sz => { zCounts[sz] = c.zoneBins[sz].size; });
+      const details = Array.from(c.detailsMap.values()).sort((a, b) => a.bin.localeCompare(b.bin)).map(d => {
+        const sArr = Array.from(d.skus);
+        return {
+          kind: d.kind,
+          kindLabel: d.kind === 'SHELF' ? '貨架儲位' : '平面儲位',
+          bin: d.bin,
+          area: d.area,
+          stype: d.stype,
+          rawBins: Array.from(d.rawBins).sort().join('、'),
+          skus: sArr.length > 3 ? `${sArr.slice(0, 3).join('、')} 等${sArr.length}品項` : sArr.join('、'),
+          qty: Math.round(d.qty * 100) / 100
+        };
+      });
+      return {
+        client: c.client,
+        shelfCount,
+        shelfShare: whMaster.length ? (shelfCount / whMaster.length * 100) : 0,
+        zCounts,
+        flatCount,
+        totalOccupied: shelfCount + flatCount,
+        skuCount: c.skus.size,
+        totalQty: Math.round(c.totalQty * 100) / 100,
+        details
+      };
+    }).sort((a, b) => b.totalOccupied - a.totalOccupied);
+
+    const flatCapacity = whName === '台北港' ? 1100 : 1575;
+    const flatStackNote = whName === '台北港' ? '疊 3 層' : '疊 2.5 層';
+    const flatRate = flatCapacity ? (flatBinList.length / flatCapacity * 100) : 0;
+
+    return {
+      whName,
+      zonesAllowed,
+      splitZones,
+      flatPrefix: whName === '台北港' ? 'T' : 'Q',
+      flatCapacity,
+      flatStackNote,
+      flatRate,
+      masterTotal: whMaster.length,
+      occupiedTotal: occCount,
+      emptyTotal: whMaster.length - occCount,
+      overallRate: whMaster.length ? (occCount / whMaster.length * 100) : 0,
+      typeList,
+      zoneList,
+      aisleList,
+      flatBinList,
+      emptyList,
+      clientList
+    };
+  }
+
+  const tpeReport = buildWarehouseReport('台北港', ['H'], flatTpeRows);
+  const baliReport = buildWarehouseReport('八里二倉', ['F', 'G'], flatBaliRows);
+  const otherFlatList = buildFlatBinList(flatOtherRows);
+
+  FULL_DATA = {
+    '台北港': tpeReport,
+    '八里二倉': baliReport,
+    otherFlatList,
+    exceptionsList
+  };
+
+  // Update Switcher Buttons
+  document.getElementById('sw-tpe-rate').textContent = `${tpeReport.overallRate.toFixed(2)}%`;
+  document.getElementById('sw-tpe-sub').textContent = `H 區貨架 ${fmt(tpeReport.occupiedTotal)}/${fmt(tpeReport.masterTotal)} 格 ｜ T 平面 ${fmt(tpeReport.flatBinList.length)}/${fmt(tpeReport.flatCapacity)} 板 (${tpeReport.flatRate.toFixed(1)}%)`;
+
+  document.getElementById('sw-bali-rate').textContent = `${baliReport.overallRate.toFixed(2)}%`;
+  document.getElementById('sw-bali-sub').textContent = `F/G 貨架 ${fmt(baliReport.occupiedTotal)}/${fmt(baliReport.masterTotal)} 格 ｜ Q 平面 ${fmt(baliReport.flatBinList.length)}/${fmt(baliReport.flatCapacity)} 板 (${baliReport.flatRate.toFixed(1)}%)`;
+
+  const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
+  document.getElementById('header-meta').textContent = `統計產生時間：${nowStr} ｜ 台北港使用率 ${tpeReport.overallRate.toFixed(2)}% ｜ 八里二倉使用率 ${baliReport.overallRate.toFixed(2)}%`;
+  document.getElementById('header-actions').style.display = 'flex';
+  document.getElementById('report-container').style.display = 'block';
+
+  // Render global Tab 6 (Other Flat & Exceptions)
+  const otherCount = otherFlatList.length + exceptionsList.length;
+  document.getElementById('cnt-ex').textContent = `${fmt(otherCount)} 項`;
+  document.getElementById('title-other-flat').textContent = `【其他平面儲位】非 T / Q 開頭之平面儲位（共 ${fmt(otherFlatList.length)} 板）`;
+  const ofBody = document.querySelector('#tbl-other-flat tbody');
+  ofBody.innerHTML = '';
+  if (otherFlatList.length === 0) {
+    ofBody.innerHTML = `<tr><td colspan="7" class="center" style="color:var(--muted);padding:14px;">無其他平面儲位資料</td></tr>`;
+  } else {
+    otherFlatList.forEach(r => {
+      ofBody.innerHTML += `<tr>
+        <td><strong>${r.bin}</strong></td>
+        <td><span class="pill pill-amber">${r.prefix}</span></td>
+        <td>${r.stype}</td>
+        <td>${r.client}</td>
+        <td>${r.skus}</td>
+        <td class="num"><strong>1</strong></td>
+        <td class="num">${fmt(r.qty)}</td>
+      </tr>`;
+    });
+  }
+
+  document.getElementById('title-legacy').textContent = `【異常清單】格式錯誤、跨板主檔缺失或雙重佔帳重疊（共 ${fmt(exceptionsList.length)} 項）`;
+  const exBody = document.querySelector('#tbl-exceptions tbody');
+  exBody.innerHTML = '';
+  if (exceptionsList.length === 0) {
+    exBody.innerHTML = `<tr><td colspan="6" class="center" style="color:var(--muted);padding:14px;">無異常儲位資料</td></tr>`;
+  } else {
+    exceptionsList.forEach(r => {
+      exBody.innerHTML += `<tr>
+        <td><span class="pill pill-red">${r.type}</span></td>
+        <td><strong>${r.bin}</strong></td>
+        <td>${r.detail}</td>
+        <td>${r.client}</td>
+        <td>${r.sku}</td>
+        <td class="num">${fmt(r.qty)}</td>
+      </tr>`;
+    });
+  }
+
+  selectWarehouse('台北港');
+}
+
+function selectWarehouse(whName) {
+  CURRENT_WH = whName;
+  const headerEl = document.getElementById('main-header');
+  const btnTpe = document.getElementById('btn-wh-tpe');
+  const btnBali = document.getElementById('btn-wh-bali');
+
+  if (whName === '台北港') {
+    headerEl.classList.remove('theme-bali');
+    btnTpe.className = 'wh-btn active-tpe';
+    btnBali.className = 'wh-btn';
+    document.documentElement.style.setProperty('--primary', '#0f766e');
+    document.documentElement.style.setProperty('--primary-light', '#f0fdfa');
+  } else {
+    headerEl.classList.add('theme-bali');
+    btnTpe.className = 'wh-btn';
+    btnBali.className = 'wh-btn active-bali';
+    document.documentElement.style.setProperty('--primary', '#2563eb');
+    document.documentElement.style.setProperty('--primary-light', '#eff6ff');
+  }
+
+  renderCurrentWarehouse();
+}
+
+function fmt(n) { return Number(n).toLocaleString('zh-TW'); }
+function rateColor(rate) {
+  if (rate >= 85) return '#dc2626';
+  if (rate >= 70) return '#d97706';
+  if (rate >= 50) return CURRENT_WH === '台北港' ? '#0d9488' : '#2563eb';
+  return '#059669';
+}
+function rateBarHtml(rate) {
+  const c = rateColor(rate);
+  return `<div class="mini-bar">
+    <div class="mini-track"><div class="mini-fill" style="width:${Math.min(rate,100)}%;background:${c}"></div></div>
+    <strong style="color:${c};min-width:54px;text-align:right;">${rate.toFixed(2)}%</strong>
+  </div>`;
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderCurrentWarehouse() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const zStr = S.splitZones.join(' / ');
+
+  // Update Labels & KPIs
+  document.getElementById('lbl-kpi-1').textContent = `【${S.whName}】各類型貨架儲位總數`;
+  document.getElementById('kpi-total-bins').innerHTML = `${fmt(S.masterTotal)} <span style="font-size:15px;font-weight:500;">格</span>`;
+  document.getElementById('kpi-type-sub').textContent = S.typeList.map(t => `${t.stype} ${fmt(t.total)}`).join(' ｜ ');
+
+  document.getElementById('lbl-kpi-2').textContent = `【${S.whName}】所有貨架儲位使用率`;
+  document.getElementById('kpi-total-rate').textContent = `${S.overallRate.toFixed(2)}%`;
+  document.getElementById('kpi-total-sub').innerHTML = `已占用 <strong>${fmt(S.occupiedTotal)}</strong> 格 / 空置 <strong>${fmt(S.emptyTotal)}</strong> 格`;
+  document.getElementById('kpi-total-bar').style.width = `${Math.min(S.overallRate, 100)}%`;
+
+  document.getElementById('lbl-kpi-3').textContent = S.whName === '台北港' ? '【台北港】H區貨架使用率' : `【${S.whName}】${zStr} 區貨架使用率`;
+  document.getElementById('kpi-zone-rates').innerHTML = S.zoneList.map(z => {
+    const c = rateColor(z.rate);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0;border-bottom:1px dashed #e2e8f0;">
+      <span>${z.zone} 區</span>
+      <span style="color:${c};font-variant-numeric:tabular-nums;">${z.rate.toFixed(2)}% <span style="font-size:12px;color:var(--muted);font-weight:500;">(${fmt(z.occ)}/${fmt(z.total)})</span></span>
+    </div>`;
+  }).join('');
+  const topZone = [...S.zoneList].sort((a, b) => b.rate - a.rate)[0];
+  const maxEmptyZone = [...S.zoneList].sort((a, b) => b.empty - a.empty)[0];
+  document.getElementById('kpi-zone-sub').textContent = topZone ? `${topZone.zone} 區使用率 ${topZone.rate.toFixed(2)}%，${maxEmptyZone.zone} 區空位 ${fmt(maxEmptyZone.empty)} 格` : '-';
+
+  const flatCount = S.flatBinList.length;
+  const flatQtySum = S.flatBinList.reduce((acc, b) => acc + b.qty, 0);
+  const flatCap = S.flatCapacity || (S.whName === '台北港' ? 1100 : 1575);
+  const flatNote = S.flatStackNote || (S.whName === '台北港' ? '疊 3 層' : '疊 2.5 層');
+  const flatRate = flatCap ? (flatCount / flatCap * 100) : 0;
+  const flatEmpty = Math.max(0, flatCap - flatCount);
+  const flatColor = rateColor(flatRate);
+  document.getElementById('lbl-kpi-5').textContent = `【${S.whName}】平面儲位使用率 (${S.flatPrefix}開頭・${flatNote})`;
+  document.getElementById('kpi-flat-pallets').innerHTML = `<span style="color:${flatColor};">${flatRate.toFixed(2)}%</span>`;
+  document.getElementById('kpi-flat-sub').innerHTML = `已占 <strong>${fmt(flatCount)}</strong> / 總容量 <strong>${fmt(flatCap)}</strong> 板（剩餘 ${fmt(flatEmpty)} 板・${fmt(flatQtySum)} 件）`;
+  const flatBar = document.getElementById('kpi-flat-bar');
+  if (flatBar) {
+    flatBar.style.width = `${Math.min(flatRate, 100)}%`;
+    flatBar.style.background = flatColor;
+  }
+
+  // Update Tab Counts
+  document.getElementById('cnt-aisles').textContent = `${fmt(S.aisleList.length)} 條`;
+  document.getElementById('cnt-flat').textContent = `${fmt(flatCount)} 板`;
+  document.getElementById('cnt-clients').textContent = `${fmt(S.clientList.length)} 家`;
+  document.getElementById('cnt-empty').textContent = `${fmt(S.emptyTotal)} 格`;
+
+  // Populate Filter Dropdowns for Current Warehouse
+  const aisleZoneSel = document.getElementById('filter-aisle-zone');
+  aisleZoneSel.innerHTML = `<option value="ALL">全部區域 (${zStr})</option>`;
+  S.zonesAllowed.forEach(z => {
+    aisleZoneSel.innerHTML += `<option value="${z}">${z} 區</option>`;
+  });
+
+  const emptyZoneSel = document.getElementById('filter-empty-zone');
+  emptyZoneSel.innerHTML = `<option value="ALL">全部區域 (${zStr})</option>`;
+  S.zonesAllowed.forEach(z => {
+    emptyZoneSel.innerHTML += `<option value="${z}">${z} 區</option>`;
+  });
+
+  const emptyTypeSel = document.getElementById('filter-empty-type');
+  emptyTypeSel.innerHTML = `<option value="ALL">全部儲位型態</option>`;
+  S.typeList.forEach(t => {
+    emptyTypeSel.innerHTML += `<option value="${t.stype}">${t.stype} (${fmt(t.empty)} 格)</option>`;
+  });
+
+  // Tab 1: Type Table
+  document.getElementById('sec-type-title').textContent = `【${S.whName}・指標 1】各種類型貨架儲位總數與使用率`;
+  const tBody = document.querySelector('#tbl-type tbody');
+  tBody.innerHTML = '';
+  S.typeList.forEach(r => {
+    const share = S.masterTotal ? (r.total / S.masterTotal * 100).toFixed(2) : '0.00';
+    tBody.innerHTML += `<tr>
+      <td><strong>${r.stype}</strong></td>
+      <td class="num"><strong>${fmt(r.total)}</strong></td>
+      <td class="num">${share}%</td>
+      <td class="num">${fmt(r.occ)}</td>
+      <td class="num">${fmt(r.empty)}</td>
+      <td>${rateBarHtml(r.rate)}</td>
+    </tr>`;
+  });
+  tBody.innerHTML += `<tr style="background:#f1f5f9;font-weight:700;">
+    <td>${S.whName}貨架合計</td>
+    <td class="num">${fmt(S.masterTotal)}</td><td class="num">100.00%</td>
+    <td class="num">${fmt(S.occupiedTotal)}</td><td class="num">${fmt(S.emptyTotal)}</td>
+    <td>${rateBarHtml(S.overallRate)}</td>
+  </tr>`;
+
+  // Tab 1: Zone Table
+  document.getElementById('sec-zone-title').textContent = `【${S.whName}・指標 2 & 3】${zStr} 區貨架使用率明細`;
+  const zBody = document.querySelector('#tbl-zone tbody');
+  zBody.innerHTML = '';
+  let totStd = 0, totCross = 0, totOv = 0;
+  S.zoneList.forEach(r => {
+    totStd += r.stdOcc; totCross += r.crossOnly; totOv += r.overlap;
+    zBody.innerHTML += `<tr>
+      <td><strong>${r.zone.includes('~') ? r.zone : (r.zone + ' 區')}</strong></td>
+      <td class="num">${fmt(r.total)}</td>
+      <td class="num"><strong>${fmt(r.occ)}</strong></td>
+      <td class="num">${fmt(r.stdOcc)}</td>
+      <td class="num">${fmt(r.crossOnly)}</td>
+      <td class="num">${fmt(r.overlap)}</td>
+      <td class="num">${fmt(r.empty)}</td>
+      <td>${rateBarHtml(r.rate)}</td>
+    </tr>`;
+  });
+  zBody.innerHTML += `<tr style="background:#f1f5f9;font-weight:700;">
+    <td>${S.whName}合計</td>
+    <td class="num">${fmt(S.masterTotal)}</td><td class="num">${fmt(S.occupiedTotal)}</td>
+    <td class="num">${fmt(totStd)}</td><td class="num">${fmt(totCross)}</td>
+    <td class="num">${fmt(totOv)}</td><td class="num">${fmt(S.emptyTotal)}</td>
+    <td>${rateBarHtml(S.overallRate)}</td>
+  </tr>`;
+
+  // Tab 2: Aisles
+  document.getElementById('sec-aisle-title').textContent = `【${S.whName}・指標 4】每一條走道使用率明細（共 ${fmt(S.aisleList.length)} 條）`;
+  renderAisles();
+
+  // Tab 3: Flat Bins
+  document.getElementById('sec-flat-title').textContent = `【${S.whName}・指標 5】平面儲位使用率與總板數明細（${S.flatPrefix} 開頭・${flatNote}）`;
+  document.getElementById('flat-summary-desc').innerHTML = `${S.whName}專屬平面區（<code>${S.flatPrefix}</code> 開頭）：已占 <strong>${fmt(flatCount)} 板</strong> / 評估總容量 <strong>${fmt(flatCap)} 板</strong>（${flatNote}），平面使用率 <strong style="color:${flatColor};">${flatRate.toFixed(2)}%</strong>，剩餘可用 <strong>${fmt(flatEmpty)} 板</strong>，總庫存件數 <strong>${fmt(flatQtySum)} 件</strong>`;
+  renderFlatBins();
+
+  // Tab 4: Clients
+  document.getElementById('title-clients').textContent = `【${S.whName}】各客戶儲位占用統計明細（共 ${fmt(S.clientList.length)} 家客戶）`;
+  document.getElementById('client-detail-card').style.display = 'none';
+  const cHead = document.getElementById('tbl-clients-head');
+  cHead.innerHTML = `
+    <th>排名</th>
+    <th>客戶編號</th>
+    <th class="num">總占用(格+板)</th>
+    <th class="num">本倉貨架儲位</th>
+    <th class="num">占本倉貨架%</th>
+    ${S.splitZones.map(sz => `<th class="num">${sz.includes('~') ? sz : (sz + ' 區')}</th>`).join('')}
+    <th class="num">平面板數 (${S.flatPrefix})</th>
+    <th class="num">品項數</th>
+    <th class="num">庫存總件數</th>
+    <th class="center">操作</th>
+  `;
+  renderClients();
+
+  // Tab 5: Empty Bins
+  document.getElementById('title-empty').textContent = `【${S.whName}】目前可用空儲位查詢（共 ${fmt(S.emptyTotal)} 格）`;
+  renderEmptyBins();
+}
+
+function renderAisles() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const z = document.getElementById('filter-aisle-zone').value;
+  const sortMode = document.getElementById('sort-aisle').value;
+  const q = document.getElementById('search-aisle').value.trim().toUpperCase();
+  const tbody = document.querySelector('#tbl-aisles tbody');
+  tbody.innerHTML = '';
+
+  let filtered = S.aisleList.filter(r => {
+    if (z !== 'ALL' && r.zone !== z) return false;
+    if (q && !r.aisle.includes(q)) return false;
+    return true;
+  });
+
+  if (sortMode === 'RATE_DESC') filtered.sort((a, b) => b.rate - a.rate);
+  else if (sortMode === 'RATE_ASC') filtered.sort((a, b) => a.rate - b.rate);
+  else if (sortMode === 'EMPTY_DESC') filtered.sort((a, b) => b.empty - a.empty);
+  else filtered.sort((a, b) => a.aisle.localeCompare(b.aisle));
+
+  filtered.forEach(r => {
+    tbody.innerHTML += `<tr>
+      <td><strong>${r.zone.includes('~') ? r.zone : (r.zone + ' 區')}</strong></td>
+      <td><strong>${r.aisle}</strong></td>
+      <td>${r.stype}</td>
+      <td class="num">${fmt(r.total)}</td>
+      <td class="num"><strong>${fmt(r.occ)}</strong></td>
+      <td class="num">${fmt(r.stdOcc)}</td>
+      <td class="num">${fmt(r.crossOnly)}</td>
+      <td class="num">${fmt(r.empty)}</td>
+      <td>${rateBarHtml(r.rate)}</td>
+    </tr>`;
+  });
+}
+
+function renderFlatBins() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const q = document.getElementById('search-flat').value.trim().toUpperCase();
+  const tbody = document.querySelector('#tbl-flat-bins tbody');
+  tbody.innerHTML = '';
+
+  const filtered = S.flatBinList.filter(r => {
+    if (q && !(r.bin.includes(q) || r.client.toUpperCase().includes(q) || r.skus.toUpperCase().includes(q))) return false;
+    return true;
+  });
+
+  filtered.slice(0, 500).forEach(r => {
+    tbody.innerHTML += `<tr>
+      <td><strong>${r.bin}</strong></td>
+      <td>${r.stype}</td>
+      <td>${r.client}</td>
+      <td>${r.skus}</td>
+      <td class="num">${fmt(r.rows)}</td>
+      <td class="num"><strong>1</strong></td>
+      <td class="num">${fmt(r.qty)}</td>
+    </tr>`;
+  });
+
+  if (filtered.length > 500) {
+    tbody.innerHTML += `<tr><td colspan="7" class="center" style="color:var(--muted);padding:12px;">僅顯示前 500 筆（共 ${fmt(filtered.length)} 板符合），請使用搜尋篩選或點擊「匯出本倉平面儲位 CSV」查看完整清單。</td></tr>`;
+  }
+}
+
+function renderClients() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const sortMode = document.getElementById('sort-client').value;
+  const q = document.getElementById('search-client').value.trim().toUpperCase();
+  const tbody = document.querySelector('#tbl-clients tbody');
+  tbody.innerHTML = '';
+
+  let filtered = S.clientList.filter(r => {
+    if (q && !r.client.toUpperCase().includes(q)) return false;
+    return true;
+  });
+
+  if (sortMode === 'SHELF_DESC') filtered.sort((a, b) => b.shelfCount - a.shelfCount);
+  else if (sortMode === 'FLAT_DESC') filtered.sort((a, b) => b.flatCount - a.flatCount);
+  else if (sortMode === 'QTY_DESC') filtered.sort((a, b) => b.totalQty - a.totalQty);
+  else if (sortMode === 'NAME_ASC') filtered.sort((a, b) => a.client.localeCompare(b.client));
+  else filtered.sort((a, b) => b.totalOccupied - a.totalOccupied);
+
+  filtered.forEach((r, idx) => {
+    const safeClient = r.client.replace(/'/g, "\\'");
+    const zCells = S.splitZones.map(sz => `<td class="num">${fmt(r.zCounts[sz] || 0)}</td>`).join('');
+    tbody.innerHTML += `<tr>
+      <td>${idx + 1}</td>
+      <td><strong>${r.client}</strong></td>
+      <td class="num"><strong style="color:var(--primary);font-size:14px;">${fmt(r.totalOccupied)}</strong></td>
+      <td class="num"><strong>${fmt(r.shelfCount)}</strong></td>
+      <td class="num">${r.shelfShare.toFixed(2)}%</td>
+      ${zCells}
+      <td class="num">${fmt(r.flatCount)}</td>
+      <td class="num">${fmt(r.skuCount)}</td>
+      <td class="num">${fmt(r.totalQty)}</td>
+      <td class="center"><button class="btn-export" style="padding:4px 10px;font-size:12px;" onclick="showClientDetail('${safeClient}')">查看儲位</button></td>
+    </tr>`;
+  });
+}
+
+let ACTIVE_CLIENT_OBJ = null;
+
+function showClientDetail(clientName) {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const found = S.clientList.find(c => c.client === clientName);
+  if (!found) return;
+  ACTIVE_CLIENT_OBJ = found;
+  const card = document.getElementById('client-detail-card');
+  card.style.display = 'block';
+  const zBreakdown = S.splitZones.map(sz => `${sz}:${found.zCounts[sz] || 0}`).join(' / ');
+  document.getElementById('client-detail-title').textContent = `【${S.whName}】客戶儲位明細：${found.client}`;
+  document.getElementById('client-detail-desc').textContent = `貨架儲位：${fmt(found.shelfCount)} 格（${zBreakdown}）｜ 平面儲位：${fmt(found.flatCount)} 板 ｜ 總件數：${fmt(found.totalQty)} 件`;
+  document.getElementById('filter-cd-kind').value = 'ALL';
+  document.getElementById('search-cd').value = '';
+  renderClientDetailRows();
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderClientDetailRows() {
+  if (!ACTIVE_CLIENT_OBJ) return;
+  const kindFilter = document.getElementById('filter-cd-kind').value;
+  const q = document.getElementById('search-cd').value.trim().toUpperCase();
+  const tbody = document.querySelector('#tbl-client-detail tbody');
+  tbody.innerHTML = '';
+
+  const filtered = ACTIVE_CLIENT_OBJ.details.filter(d => {
+    if (kindFilter !== 'ALL' && d.kind !== kindFilter) return false;
+    if (q && !(d.bin.includes(q) || d.skus.toUpperCase().includes(q) || d.rawBins.includes(q))) return false;
+    return true;
+  });
+
+  filtered.slice(0, 500).forEach(d => {
+    const pillCls = d.kind === 'SHELF' ? 'pill-teal' : 'pill-amber';
+    tbody.innerHTML += `<tr>
+      <td><span class="pill ${pillCls}">${d.kindLabel}</span></td>
+      <td><strong>${d.bin}</strong></td>
+      <td>${d.area}</td>
+      <td>${d.stype}</td>
+      <td><code>${d.rawBins}</code></td>
+      <td>${d.skus}</td>
+      <td class="num">${fmt(d.qty)}</td>
+    </tr>`;
+  });
+
+  if (filtered.length > 500) {
+    tbody.innerHTML += `<tr><td colspan="7" class="center" style="color:var(--muted);padding:12px;">僅顯示前 500 筆（共 ${fmt(filtered.length)} 筆），請使用搜尋或點擊「匯出此客戶明細 CSV」下載完整資料。</td></tr>`;
+  }
+}
+
+function renderEmptyBins() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const z = document.getElementById('filter-empty-zone').value;
+  const t = document.getElementById('filter-empty-type').value;
+  const q = document.getElementById('search-empty').value.trim().toUpperCase();
+  const tbody = document.querySelector('#tbl-empty tbody');
+  tbody.innerHTML = '';
+
+  const filtered = S.emptyList.filter(r => {
+    if (z !== 'ALL' && r.zone !== z) return false;
+    if (t !== 'ALL' && r.stype !== t) return false;
+    if (q && !r.bin.includes(q)) return false;
+    return true;
+  });
+
+  filtered.slice(0, 500).forEach(r => {
+    tbody.innerHTML += `<tr>
+      <td><strong>${r.bin}</strong></td>
+      <td>${r.zone} 區</td>
+      <td>${r.aisle}</td>
+      <td>${r.stype}</td>
+    </tr>`;
+  });
+
+  if (filtered.length > 500) {
+    tbody.innerHTML += `<tr><td colspan="4" class="center" style="color:var(--muted);padding:12px;">僅顯示前 500 筆（共 ${fmt(filtered.length)} 筆空儲位），請使用篩選或點擊「匯出空儲位 CSV」下載全部清單。</td></tr>`;
+  }
+}
+
+// Export Helpers
+function downloadCSV(rows, filename) {
+  const csvContent = '\uFEFF' + rows.map(e => e.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportAisleCSV() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const rows = [['倉別', '區域', '走道編號', '儲位型態', '總儲位', '已占用', '標準占用', '跨板新增', '空置數', '使用率(%)']];
+  S.aisleList.forEach(r => rows.push([S.whName, r.zone, r.aisle, r.stype, r.total, r.occ, r.stdOcc, r.crossOnly, r.empty, r.rate.toFixed(2)]));
+  downloadCSV(rows, `${S.whName}_各走道使用率.csv`);
+}
+
+function exportFlatCSV() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const rows = [['倉別', '平面儲位編號', '儲位型態', '客戶編號', '存放品號摘要', '明細筆數', '板數', '件數總和']];
+  S.flatBinList.forEach(r => rows.push([S.whName, r.bin, r.stype, r.client, r.skus, r.rows, 1, r.qty]));
+  downloadCSV(rows, `${S.whName}_平面儲位明細.csv`);
+}
+
+function exportClientsCSV() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const rows = [['倉別', '客戶編號', '總占用(格+板)', '貨架儲位數', '占本倉貨架(%)', ...S.splitZones.map(sz => sz), `平面板數(${S.flatPrefix})`, '品項數', '庫存總件數']];
+  S.clientList.forEach(r => rows.push([S.whName, r.client, r.totalOccupied, r.shelfCount, r.shelfShare.toFixed(2), ...S.splitZones.map(sz => r.zCounts[sz] || 0), r.flatCount, r.skuCount, r.totalQty]));
+  downloadCSV(rows, `${S.whName}_客戶儲位占用統計.csv`);
+}
+
+function exportSingleClientCSV() {
+  if (!ACTIVE_CLIENT_OBJ) return;
+  const rows = [['倉別', '客戶編號', '儲位類別', '實體/平面儲位', '區域/前綴', '儲位型態', '原始帳務儲位', '存放品號摘要', '庫存件數']];
+  ACTIVE_CLIENT_OBJ.details.forEach(d => rows.push([CURRENT_WH, ACTIVE_CLIENT_OBJ.client, d.kindLabel, d.bin, d.area, d.stype, d.rawBins, d.skus, d.qty]));
+  downloadCSV(rows, `${CURRENT_WH}_${ACTIVE_CLIENT_OBJ.client}_儲位明細.csv`);
+}
+
+function exportEmptyCSV() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const rows = [['倉別', '空儲位編號', '區域', '走道編號', '儲位型態']];
+  S.emptyList.forEach(r => rows.push([S.whName, r.bin, r.zone, r.aisle, r.stype]));
+  downloadCSV(rows, `${S.whName}_可用空儲位清單.csv`);
+}
+
+function exportOtherFlatCSV() {
+  if (!FULL_DATA) return;
+  const rows = [['平面儲位編號', '前綴', '儲位型態', '客戶編號', '存放品號摘要', '板數', '件數總和']];
+  FULL_DATA.otherFlatList.forEach(r => rows.push([r.bin, r.prefix, r.stype, r.client, r.skus, 1, r.qty]));
+  downloadCSV(rows, `其他平面儲位明細.csv`);
+}
+
+function buildWhSheets(S) {
+  const flatQtySum = S.flatBinList.reduce((acc, b) => acc + b.qty, 0);
+  const wsSummary = [
+    [`【${S.whName}・指標 1】各類型貨架儲位總數與使用率`],
+    ['儲位型態', '儲位總數', '已占用', '空置數', '使用率(%)'],
+    ...S.typeList.map(r => [r.stype, r.total, r.occ, r.empty, Number(r.rate.toFixed(2))]),
+    ['合計', S.masterTotal, S.occupiedTotal, S.emptyTotal, Number(S.overallRate.toFixed(2))],
+    [],
+    [`【${S.whName}・指標 2 & 3】各區貨架使用率`],
+    ['區域', '總儲位', '已占用', '標準占用', '跨板新增', '雙重重疊', '空置數', '使用率(%)'],
+    ...S.zoneList.map(r => [r.zone, r.total, r.occ, r.stdOcc, r.crossOnly, r.overlap, r.empty, Number(r.rate.toFixed(2))]),
+    [],
+    [`【${S.whName}・指標 5】平面儲位使用率 (${S.flatPrefix}開頭・${S.flatStackNote || (S.whName === '台北港' ? '疊 3 層' : '疊 2.5 層')})`],
+    ['前綴', '評估總容量(板)', '已占板數', '剩餘板數', '使用率(%)', '庫存總件數'],
+    [S.flatPrefix, S.flatCapacity || (S.whName === '台北港' ? 1100 : 1575), S.flatBinList.length, Math.max(0, (S.flatCapacity || (S.whName === '台北港' ? 1100 : 1575)) - S.flatBinList.length), Number(((S.flatBinList.length / (S.flatCapacity || (S.whName === '台北港' ? 1100 : 1575))) * 100).toFixed(2)), flatQtySum]
+  ];
+
+  const wsAisle = [
+    ['區域', '走道編號', '儲位型態', '總儲位', '已占用', '標準占用', '跨板新增', '空置數', '使用率(%)'],
+    ...S.aisleList.map(r => [r.zone, r.aisle, r.stype, r.total, r.occ, r.stdOcc, r.crossOnly, r.empty, Number(r.rate.toFixed(2))])
+  ];
+
+  const wsClient = [
+    ['客戶編號', '總占用(格+板)', '貨架儲位數', '占本倉貨架(%)', ...S.splitZones.map(sz => sz), `平面板數(${S.flatPrefix})`, '品項數', '庫存總件數'],
+    ...S.clientList.map(r => [r.client, r.totalOccupied, r.shelfCount, Number(r.shelfShare.toFixed(2)), ...S.splitZones.map(sz => r.zCounts[sz] || 0), r.flatCount, r.skuCount, r.totalQty])
+  ];
+
+  return { wsSummary, wsAisle, wsClient };
+}
+
+function exportCurrentWhExcel() {
+  if (!FULL_DATA) return;
+  const S = FULL_DATA[CURRENT_WH];
+  const { wsSummary, wsAisle, wsClient } = buildWhSheets(S);
+  const wsFlat = [
+    ['平面儲位編號', '儲位型態', '客戶編號', '存放品號摘要', '明細筆數', '板數', '件數總和'],
+    ...S.flatBinList.map(r => [r.bin, r.stype, r.client, r.skus, r.rows, 1, r.qty])
+  ];
+  const wsEmpty = [
+    ['空儲位編號', '區域', '走道編號', '儲位型態'],
+    ...S.emptyList.map(r => [r.bin, r.zone, r.aisle, r.stype])
+  ];
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  OfflineXLSX.writeMultiSheetXlsx([
+    { name: `${S.whName}_總覽`, data: wsSummary },
+    { name: `${S.whName}_各走道使用率`, data: wsAisle },
+    { name: `${S.whName}_平面儲位`, data: wsFlat },
+    { name: `${S.whName}_客戶占用`, data: wsClient },
+    { name: `${S.whName}_空儲位`, data: wsEmpty }
+  ], `${S.whName}_儲位使用率報表_${today}.xlsx`);
+}
+
+function exportBothWhExcel() {
+  if (!FULL_DATA) return;
+  const tpe = buildWhSheets(FULL_DATA['台北港']);
+  const bali = buildWhSheets(FULL_DATA['八里二倉']);
+  const wsOther = [
+    ['類型', '儲位編號', '說明/前綴', '客戶編號', '品號/摘要', '數量/件數'],
+    ...FULL_DATA.otherFlatList.map(r => ['其他平面儲位', r.bin, `${r.prefix}開頭`, r.client, r.skus, r.qty]),
+    ...FULL_DATA.exceptionsList.map(r => [r.type, r.bin, r.detail, r.client, r.sku, r.qty])
+  ];
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  OfflineXLSX.writeMultiSheetXlsx([
+    { name: '台北港_總覽', data: tpe.wsSummary },
+    { name: '台北港_各走道', data: tpe.wsAisle },
+    { name: '台北港_客戶占用', data: tpe.wsClient },
+    { name: '八里二倉_總覽', data: bali.wsSummary },
+    { name: '八里二倉_各走道', data: bali.wsAisle },
+    { name: '八里二倉_客戶占用', data: bali.wsClient },
+    { name: '其他平面與異常', data: wsOther }
+  ], `台北港與八里二倉_分倉使用率報表_${today}.xlsx`);
+}
+
+function exportResultHtml() {
+  if (!FULL_DATA) return;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(document.documentElement.outerHTML, 'text/html');
+
+  // Remove upload UI and file inputs from the standalone result snapshot
+  doc.querySelectorAll('.upload-section, input[type="file"], #btn-export-html').forEach(el => el.remove());
+
+  // Update title & header to reflect standalone report snapshot
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  doc.title = `台北港與八里二倉 — 分倉獨立儲位使用率統計報表_${today}`;
+  const h1 = doc.querySelector('header h1');
+  if (h1) h1.textContent = '台北港 / 八里二倉 — 分倉獨立儲位使用率統計報表';
+
+
+  // Inject cache-busting meta tags and ?t= timestamp check into exported result HTML
+  const head = doc.querySelector('head');
+  if (head) {
+    const meta1 = doc.createElement('meta');
+    meta1.setAttribute('http-equiv', 'Cache-Control');
+    meta1.setAttribute('content', 'no-cache, no-store, must-revalidate');
+    const meta2 = doc.createElement('meta');
+    meta2.setAttribute('http-equiv', 'Pragma');
+    meta2.setAttribute('content', 'no-cache');
+    const meta3 = doc.createElement('meta');
+    meta3.setAttribute('http-equiv', 'Expires');
+    meta3.setAttribute('content', '0');
+    const cbScript = doc.createElement('script');
+    cbScript.textContent = `
+      (function () {
+        if (window.location.protocol === 'file:') return;
+        const params = new URLSearchParams(window.location.search);
+        const t = parseInt(params.get('t') || '0', 10);
+        if (!t || (Date.now() - t) > 30000) {
+          params.set('t', Date.now());
+          window.location.replace(window.location.pathname + '?' + params.toString() + window.location.hash);
+        }
+      })();
+    `;
+    head.appendChild(meta1);
+    head.appendChild(meta2);
+    head.appendChild(meta3);
+    head.appendChild(cbScript);
+  }
+
+  // Ensure header actions & report container are visible immediately
+  const actions = doc.getElementById('header-actions');
+  if (actions) actions.style.display = 'flex';
+  const rep = doc.getElementById('report-container');
+  if (rep) rep.style.display = 'block';
+
+  // Inject preloaded state bootstrap script right before </body>
+  const statePayload = {
+    fullData: FULL_DATA,
+    currentWh: CURRENT_WH,
+    headerMeta: document.getElementById('header-meta').textContent,
+    swTpeRate: document.getElementById('sw-tpe-rate').textContent,
+    swTpeSub: document.getElementById('sw-tpe-sub').textContent,
+    swBaliRate: document.getElementById('sw-bali-rate').textContent,
+    swBaliSub: document.getElementById('sw-bali-sub').textContent,
+    cntEx: document.getElementById('cnt-ex').textContent,
+    titleOtherFlat: document.getElementById('title-other-flat').textContent,
+    titleLegacy: document.getElementById('title-legacy').textContent,
+    otherFlatBody: document.querySelector('#tbl-other-flat tbody').innerHTML,
+    exceptionsBody: document.querySelector('#tbl-exceptions tbody').innerHTML
+  };
+  const bootScript = doc.createElement('script');
+  bootScript.textContent = `
+    window.addEventListener('DOMContentLoaded', function() {
+      const snap = ${JSON.stringify(statePayload).replace(/<\/script>/gi, '<\\/script>')};
+      FULL_DATA = snap.fullData;
+      document.getElementById('sw-tpe-rate').textContent = snap.swTpeRate;
+      document.getElementById('sw-tpe-sub').textContent = snap.swTpeSub;
+      document.getElementById('sw-bali-rate').textContent = snap.swBaliRate;
+      document.getElementById('sw-bali-sub').textContent = snap.swBaliSub;
+      document.getElementById('cnt-ex').textContent = snap.cntEx;
+      document.getElementById('title-other-flat').textContent = snap.titleOtherFlat;
+      document.getElementById('title-legacy').textContent = snap.titleLegacy;
+      document.querySelector('#tbl-other-flat tbody').innerHTML = snap.otherFlatBody;
+      document.querySelector('#tbl-exceptions tbody').innerHTML = snap.exceptionsBody;
+      selectWarehouse(snap.currentWh || '台北港');
+      document.getElementById('header-meta').textContent = snap.headerMeta;
+    });
+  `;
+  doc.body.appendChild(bootScript);
+
+  const finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+  const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `台北港與八里二倉_儲位使用率統計報表_${today}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

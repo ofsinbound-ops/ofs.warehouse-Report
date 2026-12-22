@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QT 進出貨資料整理與 WMS 標準出庫檔轉換工具</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx-js-style 支援完整 XLSX 讀寫與儲存格樣式) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    .dropzone-active {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+      transform: scale(1.01);
+    }
+    /* 防止 Chrome 拖曳檔案經過子元素（文字/圖示）時誤觸發 dragleave 或阻擋 drop */
+    .dropzone-area * {
+      pointer-events: none;
+    }
+    .dropzone-area .interactive-btn {
+      pointer-events: auto;
+    }
+    [contenteditable="true"]:focus {
+      outline: 2px solid #3b82f6;
+      background-color: #ffffff;
+      border-radius: 4px;
+      padding: 2px 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">QT 進出貨資料整理與 WMS 標準出庫檔轉換工具</h1>
+            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">本機離線運算 · 資料不外傳</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">支援急件調撥單號置頂紅字、忠實解析出貨區塊與地址、自動轉換台北港/八里倉別、獨立分離純備註列與庫存檢核</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button id="btnLoadDemo" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          載入內建範例測試
+        </button>
+        <button id="btnResetAll" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-rose-900/50 text-slate-300 hover:text-rose-200 border border-slate-700 transition cursor-pointer">
+          清空重設
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Step 1: 3 Independent File Upload Cards -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+          <h2 class="text-base font-bold text-slate-800">上傳三項來源 Excel 檔案（請分別拖拉至對應卡片或點擊選擇檔案）</h2>
+        </div>
+        <div class="text-xs text-slate-500">
+          ※ 提醒：若 Windows Chrome 以「系統管理員身分」執行會被系統阻擋拖拉，請直接點擊「選擇檔案」按鈕
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Upload 1: 出貨通知 -->
+        <div id="dropzone-shipment" class="dropzone-area border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-xl p-4 transition-all bg-slate-50/70 flex flex-col justify-between cursor-pointer group">
+          <input type="file" id="file-shipment" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-700">必要檔案 1</span>
+              <span id="badge-shipment" class="text-xs font-medium text-slate-400">尚未上傳</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base group-hover:text-blue-600 transition">一、客戶的出貨通知內容</h3>
+            <p class="text-xs text-slate-500 mt-1">例如：<span class="font-mono-code text-slate-600">QT出貨資料範本.xlsx</span></p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <div id="info-shipment" class="text-xs text-slate-500 flex items-center gap-1.5 truncate">
+              <span>拖曳檔案至此或點擊右側選擇</span>
+            </div>
+            <button type="button" onclick="document.getElementById('file-shipment').click()" class="interactive-btn shrink-0 px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:border-blue-500 text-xs font-medium text-slate-700 cursor-pointer">
+              選擇檔案
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload 2: 商品建檔 -->
+        <div id="dropzone-master" class="dropzone-area border-2 border-dashed border-slate-300 hover:border-emerald-400 rounded-xl p-4 transition-all bg-slate-50/70 flex flex-col justify-between cursor-pointer group">
+          <input type="file" id="file-master" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">檔案 2 · 主檔</span>
+              <span id="badge-master" class="text-xs font-medium text-slate-400">尚未上傳</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base group-hover:text-emerald-600 transition">二、商品建檔資料</h3>
+            <p class="text-xs text-slate-500 mt-1">例如：<span class="font-mono-code text-slate-600">QT商品建檔_20261124.xlsx</span></p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <div id="info-master" class="text-xs text-slate-500 flex items-center gap-1.5 truncate">
+              <span>拖曳檔案至此或點擊右側選擇</span>
+            </div>
+            <button type="button" onclick="document.getElementById('file-master').click()" class="interactive-btn shrink-0 px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:border-emerald-500 text-xs font-medium text-slate-700 cursor-pointer">
+              選擇檔案
+            </button>
+          </div>
+        </div>
+
+        <!-- Upload 3: 當下庫存 -->
+        <div id="dropzone-inventory" class="dropzone-area border-2 border-dashed border-slate-300 hover:border-violet-400 rounded-xl p-4 transition-all bg-slate-50/70 flex flex-col justify-between cursor-pointer group">
+          <input type="file" id="file-inventory" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-violet-100 text-violet-700">檔案 3 · 庫存</span>
+              <span id="badge-inventory" class="text-xs font-medium text-slate-400">尚未上傳</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base group-hover:text-violet-600 transition">三、當下庫存明細</h3>
+            <p class="text-xs text-slate-500 mt-1">例如：<span class="font-mono-code text-slate-600">庫存明細查詢_20261124.xlsx</span></p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <div id="info-inventory" class="text-xs text-slate-500 flex items-center gap-1.5 truncate">
+              <span>拖曳檔案至此或點擊右側選擇</span>
+            </div>
+            <button type="button" onclick="document.getElementById('file-inventory').click()" class="interactive-btn shrink-0 px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:border-violet-500 text-xs font-medium text-slate-700 cursor-pointer">
+              選擇檔案
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Rules & Field Options -->
+      <div class="mt-4 pt-3 border-t border-slate-100">
+        <button id="toggleRulesBtn" type="button" class="flex items-center justify-between w-full text-left text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-600 py-1 cursor-pointer">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            轉換規則與欄位寫入設定（點擊展開微調）
+          </span>
+          <span id="toggleRulesIcon" class="text-slate-400 text-xs">▼ 展開</span>
+        </button>
+
+        <div id="rulesPanel" class="hidden mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="bg-white p-3 rounded-lg border border-slate-200">
+              <div class="font-bold text-slate-700 mb-1.5">固定系統轉換規則</div>
+              <ul class="space-y-1 text-slate-600">
+                <li>• <span class="font-semibold">急件置頂紅字</span>：開頭列含 <code class="bg-red-50 text-red-700 px-1 rounded">*調撥單號急件</code> 之單號自動移至最前且紅字標示</li>
+                <li>• <span class="font-semibold">倉別規則</span>：開頭「八里超捷」→ <span class="text-indigo-600 font-bold">八里倉</span>；開頭「超捷」→ <span class="text-sky-600 font-bold">台北港</span></li>
+                <li>• <span class="font-semibold">出庫類別</span>：固定 <code class="bg-slate-100 px-1 rounded">3</code> ｜ <span class="font-semibold">客戶編號</span>：固定 <code class="bg-slate-100 px-1 rounded">QT</code></li>
+                <li>• <span class="font-semibold">地址與聯絡人</span>：同一區塊內自動向上/向下補齊（未提供則留空）</li>
+                <li>• <span class="font-semibold">有效日期</span>：自動擷取訂單備註中的日期（如 <code class="bg-slate-100 px-1 rounded">11/20</code> → <code class="bg-slate-100 px-1 rounded">2026/11/20</code>）</li>
+                <li>• <span class="font-semibold">留空欄位</span>：指定儲位、批號固定留空；庫存核對不限客戶代碼</li>
+              </ul>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-2.5">
+              <div class="font-bold text-slate-700">純備註列（無商品料號列）寫入欄位</div>
+              <select id="optPureNoteTarget" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-700 bg-white">
+                <option value="custNote">獨立寫入標準欄位「客戶備註」（預設，共33欄）</option>
+                <option value="extraNote">獨立新增右側欄位「補充備註」（共34欄）</option>
+              </select>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                例如無料號的補充列 <code class="bg-slate-100 px-1 rounded">AW/15/372/H2468 箱破1</code>，會自動綁定到上一筆商品明細的指定欄位，不會混入「訂單備註」。
+              </p>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-2.5">
+              <div class="font-bold text-slate-700">有效日期基準年份與單號選項</div>
+              <div class="flex items-center gap-2">
+                <label for="optBaseYear" class="text-slate-600 shrink-0">備註日期補齊年份：</label>
+                <input type="number" id="optBaseYear" value="2026" min="2020" max="2099" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-mono-code text-slate-800 bg-white" />
+              </div>
+              <label class="flex items-start gap-2 cursor-pointer pt-1">
+                <input type="checkbox" id="optInheritOrderNo" checked class="mt-0.5 rounded text-blue-600" />
+                <span class="text-slate-600 leading-tight">
+                  <strong class="text-slate-800">空白調撥單號自動向下補齊（預設開啟）</strong><br/>
+                  同一區塊內的明細自動沿用上一筆調撥單號，確保客單編號不留空
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Message Banner -->
+    <div id="statusBanner" class="hidden rounded-xl p-3.5 text-xs sm:text-sm flex items-center justify-between gap-3 border"></div>
+
+    <!-- Urgent Transfer Orders Alert Box -->
+    <div id="urgentOrdersBox" class="hidden rounded-xl p-3.5 bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-bold shadow-xs">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          偵測到急件調撥單號（已自動置頂並標示紅字）
+        </span>
+        <div id="urgentOrdersList" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+      <span id="urgentMatchedCount" class="text-xs font-semibold text-red-700 shrink-0"></span>
+    </div>
+
+    <!-- Step 2: KPI Dashboard -->
+    <section id="kpiSection" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-medium">出庫明細總筆數</div>
+        <div id="kpi-rows" class="text-2xl font-bold text-slate-800 mt-1">0</div>
+        <div id="kpi-blocks" class="text-[11px] text-slate-400 mt-1">共 0 個配送區塊</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-medium">總出貨件數 (QTY)</div>
+        <div id="kpi-qty" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+        <div id="kpi-skus" class="text-[11px] text-slate-400 mt-1">涵蓋 0 個不重複料號</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-medium">總板數 (PLT)</div>
+        <div id="kpi-plt" class="text-2xl font-bold text-slate-800 mt-1">0</div>
+        <div id="kpi-plt-sub" class="text-[11px] text-slate-400 mt-1">依出貨通知合計</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-sky-200 bg-sky-50/30 shadow-sm">
+        <div class="text-xs text-sky-700 font-semibold">台北港（超捷）</div>
+        <div id="kpi-tpe" class="text-2xl font-bold text-sky-700 mt-1">0 筆</div>
+        <div id="kpi-tpe-sub" class="text-[11px] text-sky-600/80 mt-1">0 件 / 0 板</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-indigo-200 bg-indigo-50/30 shadow-sm">
+        <div class="text-xs text-indigo-700 font-semibold">八里倉（八里超捷）</div>
+        <div id="kpi-bali" class="text-2xl font-bold text-indigo-700 mt-1">0 筆</div>
+        <div id="kpi-bali-sub" class="text-[11px] text-indigo-600/80 mt-1">0 件 / 0 板</div>
+      </div>
+      <div id="kpi-alert-card" class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-medium">庫存/建檔異常料號</div>
+        <div id="kpi-alerts" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        <div id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1">尚未載入庫存或全數充足</div>
+      </div>
+    </section>
+
+    <!-- Step 3: Interactive Preview & Export Section -->
+    <section id="workspaceSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <!-- Toolbar Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-50/50">
+        <!-- Tabs -->
+        <div class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl self-start flex-wrap">
+          <button type="button" data-tab="wms" id="tabBtnWms" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer">
+            1. WMS 標準出庫明細（33欄）
+          </button>
+          <button type="button" data-tab="inventory" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5">
+            2. 庫存扣減與缺貨檢核
+            <span id="tab-inv-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">0</span>
+          </button>
+          <button type="button" data-tab="blocks" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            3. 原始區塊與地址解析檢核
+          </button>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="btnExportWms" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="btnExportWmsLabel">匯出 WMS 標準出庫檔 (.xlsx)</span>
+          </button>
+          <button id="btnExportFull" type="button" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="btnExportFullLabel">匯出完整含庫存核對報表</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="px-4 sm:px-5 py-3 bg-white border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-slate-500">倉別篩選（同步套用至匯出）：</span>
+          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
+            <button type="button" data-wh="ALL" class="wh-filter-btn px-2.5 py-1 rounded-md font-bold bg-slate-800 text-white cursor-pointer">全部</button>
+            <button type="button" data-wh="台北港" class="wh-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 cursor-pointer">台北港</button>
+            <button type="button" data-wh="八里倉" class="wh-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 cursor-pointer">八里倉</button>
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 ml-2 cursor-pointer select-none">
+            <input type="checkbox" id="filterOnlyAlert" class="rounded text-rose-600" />
+            <span>僅顯示庫存不足 / 缺貨 / 未建檔</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="searchInput" placeholder="搜尋料號、品名、調撥單號、備註..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-blue-500" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: WMS Standard Table -->
+      <div id="panel-wms" class="tab-panel">
+        <div class="px-4 py-2 bg-amber-50/80 border-b border-amber-200/70 text-[11px] text-amber-800 flex items-center justify-between flex-wrap gap-2">
+          <span>💡 提示：點擊表格內的「倉別、客單編號、收貨人、收貨人地址、數量、訂單備註、客戶備註、有效日期、板數」可直接手動微調修改，匯出時將套用最新內容。黃字黑底為 WMS 系統必填欄位。</span>
+          <span id="wmsRowCountLabel" class="font-semibold">顯示 0 筆</span>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar max-h-[620px]">
+          <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead id="wmsTableHead" class="sticky top-0 z-20 shadow-sm"></thead>
+            <tbody id="wmsTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Inventory Check Summary -->
+      <div id="panel-inventory" class="tab-panel hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between flex-wrap gap-2">
+          <span>依 <strong>廣達料號 = 貨號</strong> 彙總需求量，並與《當下庫存》可用庫存（庫存數量 - 已截單未扣帳，不核對客戶代碼）進行核對。</span>
+          <span id="invSummaryLabel" class="font-semibold text-slate-700"></span>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar max-h-[620px]">
+          <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+            <thead class="sticky top-0 z-10 bg-slate-800 text-white">
+              <tr>
+                <th class="px-3 py-2.5">狀態</th>
+                <th class="px-3 py-2.5">貨號 (廣達料號)</th>
+                <th class="px-3 py-2.5">貨品名稱</th>
+                <th class="px-3 py-2.5 text-right">台北港需求</th>
+                <th class="px-3 py-2.5 text-right">八里倉需求</th>
+                <th class="px-3 py-2.5 text-right bg-slate-700">總出貨需求</th>
+                <th class="px-3 py-2.5 text-right">當下總庫存</th>
+                <th class="px-3 py-2.5 text-right">已截單未扣</th>
+                <th class="px-3 py-2.5 text-right bg-slate-700">實際可用庫存</th>
+                <th class="px-3 py-2.5 text-right">扣減後結餘</th>
+                <th class="px-3 py-2.5">庫存儲位分佈參考</th>
+              </tr>
+            </thead>
+            <tbody id="invTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Parsed Blocks Debug / Audit -->
+      <div id="panel-blocks" class="tab-panel hidden p-4 sm:p-5 space-y-4 bg-slate-50/50">
+        <div class="text-xs text-slate-600">
+          以下列出從「客戶出貨通知」自動辨識出的每個配送組別區塊（包含中途切換倉別自動拆分），以及該區塊實際提供的送貨地址與聯絡人：
+        </div>
+        <div id="blocksContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-6 text-center text-xs text-slate-400">
+    QT 進出貨資料整理與 WMS 標準出庫檔轉換工具 · 所有 Excel 解析與報表產出皆在您的瀏覽器本機完成
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. WMS 標準欄位定義與全域狀態
+     * ============================================================================
+     */
+    const BASE_WMS_COLUMNS = [
+      { key: 'warehouse',       label: '倉別',       required: true,  editable: true },
+      { key: 'outType',         label: '出庫類別',   required: true,  editable: false },
+      { key: 'custCode',        label: '客戶編號',   required: true,  editable: false },
+      { key: 'orderNo',         label: '客單編號',   required: true,  editable: true },
+      { key: 'shipDate',        label: '指定出貨日', required: true,  editable: true },
+      { key: 'arriveDate',      label: '指定送達日', required: true,  editable: true },
+      { key: 'receiver',        label: '收貨人',     required: true,  editable: true },
+      { key: 'receiverAddr',    label: '收貨人地址', required: true,  editable: true },
+      { key: 'receiverPhone',   label: '收貨人電話', required: true,  editable: true },
+      { key: 'sku',             label: '貨號',       required: true,  editable: true },
+      { key: 'skuName',         label: '貨品名稱',   required: true,  editable: true },
+      { key: 'qty',             label: '數量',       required: true,  editable: true },
+      { key: 'pkgCount',        label: '配送件數',   required: false, editable: true },
+      { key: 'orderNote',       label: '訂單備註',   required: false, editable: true },
+      { key: 'volume',          label: '材積',       required: false, editable: true },
+      { key: 'custNote',        label: '客戶備註',   required: false, editable: true },
+      { key: 'expDate',         label: '有效日期',   required: false, editable: true },
+      { key: 'mfgDate',         label: '製造日期',   required: false, editable: true },
+      { key: 'location',        label: '指定儲位',   required: false, editable: true },
+      { key: 'palletCount',     label: '板數',       required: false, editable: true },
+      { key: 'carrierCode',     label: '貨運代碼',   required: false, editable: true },
+      { key: 'timeSlot',        label: '指定時段',   required: false, editable: true },
+      { key: 'groupItem',       label: '群品',       required: false, editable: true },
+      { key: 'grade',           label: '品級',       required: false, editable: true },
+      { key: 'batchNo',         label: '批號',       required: false, editable: true },
+      { key: 'vendorCode',      label: '供應商編號', required: false, editable: true },
+      { key: 'unitPrice',       label: '單價',       required: false, editable: true },
+      { key: 'codAmount',       label: '代收金額',   required: false, editable: true },
+      { key: 'tax',             label: '營業稅',     required: false, editable: true },
+      { key: 'platformOrderNo', label: '平台商單號', required: false, editable: true },
+      { key: 'tempZone',        label: '溫層',       required: false, editable: true },
+      { key: 'declaredValue',   label: '報值金額',   required: false, editable: true },
+      { key: 'deliveryPoint',   label: '配送點',     required: false, editable: true }
+    ];
+
+    function getActiveColumns() {
+      const pureNoteTarget = document.getElementById('optPureNoteTarget')?.value || 'custNote';
+      if (pureNoteTarget === 'extraNote') {
+        return [
+          ...BASE_WMS_COLUMNS,
+          { key: 'extraNote', label: '補充備註', required: false, editable: true }
+        ];
+      }
+      return BASE_WMS_COLUMNS;
+    }
+
+    const state = {
+      rawShipmentRows: null,
+      rawMasterRows: null,
+      rawInventoryRows: null,
+      masterMap: new Map(),       // sku -> { name, boxQty, pltQty, rule }
+      inventoryMap: new Map(),    // sku -> { name, totalStock, lockedStock, availableStock, locSummary }
+      urgentOrderSet: new Set(),  // 從開頭「*調撥單號急件」擷取的急件單號集合
+      parsedBlocks: [],           // 解析後的區塊資訊
+      wmsRows: [],                // 轉換後的 WMS 標準資料
+      inventorySummary: [],       // 庫存扣減檢核彙總
+      currentTab: 'wms',
+      filterWarehouse: 'ALL',
+      filterOnlyAlert: false,
+      searchQuery: ''
+    };
+
+    /**
+     * ============================================================================
+     * 2. 基礎工具函式
+     * ============================================================================
+     */
+    function cleanStr(val) {
+      if (val === null || val === undefined) return '';
+      return String(val).replace(/[\u00A0\u3000]+/g, ' ').trim();
+    }
+
+    function parseNumber(val) {
+      if (val === null || val === undefined || val === '') return 0;
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val).replace(/,/g, '').trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showBanner(type, htmlMsg) {
+      const banner = document.getElementById('statusBanner');
+      if (!banner) return;
+      banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-blue-50', 'border-blue-200', 'text-blue-800');
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      } else if (type === 'error') {
+        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+      } else {
+        banner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
+      }
+      banner.innerHTML = `
+        <div>${htmlMsg}</div>
+        <button type="button" onclick="this.parentElement.classList.add('hidden')" class="text-xs opacity-60 hover:opacity-100 px-2 py-0.5 cursor-pointer">✕</button>
+      `;
+    }
+
+    function formatExcelDate(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, '0');
+        const d = String(val.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof val === 'number' && val > 20000 && val < 90000) {
+        const utcDays = Math.floor(val - 25569);
+        const dateObj = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dateObj.getTime())) {
+          const y = dateObj.getUTCFullYear();
+          const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(dateObj.getUTCDate()).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+      }
+      const s = cleanStr(val);
+      const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (m) {
+        return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function mapWarehouseName(rawWh) {
+      const s = cleanStr(rawWh);
+      if (!s) return '';
+      if (s.startsWith('八里超捷')) return '八里倉';
+      if (s.startsWith('超捷')) return '台北港';
+      return s;
+    }
+
+    function extractExpDateFromNote(noteText) {
+      const s = cleanStr(noteText);
+      if (!s) return '';
+      const baseYear = parseInt(document.getElementById('optBaseYear')?.value, 10) || new Date().getFullYear();
+
+      const fullMatch = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (fullMatch) {
+        return `${fullMatch[1]}/${fullMatch[2].padStart(2, '0')}/${fullMatch[3].padStart(2, '0')}`;
+      }
+
+      const mdMatch = s.match(/(?:^|[^\d])(\d{1,2})\/(\d{1,2})(?:[^\d]|$)/);
+      if (mdMatch) {
+        const month = parseInt(mdMatch[1], 10);
+        const day = parseInt(mdMatch[2], 10);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return `${baseYear}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+        }
+      }
+      return '';
+    }
+
+    function readExcelFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: true });
+            resolve({ sheetName: firstSheetName, rows });
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error('無法讀取檔案內容'));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 3. 解析「商品建檔」與「當下庫存明細」
+     * ============================================================================
+     */
+    function parseMasterData(rows) {
+      const map = new Map();
+      if (!rows || rows.length === 0) return map;
+
+      let headerIdx = 0;
+      let colSku = -1;
+      let colName = -1;
+      let colBox = -1;
+      let colPlt = -1;
+      let colRule = -1;
+
+      for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        const r = rows[i].map(cleanStr);
+        const sIdx = r.findIndex(c => c === '貨號' || c === '廣達料號');
+        const nIdx = r.findIndex(c => c === '貨品名稱' || c === '品名');
+        if (sIdx !== -1 && nIdx !== -1) {
+          headerIdx = i;
+          colSku = sIdx;
+          colName = nIdx;
+          colBox = r.findIndex(c => c.includes('箱入數'));
+          colPlt = r.findIndex(c => c.includes('板入數'));
+          colRule = r.findIndex(c => c.includes('出貨原則'));
+          break;
+        }
+      }
+
+      if (colSku === -1) return map;
+
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        const sku = cleanStr(r[colSku]);
+        if (!sku || sku === '貨號') continue;
+        const name = colName !== -1 ? cleanStr(r[colName]) : sku;
+        map.set(sku, {
+          name: name || sku,
+          boxQty: colBox !== -1 ? parseNumber(r[colBox]) : 0,
+          pltQty: colPlt !== -1 ? parseNumber(r[colPlt]) : 0,
+          rule: colRule !== -1 ? cleanStr(r[colRule]) : ''
+        });
+      }
+      return map;
+    }
+
+    function parseInventoryData(rows) {
+      const map = new Map();
+      if (!rows || rows.length === 0) return map;
+
+      let headerIdx = 0;
+      let colSku = -1;
+      let colName = -1;
+      let colStock = -1;
+      let colLocked = -1;
+      let colLoc = -1;
+
+      for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        const r = rows[i].map(cleanStr);
+        const sIdx = r.findIndex(c => c === '貨號' || c === '廣達料號');
+        const qIdx = r.findIndex(c => c.includes('庫存數量') || c.includes('庫存量'));
+        if (sIdx !== -1 && qIdx !== -1) {
+          headerIdx = i;
+          colSku = sIdx;
+          colStock = qIdx;
+          colName = r.findIndex(c => c === '貨品名稱' || c === '品名');
+          colLocked = r.findIndex(c => c.includes('已截單') || c.includes('保留'));
+          colLoc = r.findIndex(c => c === '儲位');
+          break;
+        }
+      }
+
+      if (colSku === -1 || colStock === -1) return map;
+
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        const sku = cleanStr(r[colSku]);
+        if (!sku || sku === '貨號') continue;
+
+        const stock = parseNumber(r[colStock]);
+        const locked = colLocked !== -1 ? parseNumber(r[colLocked]) : 0;
+        const avail = Math.max(0, stock - locked);
+        const loc = colLoc !== -1 ? cleanStr(r[colLoc]) : '';
+        const name = colName !== -1 ? cleanStr(r[colName]) : '';
+
+        if (!map.has(sku)) {
+          map.set(sku, {
+            name: name || sku,
+            totalStock: 0,
+            lockedStock: 0,
+            availableStock: 0,
+            locMap: new Map(),
+            locSummary: []
+          });
+        }
+
+        const entry = map.get(sku);
+        entry.totalStock += stock;
+        entry.lockedStock += locked;
+        entry.availableStock += avail;
+        if (loc && avail > 0) {
+          entry.locMap.set(loc, (entry.locMap.get(loc) || 0) + avail);
+        }
+      }
+
+      map.forEach(entry => {
+        const locs = [];
+        entry.locMap.forEach((qty, loc) => {
+          locs.push(`${loc}(${qty})`);
+        });
+        entry.locSummary = locs.slice(0, 8);
+        if (locs.length > 8) {
+          entry.locSummary.push(`...等${locs.length}儲位`);
+        }
+      });
+
+      return map;
+    }
+
+    /**
+     * ============================================================================
+     * 4 & 5. 核心解析「客戶出貨通知」並轉換為 WMS 標準出庫資料（含急件置頂）
+     * ============================================================================
+     */
+    function parseShipmentAndConvert() {
+      const rows = state.rawShipmentRows;
+      if (!rows || rows.length === 0) return;
+
+      const inheritOrderNo = document.getElementById('optInheritOrderNo')?.checked ?? true;
+      const pureNoteTarget = document.getElementById('optPureNoteTarget')?.value || 'custNote';
+
+      // 第一趟：掃描開頭「*調撥單號急件」提醒列與表頭位置
+      let headerRowIndex = -1;
+      const urgentOrderSet = new Set();
+      const urgentRowIndices = new Set();
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i].map(cleanStr);
+        const nonEmptyCells = r.filter(Boolean);
+        if (nonEmptyCells.length === 0) continue;
+
+        const firstCell = nonEmptyCells[0];
+        if (/^[*＊]\s*調撥單號急件/.test(firstCell)) {
+          urgentRowIndices.add(i);
+          const fullLine = nonEmptyCells.join(' ');
+          const contentAfterPrefix = fullLine.replace(/^[*＊]\s*調撥單號急件\s*[:：]?\s*/, '');
+          const tokenRegex = /[0-9-]+/g;
+          let m;
+          while ((m = tokenRegex.exec(contentAfterPrefix)) !== null) {
+            const rawToken = m[0];
+            const afterText = contentAfterPrefix.slice(m.index + rawToken.length);
+            if (/^\s*點/.test(afterText)) continue;
+            const cleanedToken = rawToken.replace(/^-+|-+$/g, '');
+            if (cleanedToken) {
+              urgentOrderSet.add(cleanedToken);
+            }
+          }
+          continue;
+        }
+
+        if (headerRowIndex === -1 && r.includes('調撥日期') && (r.includes('廣達料號') || r.includes('料號'))) {
+          headerRowIndex = i;
+          break;
+        }
+      }
+
+      state.urgentOrderSet = urgentOrderSet;
+
+      if (headerRowIndex === -1) {
+        showBanner('error', '無法在出貨通知檔案中找到包含「調撥日期」與「廣達料號」的表頭列，請確認檔案內容。');
+        return;
+      }
+
+      // 步驟 A：建立欄位索引對照
+      const headerRow = rows[headerRowIndex].map(cleanStr);
+      const col = {
+        date: headerRow.indexOf('調撥日期'),
+        warehouse: headerRow.indexOf('倉別'),
+        floor: headerRow.findIndex((h, idx) => idx > headerRow.indexOf('倉別') && (h === '樓層' || h === '倉別')),
+        custCode: headerRow.indexOf('客戶代碼'),
+        sku: headerRow.findIndex(h => h === '廣達料號' || h === '料號'),
+        qty: headerRow.findIndex(h => h === '總數量' || h === '數量'),
+        orderNo: headerRow.indexOf('調撥單號'),
+        pallet: headerRow.findIndex(h => h.includes('板數')),
+        note: headerRow.indexOf('備註')
+      };
+
+      // 步驟 B：逐列解析配送區塊（跨區塊向上回填連續無地址的調撥單號）
+      const blocks = [];
+      let currentBlock = null;
+      let lastDate = '';
+      let lastRawWh = '';
+
+      const ensureBlock = (fallbackDate, fallbackWh) => {
+        if (!currentBlock) {
+          currentBlock = {
+            id: blocks.length + 1,
+            date: fallbackDate || lastDate,
+            rawWarehouse: fallbackWh || lastRawWh,
+            mappedWarehouse: mapWarehouseName(fallbackWh || lastRawWh),
+            address: '',
+            contact: '',
+            _hasAddress: false,
+            _hasContact: false,
+            items: []
+          };
+          blocks.push(currentBlock);
+        }
+        return currentBlock;
+      };
+
+      for (let i = headerRowIndex + 1; i < rows.length; i++) {
+        if (urgentRowIndices.has(i)) continue;
+
+        const row = rows[i];
+        const cells = row.map(cleanStr);
+        const nonEmptyCells = cells.filter(Boolean);
+        if (nonEmptyCells.length === 0) continue;
+
+        const cDate = col.date !== -1 ? cells[col.date] : '';
+        const cWh = col.warehouse !== -1 ? cells[col.warehouse] : '';
+        const cFloor = col.floor !== -1 ? cells[col.floor] : '';
+        const cCust = col.custCode !== -1 ? cells[col.custCode] : '';
+        const cSku = col.sku !== -1 ? cells[col.sku] : '';
+        const cQty = col.qty !== -1 ? cells[col.qty] : '';
+        const cNote = col.note !== -1 ? cells[col.note] : '';
+        const cPallet = col.pallet !== -1 ? row[col.pallet] : '';
+
+        // 1. 略過中間重複出現的表頭列
+        if (cDate === '調撥日期' && (cSku === '廣達料號' || cSku === '料號')) {
+          continue;
+        }
+
+        // 2. 偵測區塊內的「送貨地址」或「聯絡人」列（各自獨立向上回填前方所有尚未有地址或聯絡人的連續區塊與明細）
+        const joinedText = nonEmptyCells.join(' ');
+        if (/^送貨地址\s*[:：]/.test(joinedText) || /^聯絡人\s*[:：]/.test(joinedText)) {
+          const blk = ensureBlock('', '');
+          let foundAddr = '';
+          let foundContact = '';
+          nonEmptyCells.forEach(cellText => {
+            if (/^送貨地址\s*[:：]/.test(cellText)) {
+              foundAddr = cellText.replace(/^送貨地址\s*[:：]\s*/, '').trim();
+              blk.address = foundAddr;
+            } else if (/^聯絡人\s*[:：]/.test(cellText)) {
+              foundContact = cellText.replace(/^聯絡人\s*[:：]\s*/, '').trim();
+              blk.contact = foundContact;
+            }
+          });
+
+          // 獨立向上追溯「送貨地址」
+          if (foundAddr) {
+            for (let bIdx = blocks.length - 1; bIdx >= 0; bIdx--) {
+              const targetBlk = blocks[bIdx];
+              if (bIdx < blocks.length - 1 && targetBlk._hasAddress) break;
+              targetBlk.address = foundAddr;
+              targetBlk._hasAddress = true;
+              targetBlk.items.forEach(it => {
+                it.address = foundAddr;
+              });
+            }
+          }
+
+          // 獨立向上追溯「聯絡人（收貨人）」
+          if (foundContact) {
+            for (let bIdx = blocks.length - 1; bIdx >= 0; bIdx--) {
+              const targetBlk = blocks[bIdx];
+              if (bIdx < blocks.length - 1 && targetBlk._hasContact) break;
+              targetBlk.contact = foundContact;
+              targetBlk._hasContact = true;
+              targetBlk.items.forEach(it => {
+                it.contact = foundContact;
+              });
+            }
+          }
+          continue;
+        }
+
+        // 3. 判斷是否開啟新區塊（出現新調撥日期，或同一區塊中途切換倉別）
+        const formattedDate = formatExcelDate(row[col.date]);
+        if (formattedDate || cWh) {
+          const nextDate = formattedDate || lastDate;
+          const nextWh = cWh || lastRawWh;
+
+          const isWhChanged = cWh && currentBlock && currentBlock.rawWarehouse && cWh !== currentBlock.rawWarehouse;
+          const isDateChanged = formattedDate && currentBlock && currentBlock.date && formattedDate !== currentBlock.date;
+
+          if (!currentBlock || (currentBlock.items.length > 0 && (isWhChanged || isDateChanged || formattedDate || cWh))) {
+            currentBlock = {
+              id: blocks.length + 1,
+              date: nextDate,
+              rawWarehouse: nextWh,
+              mappedWarehouse: mapWarehouseName(nextWh),
+              address: '',
+              contact: '',
+              _hasAddress: false,
+              _hasContact: false,
+              items: []
+            };
+            blocks.push(currentBlock);
+          } else {
+            if (formattedDate) currentBlock.date = formattedDate;
+            if (cWh) {
+              currentBlock.rawWarehouse = cWh;
+              currentBlock.mappedWarehouse = mapWarehouseName(cWh);
+            }
+          }
+          if (formattedDate) lastDate = formattedDate;
+          if (cWh) lastRawWh = cWh;
+        }
+
+        // 4. 判斷是否為有效商品明細列（有料號且有數量）或純備註列
+        const qtyNum = parseNumber(cQty);
+        if (cSku && qtyNum > 0) {
+          const blk = ensureBlock(formattedDate, cWh);
+          let orderNoStr = '';
+          if (row[col.orderNo] !== '' && row[col.orderNo] !== null && row[col.orderNo] !== undefined) {
+            orderNoStr = String(row[col.orderNo]).trim();
+          }
+
+          blk.items.push({
+            date: blk.date,
+            rawWarehouse: blk.rawWarehouse,
+            mappedWarehouse: blk.mappedWarehouse,
+            floor: cFloor,
+            custCode: cCust,
+            sku: cSku,
+            qty: qtyNum,
+            orderNo: orderNoStr,
+            pallet: cPallet !== '' && cPallet !== null && cPallet !== undefined ? parseNumber(cPallet) : '',
+            note: cNote,
+            pureNotes: [],
+            address: blk.address,
+            contact: blk.contact
+          });
+        } else if (!cSku && qtyNum === 0 && cNote) {
+          if (currentBlock && currentBlock.items.length > 0) {
+            const prevItem = currentBlock.items[currentBlock.items.length - 1];
+            prevItem.pureNotes.push(cNote);
+          }
+        }
+      }
+
+      state.parsedBlocks = blocks;
+
+      // 步驟 C：轉換為 WMS 標準出庫明細 + 急件排序前置準備
+      const rawWmsRows = [];
+      blocks.forEach(blk => {
+        let lastBlockOrderNo = '';
+        let lastBlockReceiver = blk.contact || '';
+        let lastBlockAddr = blk.address || '';
+
+        blk.items.forEach(item => {
+          let finalOrderNo = item.orderNo;
+          if (finalOrderNo) {
+            lastBlockOrderNo = finalOrderNo;
+          } else if (inheritOrderNo && lastBlockOrderNo) {
+            finalOrderNo = lastBlockOrderNo;
+          }
+
+          // 同一區塊內的收貨人與收貨人地址向下／向上補齊共用
+          const finalReceiver = item.contact || lastBlockReceiver || blk.contact || '';
+          const finalAddr = item.address || lastBlockAddr || blk.address || '';
+          if (finalReceiver) lastBlockReceiver = finalReceiver;
+          if (finalAddr) lastBlockAddr = finalAddr;
+
+          // 判斷是否為「*調撥單號急件」
+          const isUrgent = Boolean(finalOrderNo && state.urgentOrderSet.has(finalOrderNo));
+
+          // 串接商品建檔取得貨品名稱
+          const masterInfo = state.masterMap.get(item.sku);
+          const hasMaster = !!masterInfo;
+          const skuName = masterInfo ? masterInfo.name : (state.inventoryMap.get(item.sku)?.name || `【未建檔】${item.sku}`);
+
+          // 從「訂單備註」擷取日期填入「有效日期」（例如 11/20 -> 2026/11/20）
+          const extractedExpDate = extractExpDateFromNote(item.note);
+
+          // 純備註列獨立文字
+          const pureNoteText = item.pureNotes.join(' / ');
+
+          rawWmsRows.push({
+            warehouse: blk.mappedWarehouse,
+            outType: '3',
+            custCode: 'QT',
+            orderNo: finalOrderNo,
+            shipDate: blk.date,
+            arriveDate: blk.date,
+            receiver: finalReceiver,
+            receiverAddr: finalAddr,
+            receiverPhone: '',
+            sku: item.sku,
+            skuName: skuName,
+            qty: item.qty,
+            pkgCount: '',
+            orderNote: item.note,
+            volume: '',
+            custNote: pureNoteTarget === 'custNote' ? pureNoteText : '',
+            expDate: extractedExpDate,
+            mfgDate: '',
+            location: '',
+            palletCount: item.pallet,
+            carrierCode: '',
+            timeSlot: '',
+            groupItem: '',
+            grade: '',
+            batchNo: '',
+            vendorCode: '',
+            unitPrice: '',
+            codAmount: '',
+            tax: '',
+            platformOrderNo: '',
+            tempZone: '',
+            declaredValue: '',
+            deliveryPoint: '',
+            extraNote: pureNoteTarget === 'extraNote' ? pureNoteText : '',
+            _meta: {
+              blockId: blk.id,
+              rawWarehouse: blk.rawWarehouse,
+              hasMaster: state.masterMap.size === 0 ? true : hasMaster,
+              isUrgent,
+              stockBefore: 0,
+              stockAfter: 0,
+              stockStatus: 'OK',
+              isAlert: false
+            }
+          });
+        });
+      });
+
+      // 步驟 D：穩定排序 — 將「*調撥單號急件」往最前面移，急件與非急件各自維持原始順序
+      const urgentRows = rawWmsRows.filter(r => r._meta.isUrgent);
+      const normalRows = rawWmsRows.filter(r => !r._meta.isUrgent);
+      const wmsRows = [...urgentRows, ...normalRows];
+
+      // 步驟 E：依排序後的順序進行逐筆庫存扣減檢核（急件優先配庫）
+      const runningStockMap = new Map();
+      state.inventoryMap.forEach((val, key) => {
+        runningStockMap.set(key, val.availableStock);
+      });
+      const hasInventoryData = state.inventoryMap.size > 0;
+
+      wmsRows.forEach(row => {
+        const invRecord = state.inventoryMap.get(row.sku);
+        const stockBefore = runningStockMap.has(row.sku) ? runningStockMap.get(row.sku) : 0;
+        const stockAfter = stockBefore - row.qty;
+        runningStockMap.set(row.sku, stockAfter);
+
+        let stockStatus = 'OK';
+        if (!hasInventoryData) {
+          stockStatus = 'NO_INV_FILE';
+        } else if (!invRecord || invRecord.availableStock <= 0) {
+          stockStatus = 'NO_STOCK';
+        } else if (stockAfter < 0) {
+          stockStatus = 'SHORTAGE';
+        }
+
+        row._meta.stockBefore = stockBefore;
+        row._meta.stockAfter = stockAfter;
+        row._meta.stockStatus = stockStatus;
+        row._meta.isAlert = (state.masterMap.size > 0 && !row._meta.hasMaster) || (stockStatus === 'NO_STOCK' || stockStatus === 'SHORTAGE');
+      });
+
+      state.wmsRows = wmsRows;
+      buildInventorySummary();
+      renderAll();
+    }
+
+    /**
+     * ============================================================================
+     * 6. 建立「庫存扣減與缺貨檢核表」彙總
+     * ============================================================================
+     */
+    function buildInventorySummary() {
+      const demandMap = new Map();
+
+      state.wmsRows.forEach(r => {
+        if (!demandMap.has(r.sku)) {
+          demandMap.set(r.sku, {
+            sku: r.sku,
+            skuName: r.skuName,
+            tpeQty: 0,
+            baliQty: 0,
+            otherQty: 0,
+            totalDemand: 0,
+            hasMaster: r._meta.hasMaster
+          });
+        }
+        const d = demandMap.get(r.sku);
+        d.totalDemand += r.qty;
+        if (r.warehouse === '台北港') d.tpeQty += r.qty;
+        else if (r.warehouse === '八里倉') d.baliQty += r.qty;
+        else d.otherQty += r.qty;
+      });
+
+      const summary = [];
+      demandMap.forEach((d, sku) => {
+        const inv = state.inventoryMap.get(sku);
+        const totalStock = inv ? inv.totalStock : 0;
+        const lockedStock = inv ? inv.lockedStock : 0;
+        const availableStock = inv ? inv.availableStock : 0;
+        const balance = availableStock - d.totalDemand;
+
+        let status = '充足';
+        let statusType = 'OK';
+        if (state.inventoryMap.size === 0) {
+          status = '未上傳庫存';
+          statusType = 'NONE';
+        } else if (availableStock <= 0) {
+          status = '無可用庫存';
+          statusType = 'NO_STOCK';
+        } else if (balance < 0) {
+          status = `缺貨 ${Math.abs(balance)}`;
+          statusType = 'SHORTAGE';
+        }
+
+        summary.push({
+          ...d,
+          totalStock,
+          lockedStock,
+          availableStock,
+          balance,
+          status,
+          statusType,
+          locText: inv && inv.locSummary.length ? inv.locSummary.join(', ') : '-'
+        });
+      });
+
+      const rank = { NO_STOCK: 1, SHORTAGE: 2, NONE: 3, OK: 4 };
+      summary.sort((a, b) => (rank[a.statusType] - rank[b.statusType]) || a.sku.localeCompare(b.sku));
+      state.inventorySummary = summary;
+    }
+
+    /**
+     * ============================================================================
+     * 7. 畫面渲染 (KPI、WMS 表格、庫存表、區塊檢核)
+     * ============================================================================
+     */
+    function renderAll() {
+      if (!state.rawShipmentRows) return;
+
+      document.getElementById('kpiSection').classList.remove('hidden');
+      document.getElementById('workspaceSection').classList.remove('hidden');
+
+      const cols = getActiveColumns();
+      document.getElementById('tabBtnWms').textContent = `1. WMS 標準出庫明細（${cols.length}欄）`;
+
+      renderUrgentBox();
+      renderKPIs();
+      renderWmsTable();
+      renderInventoryTable();
+      renderBlocksAudit();
+    }
+
+    function renderUrgentBox() {
+      const box = document.getElementById('urgentOrdersBox');
+      const listEl = document.getElementById('urgentOrdersList');
+      const countEl = document.getElementById('urgentMatchedCount');
+
+      if (state.urgentOrderSet.size === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      const urgentList = Array.from(state.urgentOrderSet);
+      const matchedRowsCount = state.wmsRows.filter(r => r._meta.isUrgent).length;
+
+      listEl.innerHTML = urgentList.map(orderNo => {
+        const hitCount = state.wmsRows.filter(r => r.orderNo === orderNo).length;
+        return `
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white border border-red-300 font-mono-code text-xs font-bold text-red-600">
+            ${escapeHtml(orderNo)}
+            <span class="text-[10px] font-normal text-red-400">(${hitCount}筆)</span>
+          </span>
+        `;
+      }).join('');
+
+      countEl.textContent = `共 ${matchedRowsCount} 筆急件明細已移至最前方`;
+    }
+
+    function renderKPIs() {
+      const rows = state.wmsRows;
+      const totalQty = rows.reduce((s, r) => s + parseNumber(r.qty), 0);
+      const totalPlt = rows.reduce((s, r) => s + parseNumber(r.palletCount), 0);
+      const uniqueSkus = new Set(rows.map(r => r.sku)).size;
+
+      const tpeRows = rows.filter(r => r.warehouse === '台北港');
+      const baliRows = rows.filter(r => r.warehouse === '八里倉');
+
+      const tpeQty = tpeRows.reduce((s, r) => s + parseNumber(r.qty), 0);
+      const tpePlt = tpeRows.reduce((s, r) => s + parseNumber(r.palletCount), 0);
+      const baliQty = baliRows.reduce((s, r) => s + parseNumber(r.qty), 0);
+      const baliPlt = baliRows.reduce((s, r) => s + parseNumber(r.palletCount), 0);
+
+      const alertSkus = state.inventorySummary.filter(s => s.statusType === 'NO_STOCK' || s.statusType === 'SHORTAGE' || !s.hasMaster);
+
+      document.getElementById('kpi-rows').textContent = `${rows.length} 筆`;
+      document.getElementById('kpi-blocks').textContent = `共 ${state.parsedBlocks.length} 個配送區塊`;
+      document.getElementById('kpi-qty').textContent = totalQty.toLocaleString();
+      document.getElementById('kpi-skus').textContent = `涵蓋 ${uniqueSkus} 個不重複料號`;
+      document.getElementById('kpi-plt').textContent = `${totalPlt} 板`;
+
+      document.getElementById('kpi-tpe').textContent = `${tpeRows.length} 筆`;
+      document.getElementById('kpi-tpe-sub').textContent = `${tpeQty.toLocaleString()} 件 / ${tpePlt} 板`;
+
+      document.getElementById('kpi-bali').textContent = `${baliRows.length} 筆`;
+      document.getElementById('kpi-bali-sub').textContent = `${baliQty.toLocaleString()} 件 / ${baliPlt} 板`;
+
+      const alertEl = document.getElementById('kpi-alerts');
+      const alertSubEl = document.getElementById('kpi-alerts-sub');
+      const alertCard = document.getElementById('kpi-alert-card');
+      const tabBadge = document.getElementById('tab-inv-badge');
+
+      if (alertSkus.length > 0) {
+        alertEl.textContent = `${alertSkus.length} 項`;
+        alertEl.className = 'text-2xl font-bold text-rose-600 mt-1';
+        alertSubEl.textContent = '請切換至庫存檢核表確認缺貨';
+        alertCard.classList.add('border-rose-300', 'bg-rose-50/40');
+        tabBadge.textContent = alertSkus.length;
+        tabBadge.classList.remove('hidden');
+      } else {
+        alertEl.textContent = '0 項';
+        alertEl.className = 'text-2xl font-bold text-emerald-600 mt-1';
+        alertSubEl.textContent = state.inventoryMap.size > 0 ? '所有料號庫存皆充足' : '尚未上傳當下庫存檔';
+        alertCard.classList.remove('border-rose-300', 'bg-rose-50/40');
+        tabBadge.classList.add('hidden');
+      }
+    }
+
+    function getFilteredWmsRows() {
+      const q = state.searchQuery.toLowerCase();
+      return state.wmsRows
+        .map((row, originalIndex) => ({ row, originalIndex }))
+        .filter(({ row }) => {
+          if (state.filterWarehouse !== 'ALL' && row.warehouse !== state.filterWarehouse) return false;
+          if (state.filterOnlyAlert && !row._meta.isAlert) return false;
+          if (q) {
+            const hay = `${row.warehouse} ${row.orderNo} ${row.sku} ${row.skuName} ${row.receiver} ${row.receiverAddr} ${row.orderNote} ${row.custNote} ${row.extraNote}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+    }
+
+    function renderWmsTable() {
+      const cols = getActiveColumns();
+      const thead = document.getElementById('wmsTableHead');
+      thead.innerHTML = `
+        <tr>
+          <th class="px-2.5 py-2.5 bg-slate-800 text-slate-300 border-r border-slate-700 text-center w-12">#</th>
+          <th class="px-2.5 py-2.5 bg-slate-800 text-slate-300 border-r border-slate-700 w-24">庫存狀態</th>
+          ${cols.map(col => `
+            <th class="px-3 py-2.5 border-r border-slate-700 font-bold ${col.required ? 'bg-neutral-900 text-yellow-300' : 'bg-slate-800 text-slate-200'}">
+              ${col.label}${col.required ? ' *' : ''}
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      const filtered = getFilteredWmsRows();
+      document.getElementById('wmsRowCountLabel').textContent = `顯示 ${filtered.length} / ${state.wmsRows.length} 筆`;
+
+      const tbody = document.getElementById('wmsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${cols.length + 2}" class="px-6 py-10 text-center text-slate-400">沒有符合篩選條件的出庫明細</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ row, originalIndex }, idx) => {
+        let statusBadge = '';
+        if (row._meta.stockStatus === 'NO_INV_FILE') {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">未檢核</span>`;
+        } else if (row._meta.stockStatus === 'NO_STOCK') {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">無庫存</span>`;
+        } else if (row._meta.stockStatus === 'SHORTAGE') {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">庫存不足</span>`;
+        } else {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">充足</span>`;
+        }
+
+        const rowHighlight = row._meta.isUrgent
+          ? 'bg-red-50/40 hover:bg-red-50/80'
+          : (row._meta.isAlert ? 'bg-rose-50/40 hover:bg-rose-50/80' : 'hover:bg-blue-50/40');
+
+        const cellsHtml = cols.map(col => {
+          const val = row[col.key] !== undefined && row[col.key] !== null ? row[col.key] : '';
+          let extraStyle = '';
+          if (col.key === 'warehouse') {
+            extraStyle = val === '台北港' ? 'font-bold text-sky-700 bg-sky-50/60' : (val === '八里倉' ? 'font-bold text-indigo-700 bg-indigo-50/60' : 'font-bold text-amber-700');
+          } else if (col.key === 'orderNo') {
+            extraStyle = row._meta.isUrgent
+              ? 'font-mono-code font-bold text-red-600 bg-red-50/80'
+              : 'font-mono-code font-medium text-slate-800';
+          } else if (col.key === 'sku') {
+            extraStyle = 'font-mono-code font-medium text-slate-800';
+          } else if (col.key === 'expDate' && val) {
+            extraStyle = 'font-mono-code font-semibold text-emerald-700 bg-emerald-50/60';
+          } else if ((col.key === 'custNote' || col.key === 'extraNote') && val) {
+            extraStyle = 'font-medium text-amber-800 bg-amber-50/70';
+          } else if (col.key === 'qty' || col.key === 'palletCount') {
+            extraStyle = 'text-right font-mono-code font-semibold';
+          } else if (col.key === 'skuName' && !row._meta.hasMaster) {
+            extraStyle = 'text-rose-600 font-semibold';
+          }
+
+          if (col.editable) {
+            return `<td class="px-3 py-2 border-r border-slate-100 ${extraStyle}" contenteditable="true" onblur="handleCellEdit(${originalIndex}, '${col.key}', this.innerText)">${escapeHtml(val)}</td>`;
+          }
+          return `<td class="px-3 py-2 border-r border-slate-100 text-slate-500 ${extraStyle}">${escapeHtml(val)}</td>`;
+        }).join('');
+
+        return `
+          <tr class="${rowHighlight} transition">
+            <td class="px-2.5 py-2 border-r border-slate-100 text-center font-mono-code ${row._meta.isUrgent ? 'text-red-600 font-bold' : 'text-slate-400'}">${idx + 1}</td>
+            <td class="px-2.5 py-2 border-r border-slate-100">
+              <div class="flex items-center gap-1">
+                ${row._meta.isUrgent ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white">急件</span>' : ''}
+                ${statusBadge}
+              </div>
+            </td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.handleCellEdit = function(rowIndex, key, newText) {
+      const cleaned = newText.trim();
+      if (key === 'qty' || key === 'palletCount') {
+        state.wmsRows[rowIndex][key] = cleaned === '' ? '' : parseNumber(cleaned);
+        buildInventorySummary();
+        renderKPIs();
+      } else {
+        state.wmsRows[rowIndex][key] = cleaned;
+        if (key === 'warehouse') renderKPIs();
+        if (key === 'orderNo') {
+          state.wmsRows[rowIndex]._meta.isUrgent = Boolean(cleaned && state.urgentOrderSet.has(cleaned));
+          renderUrgentBox();
+          renderWmsTable();
+        }
+      }
+    };
+
+    function renderInventoryTable() {
+      const q = state.searchQuery.toLowerCase();
+      const list = state.inventorySummary.filter(item => {
+        if (state.filterOnlyAlert && item.statusType === 'OK' && item.hasMaster) return false;
+        if (q) {
+          const hay = `${item.sku} ${item.skuName} ${item.locText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('invSummaryLabel').textContent = `共 ${list.length} 個出貨料號`;
+      const tbody = document.getElementById('invTableBody');
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="px-6 py-10 text-center text-slate-400">沒有符合條件的料號紀錄</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => {
+        let badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">${item.status}</span>`;
+        let rowBg = 'hover:bg-slate-50';
+        if (item.statusType === 'NO_STOCK') {
+          badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">${item.status}</span>`;
+          rowBg = 'bg-rose-50/40 hover:bg-rose-50/80';
+        } else if (item.statusType === 'SHORTAGE') {
+          badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${item.status}</span>`;
+          rowBg = 'bg-amber-50/40 hover:bg-amber-50/80';
+        } else if (item.statusType === 'NONE') {
+          badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">${item.status}</span>`;
+        }
+
+        const balColor = item.balance < 0 ? 'text-rose-600 font-bold' : 'text-emerald-700 font-semibold';
+
+        return `
+          <tr class="${rowBg} transition">
+            <td class="px-3 py-2 border-r border-slate-100">${badge}</td>
+            <td class="px-3 py-2 border-r border-slate-100 font-mono-code font-semibold text-slate-800">${escapeHtml(item.sku)}</td>
+            <td class="px-3 py-2 border-r border-slate-100 ${item.hasMaster ? 'text-slate-700' : 'text-rose-600 font-semibold'}">${escapeHtml(item.skuName)}</td>
+            <td class="px-3 py-2 border-r border-slate-100 text-right font-mono-code text-sky-700">${item.tpeQty.toLocaleString()}</td>
+            <td class="px-3 py-2 border-r border-slate-100 text-right font-mono-code text-indigo-700">${item.baliQty.toLocaleString()}</td>
+            <td class="px-3 py-2 border-r border-slate-100 text-right font-mono-code font-bold bg-slate-50">${item.totalDemand.toLocaleString()}</td>
+            <td class="px-3 py-2 border-r border-slate-100 text-right font-mono-code text-slate-600">${item.totalStock.toLocaleString()}</td>
+            <td class="px-3 py-2 border-r border-slate-100 text-right font-mono-code text-slate-400">${item.lockedStock.toLocaleString()}</td>
+            <td class="px-3 py-2 border-r border-slate-100 text-right font-mono-code font-semibold bg-slate-50">${item.availableStock.toLocaleString()}</td>
+            <td class="px-3 py-2 border-r border-slate-100 text-right font-mono-code ${balColor}">${state.inventoryMap.size ? item.balance.toLocaleString() : '-'}</td>
+            <td class="px-3 py-2 text-slate-500 text-[11px] max-w-xs truncate" title="${escapeHtml(item.locText)}">${escapeHtml(item.locText)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBlocksAudit() {
+      const container = document.getElementById('blocksContainer');
+      container.innerHTML = state.parsedBlocks.map(blk => {
+        const totalQty = blk.items.reduce((s, it) => s + it.qty, 0);
+        const totalPlt = blk.items.reduce((s, it) => s + parseNumber(it.pallet), 0);
+        const whBadge = blk.mappedWarehouse === '台北港'
+          ? 'bg-sky-100 text-sky-800 border-sky-200'
+          : (blk.mappedWarehouse === '八里倉' ? 'bg-indigo-100 text-indigo-800 border-indigo-200' : 'bg-amber-100 text-amber-800 border-amber-200');
+
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-white">區塊 #${blk.id}</span>
+                  <span class="text-xs font-mono-code text-slate-500">${escapeHtml(blk.date)}</span>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${whBadge}">
+                  轉換倉別：${escapeHtml(blk.mappedWarehouse || '未辨識')}
+                </span>
+              </div>
+
+              <div class="mt-2.5 space-y-1.5 text-xs">
+                <div class="flex gap-2">
+                  <span class="text-slate-400 shrink-0 w-20">原始倉別路線：</span>
+                  <span class="font-semibold text-slate-700">${escapeHtml(blk.rawWarehouse || '(無)')}</span>
+                </div>
+                <div class="flex gap-2">
+                  <span class="text-slate-400 shrink-0 w-20">收貨人地址：</span>
+                  <span class="${blk.address ? 'text-slate-800' : 'text-slate-400 italic'}">${escapeHtml(blk.address || '(範本未提供地址，保持留空)')}</span>
+                </div>
+                <div class="flex gap-2">
+                  <span class="text-slate-400 shrink-0 w-20">收貨聯絡人：</span>
+                  <span class="${blk.contact ? 'text-slate-800' : 'text-slate-400 italic'}">${escapeHtml(blk.contact || '(範本未提供聯絡人，保持留空)')}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>明細筆數：<strong>${blk.items.length}</strong> 筆</span>
+              <span>合計數量：<strong>${totalQty.toLocaleString()}</strong> 件 / <strong>${totalPlt}</strong> 板</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 8. 匯出 WMS 標準出庫 Excel (.xlsx)（依當前倉別篩選狀態匯出）
+     * ============================================================================
+     */
+    function exportToExcel(includeInventorySheet = false) {
+      if (!state.wmsRows || state.wmsRows.length === 0) {
+        showBanner('error', '目前沒有可匯出的資料，請先上傳客戶出貨通知檔案。');
+        return;
+      }
+
+      const activeWh = state.filterWarehouse;
+      const targetWmsRows = activeWh === 'ALL'
+        ? state.wmsRows
+        : state.wmsRows.filter(r => r.warehouse === activeWh);
+
+      if (targetWmsRows.length === 0) {
+        showBanner('error', `目前「${escapeHtml(activeWh)}」沒有可匯出的出庫明細資料。`);
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const cols = getActiveColumns();
+
+      const headers = cols.map(c => c.label);
+      const dataRows = targetWmsRows.map(row => cols.map(c => {
+        const v = row[c.key];
+        return v === undefined || v === null ? '' : v;
+      }));
+
+      const wsData = [headers, ...dataRows];
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+      ws['!cols'] = [
+        { wch: 10 }, // 倉別
+        { wch: 10 }, // 出庫類別
+        { wch: 10 }, // 客戶編號
+        { wch: 16 }, // 客單編號
+        { wch: 13 }, // 指定出貨日
+        { wch: 13 }, // 指定送達日
+        { wch: 24 }, // 收貨人
+        { wch: 44 }, // 收貨人地址
+        { wch: 14 }, // 收貨人電話
+        { wch: 16 }, // 貨號
+        { wch: 36 }, // 貨品名稱
+        { wch: 10 }, // 數量
+        { wch: 10 }, // 配送件數
+        { wch: 32 }, // 訂單備註
+        { wch: 8 },  // 材積
+        { wch: 28 }, // 客戶備註
+        { wch: 12 }, // 有效日期
+        { wch: 12 }, // 製造日期
+        { wch: 12 }, // 指定儲位
+        { wch: 8 },  // 板數
+        ...Array(cols.length - 20).fill({ wch: 14 })
+      ];
+
+      for (let c = 0; c < cols.length; c++) {
+        const cellRef = XLSX.utils.encode_cell({ r: 0, c });
+        if (!ws[cellRef]) continue;
+        const isReq = cols[c].required;
+        ws[cellRef].s = {
+          font: {
+            name: '微軟正黑體',
+            sz: 11,
+            bold: true,
+            color: { rgb: isReq ? 'FFFF00' : 'FFFFFF' }
+          },
+          fill: {
+            fgColor: { rgb: isReq ? '1F2937' : '475569' }
+          },
+          alignment: { horizontal: 'center', vertical: 'center' }
+        };
+      }
+
+      for (let r = 1; r <= dataRows.length; r++) {
+        const wmsRowObj = targetWmsRows[r - 1];
+        const isUrgentRow = wmsRowObj && wmsRowObj._meta && wmsRowObj._meta.isUrgent;
+
+        [3, 9].forEach(cIdx => {
+          const ref = XLSX.utils.encode_cell({ r, c: cIdx });
+          if (ws[ref] && ws[ref].v !== '') {
+            ws[ref].t = 's';
+            ws[ref].v = String(ws[ref].v);
+            ws[ref].z = '@';
+          }
+        });
+
+        if (isUrgentRow) {
+          const orderCellRef = XLSX.utils.encode_cell({ r, c: 3 });
+          if (ws[orderCellRef]) {
+            ws[orderCellRef].s = {
+              font: {
+                name: '微軟正黑體',
+                sz: 11,
+                bold: true,
+                color: { rgb: 'FFFF0000' }
+              }
+            };
+          }
+        }
+      }
+
+      const sheetTitle = activeWh === 'ALL' ? '出倉明細' : `出倉明細_${activeWh}`;
+      XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
+
+      if (includeInventorySheet) {
+        const targetSummary = activeWh === 'ALL'
+          ? state.inventorySummary
+          : state.inventorySummary
+              .filter(item => (activeWh === '台北港' ? item.tpeQty > 0 : item.baliQty > 0))
+              .map(item => {
+                const whDemand = activeWh === '台北港' ? item.tpeQty : item.baliQty;
+                const whBalance = item.availableStock - whDemand;
+                let whStatus = '充足';
+                if (state.inventoryMap.size === 0) whStatus = '未上傳庫存';
+                else if (item.availableStock <= 0) whStatus = '無可用庫存';
+                else if (whBalance < 0) whStatus = `缺貨 ${Math.abs(whBalance)}`;
+                return {
+                  ...item,
+                  status: whStatus,
+                  totalDemand: whDemand,
+                  balance: whBalance
+                };
+              });
+
+        const invHeaders = activeWh === 'ALL'
+          ? ['狀態', '貨號(廣達料號)', '貨品名稱', '台北港需求', '八里倉需求', '總出貨需求', '當下總庫存', '已截單未扣帳', '實際可用庫存', '扣減後結餘', '庫存儲位分佈']
+          : ['狀態', '貨號(廣達料號)', '貨品名稱', `${activeWh}出貨需求`, '當下總庫存', '已截單未扣帳', '實際可用庫存', '扣減後結餘', '庫存儲位分佈'];
+
+        const invData = targetSummary.map(item => activeWh === 'ALL'
+          ? [
+              item.status,
+              item.sku,
+              item.skuName,
+              item.tpeQty,
+              item.baliQty,
+              item.totalDemand,
+              item.totalStock,
+              item.lockedStock,
+              item.availableStock,
+              state.inventoryMap.size ? item.balance : '',
+              item.locText
+            ]
+          : [
+              item.status,
+              item.sku,
+              item.skuName,
+              item.totalDemand,
+              item.totalStock,
+              item.lockedStock,
+              item.availableStock,
+              state.inventoryMap.size ? item.balance : '',
+              item.locText
+            ]);
+
+        const wsInv = XLSX.utils.aoa_to_sheet([invHeaders, ...invData]);
+        wsInv['!cols'] = activeWh === 'ALL'
+          ? [
+              { wch: 14 }, { wch: 16 }, { wch: 36 }, { wch: 12 }, { wch: 12 },
+              { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 32 }
+            ]
+          : [
+              { wch: 14 }, { wch: 16 }, { wch: 36 }, { wch: 14 },
+              { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 32 }
+            ];
+        XLSX.utils.book_append_sheet(wb, wsInv, '庫存扣減檢核表');
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const shipDateTag = (targetWmsRows[0]?.shipDate || todayStr).replace(/-/g, '');
+      const whTag = activeWh === 'ALL' ? '' : `_${activeWh}`;
+      const fileName = includeInventorySheet
+        ? `東方出倉檔_QT${whTag}_${shipDateTag}_含庫存檢核.xlsx`
+        : `東方出倉檔_QT${whTag}_${shipDateTag}.xlsx`;
+
+      XLSX.writeFile(wb, fileName);
+      const scopeDesc = activeWh === 'ALL' ? '全部倉別' : `僅「${activeWh}」`;
+      showBanner('success', `已成功匯出檔案（${scopeDesc}）：<strong>${fileName}</strong>（共 ${targetWmsRows.length} 筆出庫明細）`);
+    }
+
+    /**
+     * ============================================================================
+     * 9. 檔案上傳事件綁定（欄位驗證防呆）與內建範例測試
+     * ============================================================================
+     */
+    function validateSheetColumns(type, rows) {
+      const headerSample = rows.slice(0, 15).flat().map(cleanStr);
+      const joined = headerSample.join('|');
+
+      if (type === 'shipment') {
+        const hasSku = joined.includes('廣達料號') || headerSample.includes('料號');
+        const hasQty = joined.includes('總數量') || headerSample.includes('數量');
+        if (!hasSku || !hasQty) {
+          return '檔案缺少「廣達料號」或「總數量」欄位，請確認是否誤傳了商品建檔或庫存表！';
+        }
+      } else if (type === 'master') {
+        const hasSku = headerSample.includes('貨號');
+        const hasName = headerSample.includes('貨品名稱') || headerSample.includes('品名');
+        const looksLikeInv = headerSample.includes('儲位') && joined.includes('庫存數量');
+        if (!hasSku || !hasName || looksLikeInv) {
+          return '檔案缺少「貨號 / 貨品名稱」或疑似為當下庫存表，請確認上傳的是《商品建檔》Excel！';
+        }
+      } else if (type === 'inventory') {
+        const hasSku = headerSample.includes('貨號');
+        const hasStock = joined.includes('庫存數量') || joined.includes('庫存量');
+        if (!hasSku || !hasStock) {
+          return '檔案缺少「貨號」或「庫存數量」欄位，請確認上傳的是《當下庫存明細》Excel！';
+        }
+      }
+      return null;
+    }
+
+    async function processUploadedFile(file, type) {
+      const { rows } = await readExcelFile(file);
+      const validationError = validateSheetColumns(type, rows);
+      if (validationError) {
+        showBanner('error', `⚠️ 檔案格式不符（${escapeHtml(file.name)}）：${validationError}`);
+        return;
+      }
+
+      if (type === 'shipment') {
+        const badge = document.getElementById('badge-shipment');
+        const info = document.getElementById('info-shipment');
+        state.rawShipmentRows = rows;
+        badge.textContent = '✓ 已載入';
+        badge.className = 'text-xs font-bold text-blue-600';
+        info.innerHTML = `<span class="text-slate-700 font-semibold truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>`;
+      } else if (type === 'master') {
+        const badge = document.getElementById('badge-master');
+        const info = document.getElementById('info-master');
+        state.rawMasterRows = rows;
+        state.masterMap = parseMasterData(rows);
+        badge.textContent = `✓ ${state.masterMap.size} 筆主檔`;
+        badge.className = 'text-xs font-bold text-emerald-600';
+        info.innerHTML = `<span class="text-slate-700 font-semibold truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>`;
+      } else if (type === 'inventory') {
+        const badge = document.getElementById('badge-inventory');
+        const info = document.getElementById('info-inventory');
+        state.rawInventoryRows = rows;
+        state.inventoryMap = parseInventoryData(rows);
+        badge.textContent = `✓ ${state.inventoryMap.size} 項庫存`;
+        badge.className = 'text-xs font-bold text-violet-600';
+        info.innerHTML = `<span class="text-slate-700 font-semibold truncate" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>`;
+      }
+
+      if (state.rawShipmentRows) {
+        parseShipmentAndConvert();
+        showBanner('success', `檔案「${escapeHtml(file.name)}」解析完成，已更新轉換結果！`);
+      } else {
+        showBanner('info', `已載入「${escapeHtml(file.name)}」，請繼續上傳「一、客戶的出貨通知內容」即可產生出庫明細。`);
+      }
+    }
+
+    function bindDropzoneEvents(dropzoneEl, onFilesDropped, onZoneClick) {
+      dropzoneEl.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzoneEl.classList.add('dropzone-active');
+      });
+      dropzoneEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        dropzoneEl.classList.add('dropzone-active');
+      });
+      dropzoneEl.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzoneEl.classList.remove('dropzone-active');
+      });
+      dropzoneEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzoneEl.classList.remove('dropzone-active');
+        const files = e.dataTransfer ? Array.from(e.dataTransfer.files) : [];
+        if (files.length > 0) {
+          onFilesDropped(files);
+        }
+      });
+      dropzoneEl.addEventListener('click', (e) => {
+        if (e.target.closest('.interactive-btn')) return;
+        onZoneClick();
+      });
+    }
+
+    function setupFileInput(inputId, dropzoneId, badgeId, infoId, type) {
+      const input = document.getElementById(inputId);
+      const dropzone = document.getElementById(dropzoneId);
+
+      bindDropzoneEvents(
+        dropzone,
+        async (files) => {
+          try {
+            await processUploadedFile(files[0], type);
+          } catch (err) {
+            console.error(err);
+            showBanner('error', `讀取檔案失敗：${err.message}`);
+          }
+        },
+        () => input.click()
+      );
+
+      input.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          await processUploadedFile(file, type);
+        } catch (err) {
+          console.error(err);
+          showBanner('error', `讀取檔案失敗：${err.message}`);
+        } finally {
+          input.value = '';
+        }
+      });
+    }
+
+    // 內建範例測試資料（含開頭 *調撥單號急件、中途切換倉別、純備註箱破列、備註日期自動轉有效日期）
+    function loadSampleTestData() {
+      state.rawShipmentRows = [
+        ['*調撥單號急件: 4919667665, 4919576109', '', '', '', '', '', '', '', ''],
+        ['調撥日期', '倉別', '樓層', '客戶代碼', '廣達料號', '總數量', '調撥單號', '板數(PLT)', '備註'],
+        ['2026/11/24', '超捷至東源 TH20-TWL8', 'TWL6', 'AA', 'AFPDU040101', 25, '4919576111', 2, '歐翼車'],
+        ['', '', 'TWL6', 'S', 'FAL15097010', 84, '4919576115', 7, '11/20收料(IQC檢驗需求)'],
+        ['', '', 'TWL6', 'S', 'FBT2M091010', 100, '', '', ''],
+        ['調撥日期', '倉別', '倉別', '客戶代碼', '廣達料號', '總數量', '調撥單號', '板數(PLT)', '備註'],
+        ['2026/11/24', '八里超捷至TH20-TW80', 'TWL1', 'AA', '4QF0RLA0020', 40, '4919667662', 1, ''],
+        ['', '八里超捷至TH20-TWQC', 'TWL1', 'AA', '4QF0RLA0030', 60, '4919667665', 2, ''],
+        ['', '', '', '', '', '', '', '', 'AW/15/372/H2468 箱破1'],
+        ['調撥日期', '倉別', '樓層', '客戶代碼', '廣達料號', '總數量', '調撥單號', '板數(PLT)', '備註'],
+        ['2026/11/24', '八里超捷至華亞 TH2C-TWLG', 'TWL2', 'Q4', '39Z8KLA0020', 36, '4919576109', 1, '歐翼車'],
+        ['送貨地址:桃園市龜山區頂湖路26號', '', '', '', '', '', '', '', ''],
+        ['聯絡人:黃崇揚# 15410', '', '', '', '', '', '', '', '']
+      ];
+
+      state.rawMasterRows = [
+        ['貨號', '貨品名稱', '箱入數', '板入數'],
+        ['AFPDU040101', 'PSU 3200W TITANIUM SERVER POWER', 5, 15],
+        ['FAL15097010', 'CHASSIS ASSY 2U RACKMOUNT', 1, 12],
+        ['FBT2M091010', 'FAN MODULE HIGH SPEED 80MM', 20, 200],
+        ['4QF0RLA0020', 'SERVER NODE CHASSIS KIT A', 10, 40],
+        ['4QF0RLA0030', 'SERVER NODE CHASSIS KIT B', 10, 40],
+        ['39Z8KLA0020', 'BASEBOARD MANAGEMENT MODULE', 12, 72]
+      ];
+
+      state.rawInventoryRows = [
+        ['貨號', '貨品名稱', '儲位', '庫存數量', '已截單未扣帳', '批號', '備註'],
+        ['AFPDU040101', 'PSU 3200W TITANIUM SERVER POWER', 'A0101', 50, 0, 'B01', 'AA/'],
+        ['FAL15097010', 'CHASSIS ASSY 2U RACKMOUNT', 'T5283', 120, 0, '3', 'S/'],
+        ['4QF0RLA0020', 'SERVER NODE CHASSIS KIT A', 'C0101', 80, 0, '1', 'AA/'],
+        ['4QF0RLA0030', 'SERVER NODE CHASSIS KIT B', 'C0102', 60, 0, '1', 'AA/'],
+        ['39Z8KLA0020', 'BASEBOARD MANAGEMENT MODULE', 'C0301', 50, 0, '1', 'Q4/']
+      ];
+
+      state.masterMap = parseMasterData(state.rawMasterRows);
+      state.inventoryMap = parseInventoryData(state.rawInventoryRows);
+
+      document.getElementById('badge-shipment').textContent = '✓ 已載入範例';
+      document.getElementById('badge-shipment').className = 'text-xs font-bold text-blue-600';
+      document.getElementById('info-shipment').innerHTML = `<span class="text-slate-700 font-semibold">QT出貨資料範本 (內建模擬).xlsx</span>`;
+
+      document.getElementById('badge-master').textContent = `✓ ${state.masterMap.size} 筆主檔`;
+      document.getElementById('badge-master').className = 'text-xs font-bold text-emerald-600';
+      document.getElementById('info-master').innerHTML = `<span class="text-slate-700 font-semibold">QT商品建檔 (內建模擬).xlsx</span>`;
+
+      document.getElementById('badge-inventory').textContent = `✓ ${state.inventoryMap.size} 項庫存`;
+      document.getElementById('badge-inventory').className = 'text-xs font-bold text-violet-600';
+      document.getElementById('info-inventory').innerHTML = `<span class="text-slate-700 font-semibold">庫存明細查詢 (內建模擬).xlsx</span>`;
+
+      parseShipmentAndConvert();
+      showBanner('info', '已載入內建範例資料！可檢視急件置頂紅字、台北港 / 八里倉轉換、純備註獨立存放「客戶備註」、備註日期轉「有效日期」與忠實地址對應。');
+    }
+
+    /**
+     * ============================================================================
+     * 10. 初始化 UI 互動事件
+     * ============================================================================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // 全域防止 Chrome 在拖曳檔案時直接開啟檔案或下載
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        window.addEventListener(eventName, (e) => e.preventDefault(), false);
+        document.addEventListener(eventName, (e) => e.preventDefault(), false);
+      });
+
+      setupFileInput('file-shipment', 'dropzone-shipment', 'badge-shipment', 'info-shipment', 'shipment');
+      setupFileInput('file-master', 'dropzone-master', 'badge-master', 'info-master', 'master');
+      setupFileInput('file-inventory', 'dropzone-inventory', 'badge-inventory', 'info-inventory', 'inventory');
+
+      // 折疊規則面板
+      document.getElementById('toggleRulesBtn').addEventListener('click', () => {
+        const panel = document.getElementById('rulesPanel');
+        const icon = document.getElementById('toggleRulesIcon');
+        const isHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden');
+        icon.textContent = isHidden ? '▲ 收合' : '▼ 展開';
+      });
+
+      // 設定選項變更即時重算
+      ['optPureNoteTarget', 'optBaseYear', 'optInheritOrderNo'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          if (state.rawShipmentRows) parseShipmentAndConvert();
+        });
+      });
+
+      // 分頁切換
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          state.currentTab = target;
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5';
+          });
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`panel-${target}`).classList.remove('hidden');
+        });
+      });
+
+      // 倉別篩選按鈕（同步更新匯出按鈕文字提示）
+      document.querySelectorAll('.wh-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterWarehouse = btn.dataset.wh;
+          document.querySelectorAll('.wh-filter-btn').forEach(b => {
+            b.className = 'wh-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+          });
+          btn.className = 'wh-filter-btn px-2.5 py-1 rounded-md font-bold bg-slate-800 text-white cursor-pointer';
+
+          const whSuffix = state.filterWarehouse === 'ALL' ? '' : `【僅${state.filterWarehouse}】`;
+          document.getElementById('btnExportWmsLabel').textContent = `匯出 WMS 標準出庫檔${whSuffix} (.xlsx)`;
+          document.getElementById('btnExportFullLabel').textContent = `匯出完整含庫存核對報表${whSuffix}`;
+
+          renderWmsTable();
+        });
+      });
+
+      // 僅顯示異常開關
+      document.getElementById('filterOnlyAlert').addEventListener('change', (e) => {
+        state.filterOnlyAlert = e.target.checked;
+        renderWmsTable();
+        renderInventoryTable();
+      });
+
+      // 關鍵字搜尋
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value.trim();
+        renderWmsTable();
+        renderInventoryTable();
+      });
+
+      // 匯出按鈕
+      document.getElementById('btnExportWms').addEventListener('click', () => exportToExcel(false));
+      document.getElementById('btnExportFull').addEventListener('click', () => exportToExcel(true));
+
+      // 範例與重設
+      document.getElementById('btnLoadDemo').addEventListener('click', loadSampleTestData);
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        window.location.reload();
+      });
+    });
+  </script>
+</body>
+</html>

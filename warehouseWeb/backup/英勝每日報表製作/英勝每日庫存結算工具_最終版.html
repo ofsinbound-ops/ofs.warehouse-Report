@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>英勝每日庫存結算系統（台北港 - 純離線版）</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --primary-hover: #1d4ed8;
+    --border: #dce3ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .offline-pill {
+    background: #10b981;
+    color: #062c22;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  header .sub {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .header-controls label {
+    font-size: 13px;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .header-controls input {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #fff;
+    font-size: 13px;
+  }
+  .container {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .upload-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .drop-card {
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 104px;
+    user-select: none;
+  }
+  .drop-card * {
+    pointer-events: none;
+  }
+  .drop-card .clear-btn {
+    pointer-events: auto;
+  }
+  .drop-card:hover, .drop-card.dragover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .drop-card.loaded {
+    border-style: solid;
+    border-color: var(--success);
+    background: #f8fffc;
+  }
+  .drop-card.optional {
+    border-color: #cbd5e1;
+    background: #fafbfc;
+  }
+  .drop-card.optional.loaded {
+    border-color: var(--success);
+    background: #f8fffc;
+  }
+  .drop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .drop-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: #0f172a;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-req { background: #dbeafe; color: #1e40af; }
+  .badge-opt { background: #e2e8f0; color: #475569; }
+  .drop-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0;
+    line-height: 1.4;
+  }
+  .drop-status {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    word-break: break-all;
+  }
+  .drop-card.loaded .drop-status {
+    color: var(--success);
+  }
+  .clear-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    display: none;
+  }
+  .drop-card.loaded .clear-btn {
+    display: inline-block;
+  }
+  .action-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  button.btn {
+    padding: 9px 16px;
+    border-radius: 7px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #047857; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+  .btn-outline:hover { background: #f1f5f9; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 14px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-val { font-size: 20px; font-weight: 700; margin-top: 4px; color: #0f172a; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .alert-box {
+    background: var(--warn-bg);
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    display: none;
+  }
+  .alert-box ul { margin: 6px 0 0 18px; padding: 0; }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .filter-bar input[type="text"] {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    width: 260px;
+    font-size: 13px;
+  }
+  .filter-bar select {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+  }
+
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: auto;
+    max-height: 68vh;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 1950px;
+    font-size: 12.5px;
+  }
+  th, td {
+    border: 1px solid #dbe2ea;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+  thead th {
+    position: sticky;
+    z-index: 2;
+    font-weight: 700;
+    text-align: center;
+  }
+  thead tr:nth-child(1) th {
+    top: 0;
+    background: #1e3a8a;
+    color: #fff;
+    font-size: 13px;
+  }
+  thead tr:nth-child(2) th {
+    top: 31px;
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  th.grp-in { background: #065f46 !important; }
+  th.grp-out { background: #9a3412 !important; }
+  th.grp-tax { background: #1d4ed8 !important; }
+  th.grp-bad { background: #991b1b !important; }
+  th.grp-bond { background: #5b21b6 !important; }
+
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #eff6ff; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.center { text-align: center; }
+  td.name-col {
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .highlight-pos { color: #059669; font-weight: 700; }
+  .highlight-neg { color: #dc2626; font-weight: 700; }
+  .highlight-warn { background: #fef2f2 !important; color: #b91c1c; font-weight: 700; }
+  tfoot td {
+    position: sticky;
+    bottom: 0;
+    background: #fef9c3;
+    font-weight: 700;
+    border-top: 2px solid #94a3b8;
+    z-index: 2;
+  }
+  .view-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s;
+  }
+  .tab-btn:hover { background: #f1f5f9; }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .tab-btn .pill-cnt {
+    background: rgba(255,255,255,0.22);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .tab-btn:not(.active) .pill-cnt {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  tr.subtotal-row td {
+    background: #eef2ff !important;
+    font-weight: 700;
+    color: #1e3a8a;
+    border-top: 1.5px solid #93c5fd;
+    border-bottom: 2px solid #93c5fd;
+  }
+  td.wrap-cell {
+    white-space: pre-line;
+    max-width: 300px;
+  }
+  /* 今日出貨訂單篩選視窗 (Modal) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 1120px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    overflow: hidden;
+  }
+  .modal-header {
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-header h3 {
+    margin: 0;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-header .modal-sub {
+    font-size: 12px;
+    color: #ccfbf1;
+    margin-top: 3px;
+  }
+  .modal-close {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover {
+    background: rgba(255,255,255,0.32);
+  }
+  .modal-toolbar {
+    padding: 10px 18px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-toolbar .tool-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .modal-toolbar input[type="text"] {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    width: 230px;
+  }
+  .btn-sm {
+    padding: 5px 11px;
+    font-size: 12.5px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { background: #e2e8f0; }
+  .btn-sm.warn-btn {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+  .btn-sm.warn-btn:hover { background: #fee2e2; }
+  .modal-body {
+    overflow: auto;
+    padding: 0;
+    flex: 1;
+  }
+  .modal-table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .modal-table th {
+    position: sticky;
+    top: 0;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 8px 10px;
+    border-bottom: 2px solid #cbd5e1;
+    text-align: center;
+    z-index: 2;
+  }
+  .modal-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .modal-table tr.excluded-row {
+    background: #fef2f2 !important;
+    color: #991b1b;
+  }
+  .modal-table tr.excluded-row td.strike-target {
+    text-decoration: line-through;
+    opacity: 0.72;
+  }
+  .status-pill-in {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #dcfce7;
+    color: #166534;
+  }
+  .status-pill-out {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .modal-footer {
+    padding: 12px 20px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📦 英勝每日庫存結算系統（台北港） <span class="offline-pill">100% 離線內建引擎</span></h1>
+    <div class="sub">無需外部網路，內建純本地端 Excel (.xlsx / .csv) 解析與標準主報表匯出引擎</div>
+  </div>
+  <div class="header-controls">
+    <label>倉別名稱：
+      <input type="text" id="warehouseName" value="東方超捷台北港" />
+    </label>
+    <label>庫存日期：
+      <input type="text" id="stockDate" placeholder="YYYY/MM/DD" />
+    </label>
+  </div>
+</header>
+
+<div class="container">
+  <div class="section-title">一、必備資料匯入（支援直接拖拉 .xlsx / .csv 檔案至對應卡片）</div>
+  <div class="upload-grid">
+    <div class="drop-card" id="card-items" onclick="triggerFile('file-items')">
+      <input type="file" id="file-items" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">1. 品項清單</span>
+        <span class="badge badge-req">必備</span>
+      </div>
+      <div class="drop-desc">決定主報表完整品項順序、棧板瓶數、每箱瓶數、箱重量與箱材積。</div>
+      <div class="drop-status" id="status-items">尚未匯入（點擊或拖拉檔案）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'items')">清除</button>
+    </div>
+
+    <div class="drop-card" id="card-yesterday" onclick="triggerFile('file-yesterday')">
+      <input type="file" id="file-yesterday" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">2. 前一日庫存</span>
+        <span class="badge badge-req">必備</span>
+      </div>
+      <div class="drop-desc">依「報單放行」拆出未稅/完稅期初，並依「群品=不良品」抓取異常品。</div>
+      <div class="drop-status" id="status-yesterday">尚未匯入（點擊或拖拉檔案）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'yesterday')">清除</button>
+    </div>
+
+    <div class="drop-card" id="card-inBonded" onclick="triggerFile('file-inBonded')">
+      <input type="file" id="file-inBonded" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">3. 保稅品入庫單</span>
+        <span class="badge badge-opt">無則免傳</span>
+      </div>
+      <div class="drop-desc">當日保稅入庫 ASN 單，累計至「當日入庫」並增加「未稅數量」。</div>
+      <div class="drop-status" id="status-inBonded">未匯入（預設 0）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'inBonded')">清除</button>
+    </div>
+
+    <div class="drop-card" id="card-inTaxed" onclick="triggerFile('file-inTaxed')">
+      <input type="file" id="file-inTaxed" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">4. 完稅品入庫單</span>
+        <span class="badge badge-opt">無則免傳</span>
+      </div>
+      <div class="drop-desc">當日完稅入庫 ASN 單，累計至「當日入庫」並增加「完稅數量」。</div>
+      <div class="drop-status" id="status-inTaxed">未匯入（預設 0）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'inTaxed')">清除</button>
+    </div>
+
+    <div class="drop-card" id="card-outOrder" onclick="triggerFile('file-outOrder')">
+      <input type="file" id="file-outOrder" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">5. 出貨訂單</span>
+        <span class="badge badge-opt">無則免傳</span>
+      </div>
+      <div class="drop-desc">抓取「訂單數量」累計當日出庫，並從完稅庫存扣除。</div>
+      <div class="drop-status" id="status-outOrder">未匯入（預設 0）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'outOrder')">清除</button>
+    </div>
+  </div>
+
+  <div class="section-title">二、進階異動選填區（D2 報單移倉 / 系統調帳，無資料免傳自動計 0）</div>
+  <div class="upload-grid">
+    <div class="drop-card optional" id="card-d2" onclick="triggerFile('file-d2')">
+      <input type="file" id="file-d2" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">6. D2 報單資料（移倉）</span>
+        <span class="badge badge-opt">選填</span>
+      </div>
+      <div class="drop-desc">抓取「新庫存量」，未稅庫存扣除、完稅庫存增加。</div>
+      <div class="drop-status" id="status-d2">未匯入（預設 0）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'd2')">清除</button>
+    </div>
+
+    <div class="drop-card optional" id="card-adjBonded" onclick="triggerFile('file-adjBonded')">
+      <input type="file" id="file-adjBonded" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">7. 系統調帳（未稅入 / 出）</span>
+        <span class="badge badge-opt">選填</span>
+      </div>
+      <div class="drop-desc">可匯入未稅調帳入或調帳出明細，依單據類型自動加減未稅庫存。</div>
+      <div class="drop-status" id="status-adjBonded">未匯入（預設 0）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'adjBonded')">清除</button>
+    </div>
+
+    <div class="drop-card optional" id="card-adjTaxed" onclick="triggerFile('file-adjTaxed')">
+      <input type="file" id="file-adjTaxed" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">8. 系統調帳（完稅入 / 出）</span>
+        <span class="badge badge-opt">選填</span>
+      </div>
+      <div class="drop-desc">可匯入完稅調帳入或調帳出明細，依單據類型自動加減完稅庫存。</div>
+      <div class="drop-status" id="status-adjTaxed">未匯入（預設 0）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'adjTaxed')">清除</button>
+    </div>
+
+    <div class="drop-card optional" id="card-histOut" onclick="triggerFile('file-histOut')">
+      <input type="file" id="file-histOut" accept=".xlsx,.csv" />
+      <div class="drop-header">
+        <span class="drop-title">9. 歷史出貨紀錄統計（給東川）</span>
+        <span class="badge badge-opt">昨日彙總檔</span>
+      </div>
+      <div class="drop-desc">匯入昨日產出的「出貨彙總」報表，系統將自動併入「5. 出貨訂單」的今日明細並重新彙總。</div>
+      <div class="drop-status" id="status-histOut">未匯入（僅統計今日出貨）</div>
+      <button class="clear-btn" onclick="clearSlot(event, 'histOut')">清除</button>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="runAllCalculations()">⚡ 執行計算並更新報表</button>
+      <button class="btn btn-success" id="btnExport" onclick="exportExcel()" disabled>📥 匯出每日庫存主報表 (.xlsx)</button>
+      <button class="btn btn-success" id="btnExportHist" style="background:#0f766e;" onclick="exportHistExcel()" disabled>🚚 匯出歷史出貨彙總（給東川 .xlsx）</button>
+      <button class="btn btn-outline" onclick="resetAll()">🗑️ 全部清空重設</button>
+    </div>
+    <div style="font-size:12px; color:var(--muted);">
+      💡 提示：支援單一工作表檔案，也支援把整本多工作表的 <code>.xlsx</code> 直接拖進對應卡片（會自動定位正確分頁）。
+    </div>
+  </div>
+
+  <div class="alert-box" id="alertBox"></div>
+
+  <div class="view-tabs" id="viewTabs" style="display:none;">
+    <button class="tab-btn active" id="tabBtn-main" onclick="switchTab('main')">📋 每日庫存明細（主報表） <span class="pill-cnt" id="tabCnt-main">0</span></button>
+    <button class="tab-btn" id="tabBtn-hist" onclick="openHistTabWithModal()">🚚 歷史出貨紀錄統計（給東川） <span class="pill-cnt" id="tabCnt-hist">0</span></button>
+  </div>
+
+  <div id="panel-main">
+  <div class="summary-cards" id="summaryCards" style="display:none;">
+    <div class="stat-card">
+      <div class="stat-label">主報表品項數</div>
+      <div class="stat-val" id="sum-items">0</div>
+      <div class="stat-sub">依品項清單全列</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">期初庫存總計</div>
+      <div class="stat-val" id="sum-init">0 PK</div>
+      <div class="stat-sub" id="sum-init-cs">0 CS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">當日入庫總計</div>
+      <div class="stat-val highlight-pos" id="sum-in">0 PK</div>
+      <div class="stat-sub" id="sum-in-cs">0 CS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">當日出庫總計</div>
+      <div class="stat-val highlight-neg" id="sum-out">0 PK</div>
+      <div class="stat-sub" id="sum-out-cs">0 CS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">完稅好品結存</div>
+      <div class="stat-val" id="sum-taxGood">0 PK</div>
+      <div class="stat-sub" id="sum-taxGood-cs">0 CS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">異常品（不良品）</div>
+      <div class="stat-val highlight-neg" id="sum-bad">0 PK</div>
+      <div class="stat-sub" id="sum-bad-cs">0 CS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">全部完稅品結存</div>
+      <div class="stat-val" style="color:#1d4ed8;" id="sum-taxAll">0 PK</div>
+      <div class="stat-sub" id="sum-taxAll-cs">0 CS</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">未稅庫存結存</div>
+      <div class="stat-val" style="color:#6d28d9;" id="sum-bonded">0 PK</div>
+      <div class="stat-sub" id="sum-bonded-cs">0 CS</div>
+    </div>
+  </div>
+
+  <div class="filter-bar" id="filterBar" style="display:none;">
+    <input type="text" id="searchInput" placeholder="🔍 搜尋貨品代碼、客戶代碼或貨品名稱..." oninput="renderTable()" />
+    <select id="viewFilter" onchange="renderTable()">
+      <option value="all">顯示全部品項（與匯出 Excel 一致）</option>
+      <option value="nonzero">僅檢視有庫存或當日有異動品項</option>
+      <option value="moved">僅檢視當日有入庫 / 出庫 / 移倉品項</option>
+      <option value="bad">僅檢視有異常品（不良品）品項</option>
+    </select>
+    <span id="filterCount" style="font-size:12.5px; color:var(--muted);"></span>
+  </div>
+
+  <div class="table-wrap" id="tableWrap" style="display:none;">
+    <table id="reportTable">
+      <thead>
+        <tr>
+          <th colspan="7">當日總庫存清表</th>
+          <th colspan="2">期初庫存數量</th>
+          <th colspan="2" class="grp-in">當日入庫數量</th>
+          <th colspan="2" class="grp-out">當日出庫數量</th>
+          <th colspan="2">已揀未出貨數量</th>
+          <th colspan="2" class="grp-tax">完稅好品數量</th>
+          <th colspan="2" class="grp-bad">異常品數量</th>
+          <th colspan="2" class="grp-tax">全部完稅品數量</th>
+          <th colspan="4" class="grp-bond">未稅數量</th>
+        </tr>
+        <tr>
+          <th>倉別</th>
+          <th>庫存日期</th>
+          <th>客戶貨品代碼</th>
+          <th>貨品代碼</th>
+          <th>貨品名稱</th>
+          <th>棧板瓶數</th>
+          <th>每箱瓶數</th>
+          <th>庫存pk數</th>
+          <th>庫存CS數</th>
+          <th>入庫PK數</th>
+          <th>入庫CS</th>
+          <th>出庫PK數</th>
+          <th>出庫CS數</th>
+          <th>未扣PK數</th>
+          <th>未扣CS數</th>
+          <th>庫存PK數</th>
+          <th>庫存CS數</th>
+          <th>庫存PK數</th>
+          <th>庫存CS數</th>
+          <th>可用PK數</th>
+          <th>可用CS數</th>
+          <th>庫存PK數</th>
+          <th>庫存CS數</th>
+          <th>箱重量</th>
+          <th>箱材積</th>
+        </tr>
+      </thead>
+      <tbody id="reportBody"></tbody>
+      <tfoot id="reportFoot"></tfoot>
+    </table>
+  </div>
+  </div><!-- end panel-main -->
+
+  <div id="panel-hist" style="display:none;">
+    <div class="summary-cards" id="histSummaryCards">
+      <div class="stat-card">
+        <div class="stat-label">出貨天數</div>
+        <div class="stat-val" id="hsum-days">0 天</div>
+        <div class="stat-sub" id="hsum-range">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">彙總客單筆數</div>
+        <div class="stat-val" id="hsum-orders">0 筆</div>
+        <div class="stat-sub">依日期＋客單＋收貨人歸戶</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">加總 - 訂單數量</div>
+        <div class="stat-val" id="hsum-qty">0 PK</div>
+        <div class="stat-sub">總瓶數 / 件數</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">加總 - 品項重量</div>
+        <div class="stat-val" style="color:#0f766e;" id="hsum-weight">0 kg</div>
+        <div class="stat-sub">依單瓶重量 × 訂單數量累計</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">加總 - 總箱數</div>
+        <div class="stat-val" style="color:#1d4ed8;" id="hsum-boxes">0 CS</div>
+        <div class="stat-sub">依訂單數量 ÷ 箱入數累計</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="histSearchInput" placeholder="🔍 搜尋出庫日期、客單編號、收貨人或地址..." oninput="renderHistTable()" />
+      <button class="btn btn-outline" id="btnReopenOutModal" style="padding:7px 12px; font-size:13px;" onclick="openOutFilterModal()">☑️ 勾選/排除今日出貨訂單（<span id="excludedBadgeCount">已排除 0 筆</span>）</button>
+      <span id="histFilterCount" style="font-size:12.5px; color:var(--muted);"></span>
+    </div>
+
+    <div class="table-wrap" style="max-height:68vh;">
+      <table id="histTable" style="min-width:1100px;">
+        <thead>
+          <tr>
+            <th style="top:0; background:#0f766e; color:#fff;">實際出庫日期</th>
+            <th style="top:0; background:#0f766e; color:#fff;">客單編號</th>
+            <th style="top:0; background:#0f766e; color:#fff;">收貨人姓名</th>
+            <th style="top:0; background:#0f766e; color:#fff;">收貨人地址</th>
+            <th style="top:0; background:#0f766e; color:#fff;">加總 - 訂單數量</th>
+            <th style="top:0; background:#0f766e; color:#fff;">加總 - 品項重量</th>
+            <th style="top:0; background:#0f766e; color:#fff;">加總 - 總箱數</th>
+          </tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+        <tfoot id="histFoot"></tfoot>
+      </table>
+    </div>
+  </div><!-- end panel-hist -->
+</div>
+
+<!-- 今日出貨訂單勾選排除視窗 -->
+<div class="modal-backdrop" id="outFilterModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h3>🚚 今日出貨訂單清單 — 勾選納入 / 排除輸出（給東川）</h3>
+        <div class="modal-sub">請勾選要「納入輸出」的訂單（取消勾選即排除、不輸出至東川報表；此設定不影響每日庫存主報表扣帳）</div>
+      </div>
+      <button class="modal-close" onclick="closeOutFilterModal()" title="關閉">×</button>
+    </div>
+    <div class="modal-toolbar">
+      <div class="tool-group">
+        <button class="btn-sm" onclick="setAllTodayOutSelection(true)">✔ 全選（全部輸出）</button>
+        <button class="btn-sm" onclick="setAllTodayOutSelection(false)">✖ 全部取消</button>
+        <button class="btn-sm warn-btn" onclick="excludePickupOrders()">🚫 一鍵排除「自取」訂單</button>
+        <select id="modalGroupMode" onchange="renderOutFilterModal()" style="padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1; font-size:12.5px;">
+          <option value="order">檢視模式：依客單（訂單）彙總勾選</option>
+          <option value="line">檢視模式：依逐筆品項明細勾選</option>
+        </select>
+      </div>
+      <div class="tool-group">
+        <input type="text" id="modalSearchInput" placeholder="🔍 搜尋客單、收貨人、類別或貨號..." oninput="renderOutFilterModal()" />
+      </div>
+    </div>
+    <div class="modal-body">
+      <table class="modal-table">
+        <thead>
+          <tr>
+            <th style="width:74px;">納入輸出</th>
+            <th style="width:105px;">狀態</th>
+            <th style="width:100px;">出庫日期</th>
+            <th style="width:75px;">出庫類別</th>
+            <th style="width:145px;">客單編號</th>
+            <th style="width:150px;">收貨人姓名</th>
+            <th>品項摘要 / 收貨地址</th>
+            <th style="width:85px;">訂單數量</th>
+            <th style="width:85px;">總箱數</th>
+            <th style="width:95px;">品項重量</th>
+          </tr>
+        </thead>
+        <tbody id="outFilterBody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <div id="modalSummaryText" style="font-size:13px; font-weight:700; color:#0f172a;"></div>
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="closeOutFilterModal()">取消</button>
+        <button class="btn btn-success" style="background:#0f766e;" onclick="applyOutFilterAndClose()">✔ 確認套用並更新東川報表</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 內建 100% 純本地端 XLSX (OOXML) 與 CSV 讀寫引擎（零外部依賴、無需聯網）
+// ============================================================================
+const OfflineExcel = (function() {
+  // CRC32 計算表（用於產生標準 ZIP / XLSX 檔案）
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    crcTable[i] = c >>> 0;
+  }
+  function crc32(buf) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) {
+      crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  // 解壓縮 Deflate-Raw（優先使用瀏覽器原生 DecompressionStream，支援 Chrome/Edge/Firefox/Safari）
+  async function inflateRaw(compressedBytes) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('您的瀏覽器版本過舊，不支援原生解壓縮，請使用新版 Chrome 或 Edge 開啟。');
+    }
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(compressedBytes);
+    writer.close();
+    const ab = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(ab);
+  }
+
+  // 讀取 ZIP 檔內所有檔案項目
+  async function unzipEntries(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    // 尋找 End of Central Directory (EOCD: 0x06054b50)
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset === -1) {
+      throw new Error('檔案不是有效的 .xlsx 格式（找不到 ZIP 目錄結尾）');
+    }
+    const totalEntries = view.getUint16(eocdOffset + 10, true);
+    const cdOffset = view.getUint32(eocdOffset + 16, true);
+
+    const files = {};
+    let ptr = cdOffset;
+    const decoder = new TextDecoder('utf-8');
+
+    for (let i = 0; i < totalEntries; i++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const compressionMethod = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localHeaderOffset = view.getUint32(ptr + 42, true);
+
+      const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (fileName.endsWith('/')) continue;
+
+      const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+      if (compressionMethod === 0) {
+        files[fileName] = compData;
+      } else if (compressionMethod === 8) {
+        files[fileName] = await inflateRaw(compData);
+      } else {
+        throw new Error(`不支援的 ZIP 壓縮方式: ${compressionMethod}`);
+      }
+    }
+    return files;
+  }
+
+  // Excel 欄位字母轉 0-based index（例如 "A" -> 0, "AA" -> 26）
+  function colToIndex(colStr) {
+    let idx = 0;
+    for (let i = 0; i < colStr.length; i++) {
+      idx = idx * 26 + (colStr.charCodeAt(i) - 64);
+    }
+    return idx - 1;
+  }
+
+  // Excel 序號日期轉 YYYY/MM/DD
+  function excelSerialToDateStr(serial) {
+    const utcDays = Math.floor(serial - 25569);
+    const utcValue = utcDays * 86400 * 1000;
+    const d = new Date(utcValue);
+    if (isNaN(d.getTime())) return String(serial);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}/${m}/${day}`;
+  }
+
+  // 解析 .xlsx 檔案，回傳 { sheetNames, sheets: { [name]: aoa } }
+  async function parseXlsx(arrayBuffer) {
+    const files = await unzipEntries(arrayBuffer);
+    const decoder = new TextDecoder('utf-8');
+    const parser = new DOMParser();
+
+    // 1. 解析共用字串表 sharedStrings.xml
+    const sharedStrings = [];
+    const ssKey = Object.keys(files).find(k => k.toLowerCase() === 'xl/sharedstrings.xml');
+    if (ssKey) {
+      const ssXml = decoder.decode(files[ssKey]);
+      const ssDoc = parser.parseFromString(ssXml, 'application/xml');
+      const siList = ssDoc.getElementsByTagName('si');
+      for (let i = 0; i < siList.length; i++) {
+        const tNodes = siList[i].getElementsByTagName('t');
+        let text = '';
+        for (let j = 0; j < tNodes.length; j++) {
+          // 排除注音標記 <rPh> 內的 <t>
+          if (tNodes[j].parentNode && tNodes[j].parentNode.nodeName === 'rPh') continue;
+          text += tNodes[j].textContent || '';
+        }
+        sharedStrings.push(text);
+      }
+    }
+
+    // 2. 解析 styles.xml 判斷哪些 cell style (xf) 屬於日期格式
+    const dateStyleIds = new Set([14, 15, 16, 17, 22]);
+    const xfIsDate = [];
+    const stKey = Object.keys(files).find(k => k.toLowerCase() === 'xl/styles.xml');
+    if (stKey) {
+      const stXml = decoder.decode(files[stKey]);
+      const stDoc = parser.parseFromString(stXml, 'application/xml');
+      const numFmts = stDoc.getElementsByTagName('numFmt');
+      for (let i = 0; i < numFmts.length; i++) {
+        const id = Number(numFmts[i].getAttribute('numFmtId'));
+        const code = (numFmts[i].getAttribute('formatCode') || '').toLowerCase();
+        if (/[ymd]/.test(code) && !/\[red\]|\[blue\]|general|0\.0/.test(code)) {
+          dateStyleIds.add(id);
+        }
+      }
+      const cellXfs = stDoc.getElementsByTagName('cellXfs')[0];
+      if (cellXfs) {
+        const xfs = cellXfs.getElementsByTagName('xf');
+        for (let i = 0; i < xfs.length; i++) {
+          const numFmtId = Number(xfs[i].getAttribute('numFmtId') || 0);
+          xfIsDate.push(dateStyleIds.has(numFmtId));
+        }
+      }
+    }
+
+    // 3. 解析 workbook.xml 與 workbook.xml.rels 取得所有分頁名稱與路徑
+    const wbKey = Object.keys(files).find(k => k.toLowerCase() === 'xl/workbook.xml');
+    const relsKey = Object.keys(files).find(k => k.toLowerCase() === 'xl/_rels/workbook.xml.rels');
+    if (!wbKey || !relsKey) {
+      throw new Error('無效的 Excel 結構（缺少 workbook.xml）');
+    }
+
+    const relsDoc = parser.parseFromString(decoder.decode(files[relsKey]), 'application/xml');
+    const relMap = {};
+    const rels = relsDoc.getElementsByTagName('Relationship');
+    for (let i = 0; i < rels.length; i++) {
+      const id = rels[i].getAttribute('Id');
+      let target = rels[i].getAttribute('Target') || '';
+      if (target.startsWith('/')) target = target.slice(1);
+      else if (!target.startsWith('xl/')) target = 'xl/' + target;
+      relMap[id] = target;
+    }
+
+    const wbDoc = parser.parseFromString(decoder.decode(files[wbKey]), 'application/xml');
+    const sheetNodes = wbDoc.getElementsByTagName('sheet');
+    const sheetNames = [];
+    const sheets = {};
+
+    for (let i = 0; i < sheetNodes.length; i++) {
+      const name = sheetNodes[i].getAttribute('name');
+      const rId = sheetNodes[i].getAttribute('r:id') || sheetNodes[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const targetPath = relMap[rId];
+      const fileEntryKey = Object.keys(files).find(k => k.toLowerCase() === (targetPath || '').toLowerCase());
+      if (!fileEntryKey) continue;
+
+      sheetNames.push(name);
+      const wsXml = decoder.decode(files[fileEntryKey]);
+      const wsDoc = parser.parseFromString(wsXml, 'application/xml');
+      const rowNodes = wsDoc.getElementsByTagName('row');
+      const aoa = [];
+
+      for (let r = 0; r < rowNodes.length; r++) {
+        const rowNode = rowNodes[r];
+        const rAttr = rowNode.getAttribute('r');
+        const rowIdx = rAttr ? (Number(rAttr) - 1) : aoa.length;
+        while (aoa.length <= rowIdx) aoa.push([]);
+
+        const cNodes = rowNode.getElementsByTagName('c');
+        for (let c = 0; c < cNodes.length; c++) {
+          const cNode = cNodes[c];
+          const ref = cNode.getAttribute('r') || '';
+          const match = ref.match(/^([A-Z]+)(\d+)$/i);
+          const colIdx = match ? colToIndex(match[1].toUpperCase()) : c;
+          const t = cNode.getAttribute('t') || '';
+          const s = Number(cNode.getAttribute('s') || 0);
+
+          let val = '';
+          if (t === 's') {
+            const vNode = cNode.getElementsByTagName('v')[0];
+            if (vNode) {
+              const ssIdx = Number(vNode.textContent);
+              val = sharedStrings[ssIdx] !== undefined ? sharedStrings[ssIdx] : '';
+            }
+          } else if (t === 'inlineStr' || t === 'str') {
+            const isNode = cNode.getElementsByTagName('is')[0];
+            if (isNode) {
+              val = isNode.textContent || '';
+            } else {
+              const vNode = cNode.getElementsByTagName('v')[0];
+              val = vNode ? (vNode.textContent || '') : '';
+            }
+          } else if (t === 'b') {
+            const vNode = cNode.getElementsByTagName('v')[0];
+            val = (vNode && vNode.textContent === '1') ? 'TRUE' : 'FALSE';
+          } else {
+            const vNode = cNode.getElementsByTagName('v')[0];
+            if (vNode && vNode.textContent !== '') {
+              const num = Number(vNode.textContent);
+              if (!isNaN(num)) {
+                if (xfIsDate[s] && num > 20000 && num < 80000) {
+                  val = excelSerialToDateStr(num);
+                } else {
+                  val = num;
+                }
+              } else {
+                val = vNode.textContent;
+              }
+            }
+          }
+          aoa[rowIdx][colIdx] = val;
+        }
+      }
+      sheets[name] = aoa;
+    }
+
+    return { sheetNames, sheets };
+  }
+
+  // 解析 CSV 檔案（自動偵測 UTF-8 與 Big5）
+  function parseCsv(arrayBuffer) {
+    let text = '';
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(arrayBuffer);
+    } catch (e) {
+      text = new TextDecoder('big5').decode(arrayBuffer);
+    }
+    text = text.replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [];
+    let cur = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cur += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(cur);
+          cur = '';
+        } else if (ch === '\r' && next === '\n') {
+          row.push(cur);
+          rows.push(row);
+          row = [];
+          cur = '';
+          i++;
+        } else if (ch === '\n' || ch === '\r') {
+          row.push(cur);
+          rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+    }
+    if (cur !== '' || row.length > 0) {
+      row.push(cur);
+      rows.push(row);
+    }
+    return { sheetNames: ['CSV'], sheets: { CSV: rows } };
+  }
+
+  // 將二維陣列 (AOA) 轉為物件陣列（自動跳過上方空白列尋找表頭）
+  function aoaToObjects(aoa) {
+    if (!aoa || aoa.length === 0) return [];
+    let headerRowIdx = 0;
+    for (let i = 0; i < Math.min(10, aoa.length); i++) {
+      const nonEmpty = (aoa[i] || []).filter(v => v !== undefined && v !== null && String(v).trim() !== '');
+      if (nonEmpty.length >= 2) {
+        headerRowIdx = i;
+        break;
+      }
+    }
+    const headers = (aoa[headerRowIdx] || []).map(h => String(h === undefined || h === null ? '' : h).trim());
+    const result = [];
+    for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+      const rowArr = aoa[r] || [];
+      let hasData = false;
+      const obj = {};
+      for (let c = 0; c < headers.length; c++) {
+        const key = headers[c];
+        if (!key) continue;
+        const val = rowArr[c] !== undefined && rowArr[c] !== null ? rowArr[c] : '';
+        if (String(val).trim() !== '') hasData = true;
+        obj[key] = val;
+      }
+      if (hasData) result.push(obj);
+    }
+    return result;
+  }
+
+  // XML 特殊字元跳脫
+  function xmlEscape(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  // 0-based col index 轉 Excel 欄字母
+  function indexToCol(idx) {
+    let s = '';
+    let n = idx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  // 產生標準多檔案 ZIP 二進位檔（Store 無壓縮模式，100% 相容 Excel / WPS / LibreOffice）
+  function buildZip(fileMap) {
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const [name, contentStr] of Object.entries(fileMap)) {
+      const nameBytes = encoder.encode(name);
+      const dataBytes = (contentStr instanceof Uint8Array) ? contentStr : encoder.encode(contentStr);
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      // Local File Header (30 bytes + name + data)
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const lView = new DataView(localHeader.buffer);
+      lView.setUint32(0, 0x04034b50, true);
+      lView.setUint16(4, 20, true);      // version needed
+      lView.setUint16(6, 0x0800, true);  // UTF-8 filename flag
+      lView.setUint16(8, 0, true);       // compression: 0 (store)
+      lView.setUint16(10, 0, true);
+      lView.setUint16(12, 0, true);
+      lView.setUint32(14, crc, true);
+      lView.setUint32(18, size, true);
+      lView.setUint32(22, size, true);
+      lView.setUint16(26, nameBytes.length, true);
+      lView.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      localParts.push(localHeader, dataBytes);
+
+      // Central Directory Header (46 bytes + name)
+      const cdHeader = new Uint8Array(46 + nameBytes.length);
+      const cView = new DataView(cdHeader.buffer);
+      cView.setUint32(0, 0x02014b50, true);
+      cView.setUint16(4, 20, true);
+      cView.setUint16(6, 20, true);
+      cView.setUint16(8, 0x0800, true);
+      cView.setUint16(10, 0, true);
+      cView.setUint16(12, 0, true);
+      cView.setUint16(14, 0, true);
+      cView.setUint32(16, crc, true);
+      cView.setUint32(20, size, true);
+      cView.setUint32(24, size, true);
+      cView.setUint16(28, nameBytes.length, true);
+      cView.setUint16(30, 0, true);
+      cView.setUint16(32, 0, true);
+      cView.setUint16(34, 0, true);
+      cView.setUint16(36, 0, true);
+      cView.setUint32(38, 0, true);
+      cView.setUint32(42, offset, true);
+      cdHeader.set(nameBytes, 46);
+
+      centralParts.push(cdHeader);
+      offset += localHeader.length + size;
+    }
+
+    const cdOffset = offset;
+    let cdSize = 0;
+    centralParts.forEach(p => { cdSize += p.length; });
+
+    const entryCount = Object.keys(fileMap).length;
+    const eocd = new Uint8Array(22);
+    const eView = new DataView(eocd.buffer);
+    eView.setUint32(0, 0x06054b50, true);
+    eView.setUint16(4, 0, true);
+    eView.setUint16(6, 0, true);
+    eView.setUint16(8, entryCount, true);
+    eView.setUint16(10, entryCount, true);
+    eView.setUint32(12, cdSize, true);
+    eView.setUint32(16, cdOffset, true);
+    eView.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  }
+
+  // 匯出包含雙層合併表頭與樣式的標準 .xlsx
+  function exportXlsxFile(sheetName, aoa, merges, colWidths, fileName) {
+    const colsXml = colWidths.map((w, i) =>
+      `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`
+    ).join('');
+
+    let rowsXml = '';
+    for (let r = 0; r < aoa.length; r++) {
+      const rowArr = aoa[r];
+      const rNum = r + 1;
+      const htAttr = (r === 0 || r === 1) ? ' ht="22" customHeight="1"' : '';
+      let cellsXml = '';
+      for (let c = 0; c < rowArr.length; c++) {
+        const val = rowArr[c];
+        const cellRef = indexToCol(c) + rNum;
+        let styleIdx = 0;
+        if (r === 0) styleIdx = 1;       // 第一列群組表頭樣式
+        else if (r === 1) styleIdx = 2;  // 第二列欄位名稱樣式
+        else if (c <= 3) styleIdx = 3;   // 文字置中
+
+        if (typeof val === 'number' && !isNaN(val)) {
+          cellsXml += `<c r="${cellRef}" s="${styleIdx}"><v>${val}</v></c>`;
+        } else {
+          const strVal = (val === null || val === undefined) ? '' : String(val);
+          cellsXml += `<c r="${cellRef}" t="inlineStr" s="${styleIdx}"><is><t>${xmlEscape(strVal)}</t></is></c>`;
+        }
+      }
+      rowsXml += `<row r="${rNum}"${htAttr}>${cellsXml}</row>`;
+    }
+
+    const mergesXml = merges && merges.length > 0
+      ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>`
+      : '';
+
+    const worksheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>${colsXml}</cols>
+  <sheetData>${rowsXml}</sheetData>
+  ${mergesXml}
+</worksheet>`;
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3">
+    <font><sz val="11"/><name val="Microsoft JhengHei"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Microsoft JhengHei"/></font>
+    <font><b/><sz val="11"/><color rgb="FF0F172A"/><name val="Microsoft JhengHei"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="4">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+  </cellXfs>
+</styleSheet>`;
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="${xmlEscape(sheetName)}" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+    const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+    const blob = buildZip({
+      '[Content_Types].xml': contentTypesXml,
+      '_rels/.rels': rootRelsXml,
+      'xl/workbook.xml': workbookXml,
+      'xl/_rels/workbook.xml.rels': wbRelsXml,
+      'xl/styles.xml': stylesXml,
+      'xl/worksheets/sheet1.xml': worksheetXml
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 500);
+  }
+
+  return { parseXlsx, parseCsv, aoaToObjects, exportXlsxFile };
+})();
+
+// ============================================================================
+// 業務邏輯與介面互動
+// ============================================================================
+(function initDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  document.getElementById('stockDate').value = `${y}/${m}/${d}`;
+})();
+
+const store = {
+  items: null,
+  yesterday: null,
+  inBonded: null,
+  inTaxed: null,
+  outOrder: null,
+  d2: null,
+  adjBonded: null,
+  adjTaxed: null,
+  histOut: null
+};
+
+let computedRows = [];
+
+const sheetHints = {
+  items: ['品項清單', '商品建檔'],
+  yesterday: ['昨日庫存'],
+  inBonded: ['當日入庫asn單', '保稅入庫', '入庫'],
+  inTaxed: ['完稅入庫', '當日入庫asn單', '入庫'],
+  outOrder: ['當日出庫asn單', '出貨訂單', '出庫'],
+  d2: ['D2報單資料', 'D2報單'],
+  adjBonded: ['系統調帳入', '系統調帳出', '調帳'],
+  adjTaxed: ['系統調帳入完稅', '系統調帳出完稅', '完稅調帳'],
+  histOut: ['出貨彙總', '歷史出貨', '出貨明細', '出庫']
+};
+
+const defaultStatusText = {
+  items: '尚未匯入（點擊或拖拉檔案）',
+  yesterday: '尚未匯入（點擊或拖拉檔案）',
+  inBonded: '未匯入（預設 0）',
+  inTaxed: '未匯入（預設 0）',
+  outOrder: '未匯入（預設 0）',
+  d2: '未匯入（預設 0）',
+  adjBonded: '未匯入（預設 0）',
+  adjTaxed: '未匯入（預設 0）',
+  histOut: '未匯入（僅統計今日出貨）'
+};
+
+function triggerFile(inputId) {
+  document.getElementById(inputId).click();
+}
+
+function clearSlot(e, key) {
+  e.stopPropagation();
+  store[key] = null;
+  document.getElementById(`file-${key}`).value = '';
+  document.getElementById(`card-${key}`).classList.remove('loaded');
+  document.getElementById(`status-${key}`).textContent = defaultStatusText[key];
+  if (store.items && store.yesterday) {
+    calculateReport(key !== 'histOut' && key !== 'outOrder');
+  }
+  if (key === 'outOrder') {
+    todayOutLines = [];
+  }
+  if (store.items && (store.histOut || store.outOrder)) {
+    calculateHistOutbound(key === 'histOut');
+  } else if (key === 'histOut' || key === 'outOrder') {
+    histDisplayRows = [];
+    histExportRows = [];
+    document.getElementById('btnExportHist').disabled = true;
+    document.getElementById('tabCnt-hist').textContent = '0';
+    if (currentTab === 'hist') {
+      document.getElementById('panel-hist').style.display = 'none';
+    }
+  }
+}
+
+function resetAll() {
+  Object.keys(store).forEach(key => {
+    store[key] = null;
+    document.getElementById(`file-${key}`).value = '';
+    document.getElementById(`card-${key}`).classList.remove('loaded');
+    document.getElementById(`status-${key}`).textContent = defaultStatusText[key];
+  });
+  computedRows = [];
+  histDisplayRows = [];
+  histExportRows = [];
+  todayOutLines = [];
+  document.getElementById('viewTabs').style.display = 'none';
+  document.getElementById('summaryCards').style.display = 'none';
+  document.getElementById('filterBar').style.display = 'none';
+  document.getElementById('tableWrap').style.display = 'none';
+  document.getElementById('panel-hist').style.display = 'none';
+  document.getElementById('alertBox').style.display = 'none';
+  document.getElementById('btnExport').disabled = true;
+  document.getElementById('btnExportHist').disabled = true;
+  document.getElementById('tabCnt-main').textContent = '0';
+  document.getElementById('tabCnt-hist').textContent = '0';
+}
+
+// 防止瀏覽器在卡片外誤放檔案時直接整頁跳轉開啟
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+function extractDroppedFile(dt) {
+  if (!dt) return null;
+  if (dt.files && dt.files.length > 0) return dt.files[0];
+  if (dt.items && dt.items.length > 0) {
+    for (let i = 0; i < dt.items.length; i++) {
+      if (dt.items[i].kind === 'file') {
+        const f = dt.items[i].getAsFile();
+        if (f) return f;
+      }
+    }
+  }
+  return null;
+}
+
+Object.keys(store).forEach(key => {
+  const card = document.getElementById(`card-${key}`);
+  const input = document.getElementById(`file-${key}`);
+  if (!card || !input) return;
+
+  card.addEventListener('dragenter', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    card.classList.add('dragover');
+  });
+  card.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    card.classList.add('dragover');
+  });
+  card.addEventListener('dragleave', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    card.classList.remove('dragover');
+  });
+  card.addEventListener('drop', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    card.classList.remove('dragover');
+    const file = extractDroppedFile(e.dataTransfer);
+    if (file) {
+      handleFile(key, file);
+    }
+  });
+  input.addEventListener('change', e => {
+    if (e.target.files && e.target.files.length > 0) {
+      handleFile(key, e.target.files[0]);
+    }
+  });
+});
+
+async function handleFile(key, file) {
+  const statusEl = document.getElementById(`status-${key}`);
+  statusEl.textContent = `⏳ 正在解析 ${file.name}...`;
+  try {
+    const ab = await file.arrayBuffer();
+    const lowerName = file.name.toLowerCase();
+    let parsed;
+    if (lowerName.endsWith('.csv')) {
+      parsed = OfflineExcel.parseCsv(ab);
+    } else if (lowerName.endsWith('.xlsx')) {
+      parsed = await OfflineExcel.parseXlsx(ab);
+    } else {
+      throw new Error('請匯入 .xlsx 或 .csv 格式檔案（若為舊版 .xls 請先另存為 .xlsx）');
+    }
+
+    let targetSheet = parsed.sheetNames[0];
+    const hints = sheetHints[key] || [];
+    for (const h of hints) {
+      const found = parsed.sheetNames.find(s => s.trim() === h || s.includes(h));
+      if (found) {
+        targetSheet = found;
+        break;
+      }
+    }
+
+    const rows = OfflineExcel.aoaToObjects(parsed.sheets[targetSheet]);
+    store[key] = rows;
+
+    if (key === 'outOrder' && rows.length > 0) {
+      const firstValid = rows.find(r => !isSummaryRow(r)) || rows[0];
+      const dt = firstValid['實際出庫日期'] || firstValid['指定出貨日'] || firstValid['出庫日期'];
+      if (dt) {
+        const s = String(dt).trim().split(' ')[0].replace(/-/g, '/');
+        if (s) document.getElementById('stockDate').value = s;
+      }
+    }
+
+    document.getElementById(`card-${key}`).classList.add('loaded');
+    statusEl.textContent = `✔ ${file.name}（工作表：${targetSheet}，共 ${rows.length} 筆）`;
+
+    if (key === 'outOrder' || (key === 'items' && store.outOrder)) {
+      buildTodayOutLines();
+    }
+    if (store.items && store.yesterday) {
+      calculateReport(key !== 'histOut');
+    }
+    if (store.items && (store.histOut || store.outOrder)) {
+      calculateHistOutbound(key === 'histOut' || !store.yesterday);
+    }
+  } catch (err) {
+    statusEl.textContent = defaultStatusText[key];
+    alert(`讀取檔案「${file.name}」失敗：${err.message}`);
+  }
+}
+
+function isSummaryRow(row) {
+  if (!row || typeof row !== 'object') return true;
+  const vals = Object.values(row);
+  for (let i = 0; i < vals.length; i++) {
+    const s = String(vals[i] === null || vals[i] === undefined ? '' : vals[i]).trim();
+    if (!s) continue;
+    if (s === '總計' || s === '合計' || s === '小計' || s === '總和' || s === '加總' ||
+        s.endsWith('合計') || s.endsWith('總計') || s.endsWith('小計')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function cleanCode(val) {
+  if (val === null || val === undefined) return '';
+  return String(val).trim().replace(/\s+/g, '');
+}
+
+function toNum(val) {
+  if (val === null || val === undefined || val === '') return 0;
+  const n = Number(String(val).replace(/,/g, '').trim());
+  return isNaN(n) ? 0 : n;
+}
+
+function getField(row, candidates) {
+  for (const c of candidates) {
+    if (row[c] !== undefined && row[c] !== '') return row[c];
+  }
+  const keys = Object.keys(row);
+  for (const c of candidates) {
+    const found = keys.find(k => k.trim() === c);
+    if (found && row[found] !== undefined && row[found] !== '') return row[found];
+  }
+  return '';
+}
+
+
+let currentTab = 'main';
+let histDisplayRows = []; // 含小計列，供畫面與匯出使用
+let histExportRows = [];  // 純資料列，供搜尋篩選與總計使用
+let todayOutLines = [];   // 今日出貨訂單有效明細（支援勾選排除不輸出至東川報表）
+
+
+
+function buildTodayOutLines() {
+  todayOutLines = [];
+  if (!store.outOrder) return;
+
+  const masterMap = new Map();
+  if (store.items) {
+    store.items.forEach(r => {
+      const rawCode = String(getField(r, ['貨品代碼', '貨號', '品號'])).trim();
+      if (!rawCode || rawCode === '總計' || rawCode === '(空白)') return;
+      const normCode = cleanCode(rawCode);
+      const boxQty = toNum(getField(r, ['每箱瓶數', '箱入數']));
+      const boxWeight = toNum(getField(r, ['箱重量']));
+      const unitWeightField = toNum(getField(r, ['單瓶重量', '單位重量']));
+      const unitWeight = unitWeightField > 0 ? unitWeightField : (boxQty > 0 ? boxWeight / boxQty : 0);
+      masterMap.set(normCode, { boxQty, boxWeight, unitWeight });
+    });
+  }
+
+  const defaultDate = normalizeDateStr(document.getElementById('stockDate').value.trim());
+  let idx = 0;
+
+  store.outOrder.forEach(r => {
+    if (isSummaryRow(r)) return;
+    const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+    const normCode = cleanCode(rawCode);
+    if (!normCode || normCode === '總計' || normCode === '合計' || normCode === '(空白)') return;
+
+    const rawDate = getField(r, ['實際出庫日期', '指定出貨日', '出庫日期']);
+    const dateStr = rawDate ? normalizeDateStr(rawDate) : defaultDate;
+    const outType = String(getField(r, ['出庫類別', '配送方式'])).trim();
+    const orderNo = String(getField(r, ['訂單編號'])).trim();
+    const custOrderNo = String(getField(r, ['客單編號', '客單號'])).trim();
+    const receiverName = String(getField(r, ['收貨人姓名', '收貨人', '客戶名稱'])).trim();
+    const receiverAddr = String(getField(r, ['收貨人地址', '地址', '客戶地址'])).trim();
+    const itemName = String(getField(r, ['貨品名稱', '貨名', '品名'])).trim();
+    const orderQty = toNum(getField(r, ['訂單數量', '出貨數量', '數量']));
+
+    let boxQty = 0;
+    let unitWeight = 0;
+    if (masterMap.has(normCode)) {
+      const m = masterMap.get(normCode);
+      boxQty = m.boxQty;
+      unitWeight = m.unitWeight;
+    } else {
+      boxQty = toNum(getField(r, ['箱入數', '每箱瓶數']));
+      unitWeight = toNum(getField(r, ['單位重量', '單瓶重量']));
+    }
+
+    const rowWeightField = getField(r, ['品項重量']);
+    const rowBoxesField = getField(r, ['總箱數']);
+    const itemWeight = (unitWeight > 0)
+      ? orderQty * unitWeight
+      : (rowWeightField !== '' ? toNum(rowWeightField) : 0);
+    const itemBoxes = (boxQty > 0)
+      ? orderQty / boxQty
+      : (rowBoxesField !== '' ? toNum(rowBoxesField) : 0);
+
+    const orderGroupKey = `${dateStr}|||${custOrderNo}|||${receiverName}|||${receiverAddr}`;
+
+    todayOutLines.push({
+      lineId: idx++,
+      orderGroupKey,
+      date: dateStr,
+      outType,
+      orderNo,
+      custOrderNo,
+      receiverName,
+      receiverAddr,
+      rawCode,
+      normCode,
+      itemName,
+      qty: orderQty,
+      weight: itemWeight,
+      boxes: itemBoxes,
+      excluded: false
+    });
+  });
+}
+
+function openHistTabWithModal() {
+  switchTab('hist');
+  if (todayOutLines.length > 0) {
+    openOutFilterModal();
+  }
+}
+
+function openOutFilterModal() {
+  if (todayOutLines.length === 0) {
+    alert('目前尚未匯入「5. 出貨訂單」，或今日無有效出貨明細。');
+    return;
+  }
+  document.getElementById('modalSearchInput').value = '';
+  renderOutFilterModal();
+  document.getElementById('outFilterModal').classList.add('open');
+}
+
+function closeOutFilterModal() {
+  document.getElementById('outFilterModal').classList.remove('open');
+}
+
+function renderOutFilterModal() {
+  const mode = document.getElementById('modalGroupMode').value;
+  const kw = document.getElementById('modalSearchInput').value.trim().toLowerCase();
+  const tbody = document.getElementById('outFilterBody');
+  let html = '';
+
+  if (mode === 'order') {
+    // 依客單（訂單）彙總顯示
+    const orderMap = new Map();
+    todayOutLines.forEach(line => {
+      if (!orderMap.has(line.orderGroupKey)) {
+        orderMap.set(line.orderGroupKey, {
+          key: line.orderGroupKey,
+          date: line.date,
+          outType: line.outType,
+          custOrderNo: line.custOrderNo,
+          receiverName: line.receiverName,
+          receiverAddr: line.receiverAddr,
+          items: [],
+          totalQty: 0,
+          totalBoxes: 0,
+          totalWeight: 0,
+          includedCount: 0
+        });
+      }
+      const g = orderMap.get(line.orderGroupKey);
+      g.items.push(`${line.rawCode}×${line.qty}`);
+      g.totalQty += line.qty;
+      g.totalBoxes += line.boxes;
+      g.totalWeight += line.weight;
+      if (!line.excluded) g.includedCount++;
+    });
+
+    const orders = Array.from(orderMap.values()).filter(o => {
+      if (!kw) return true;
+      return o.custOrderNo.toLowerCase().includes(kw) ||
+             o.receiverName.toLowerCase().includes(kw) ||
+             o.receiverAddr.toLowerCase().includes(kw) ||
+             o.outType.toLowerCase().includes(kw) ||
+             o.items.join(' ').toLowerCase().includes(kw);
+    });
+
+    orders.forEach(o => {
+      const isIncluded = o.includedCount > 0;
+      const isPartial = o.includedCount > 0 && o.includedCount < o.items.length;
+      const rowCls = isIncluded ? '' : 'excluded-row';
+      const statusHtml = isPartial
+        ? `<span class="status-pill-in">部分納入 (${o.includedCount}/${o.items.length})</span>`
+        : (isIncluded ? `<span class="status-pill-in">✔ 納入輸出</span>` : `<span class="status-pill-out">✖ 排除不輸出</span>`);
+      const preview = o.items.slice(0, 3).join('、') + (o.items.length > 3 ? ` ...共${o.items.length}項` : '');
+      const safeKey = encodeURIComponent(o.key);
+
+      html += `<tr class="${rowCls}" style="cursor:pointer;" onclick="toggleOrderGroup('${safeKey}')">
+        <td class="center" onclick="event.stopPropagation()">
+          <input type="checkbox" ${isIncluded ? 'checked' : ''} onchange="toggleOrderGroup('${safeKey}', this.checked)" style="width:17px; height:17px; cursor:pointer;" />
+        </td>
+        <td class="center">${statusHtml}</td>
+        <td class="center strike-target">${escapeHtml(o.date)}</td>
+        <td class="center strike-target">${escapeHtml(o.outType || '-')}</td>
+        <td class="center strike-target"><strong>${escapeHtml(o.custOrderNo || '(無客單)')}</strong></td>
+        <td class="strike-target">${escapeHtml(o.receiverName)}</td>
+        <td class="strike-target" style="white-space:normal; max-width:340px;">
+          <div style="font-weight:600; color:#334155;">${escapeHtml(preview)}</div>
+          <div style="font-size:11.5px; color:#64748b;">${escapeHtml(o.receiverAddr)}</div>
+        </td>
+        <td class="num strike-target">${fmtNumSmart(o.totalQty, 2)}</td>
+        <td class="num strike-target">${fmtNumSmart(o.totalBoxes, 2)}</td>
+        <td class="num strike-target">${fmtNumSmart(o.totalWeight, 2)}</td>
+      </tr>`;
+    });
+  } else {
+    // 依逐筆品項明細顯示
+    const lines = todayOutLines.filter(l => {
+      if (!kw) return true;
+      return l.custOrderNo.toLowerCase().includes(kw) ||
+             l.receiverName.toLowerCase().includes(kw) ||
+             l.rawCode.toLowerCase().includes(kw) ||
+             l.itemName.toLowerCase().includes(kw) ||
+             l.outType.toLowerCase().includes(kw);
+    });
+
+    lines.forEach(l => {
+      const isIncluded = !l.excluded;
+      const rowCls = isIncluded ? '' : 'excluded-row';
+      const statusHtml = isIncluded
+        ? `<span class="status-pill-in">✔ 納入輸出</span>`
+        : `<span class="status-pill-out">✖ 排除不輸出</span>`;
+
+      html += `<tr class="${rowCls}" style="cursor:pointer;" onclick="toggleSingleLine(${l.lineId})">
+        <td class="center" onclick="event.stopPropagation()">
+          <input type="checkbox" ${isIncluded ? 'checked' : ''} onchange="toggleSingleLine(${l.lineId}, this.checked)" style="width:17px; height:17px; cursor:pointer;" />
+        </td>
+        <td class="center">${statusHtml}</td>
+        <td class="center strike-target">${escapeHtml(l.date)}</td>
+        <td class="center strike-target">${escapeHtml(l.outType || '-')}</td>
+        <td class="center strike-target"><strong>${escapeHtml(l.custOrderNo || '(無客單)')}</strong></td>
+        <td class="strike-target">${escapeHtml(l.receiverName)}</td>
+        <td class="strike-target" style="white-space:normal; max-width:340px;">
+          <strong>${escapeHtml(l.rawCode)}</strong> ${escapeHtml(l.itemName)}
+        </td>
+        <td class="num strike-target">${fmtNumSmart(l.qty, 2)}</td>
+        <td class="num strike-target">${fmtNumSmart(l.boxes, 2)}</td>
+        <td class="num strike-target">${fmtNumSmart(l.weight, 2)}</td>
+      </tr>`;
+    });
+  }
+
+  tbody.innerHTML = html || `<tr><td colspan="10" class="center" style="padding:20px; color:#64748b;">無符合搜尋條件的資料</td></tr>`;
+  updateModalSummaryText();
+}
+
+function toggleOrderGroup(encodedKey, forceInclude) {
+  const key = decodeURIComponent(encodedKey);
+  const groupLines = todayOutLines.filter(l => l.orderGroupKey === key);
+  if (groupLines.length === 0) return;
+  const anyIncluded = groupLines.some(l => !l.excluded);
+  const nextInclude = (typeof forceInclude === 'boolean') ? forceInclude : !anyIncluded;
+  groupLines.forEach(l => { l.excluded = !nextInclude; });
+  renderOutFilterModal();
+}
+
+function toggleSingleLine(lineId, forceInclude) {
+  const line = todayOutLines.find(l => l.lineId === lineId);
+  if (!line) return;
+  const nextInclude = (typeof forceInclude === 'boolean') ? forceInclude : line.excluded;
+  line.excluded = !nextInclude;
+  renderOutFilterModal();
+}
+
+function setAllTodayOutSelection(includeAll) {
+  todayOutLines.forEach(l => { l.excluded = !includeAll; });
+  renderOutFilterModal();
+}
+
+function excludePickupOrders() {
+  let hit = 0;
+  todayOutLines.forEach(l => {
+    if (l.outType.includes('自取')) {
+      l.excluded = true;
+      hit++;
+    }
+  });
+  if (hit === 0) {
+    alert('今日出貨訂單中沒有出庫類別為「自取」的資料。');
+  }
+  renderOutFilterModal();
+}
+
+function updateModalSummaryText() {
+  const orderKeysAll = new Set(todayOutLines.map(l => l.orderGroupKey));
+  const includedLines = todayOutLines.filter(l => !l.excluded);
+  const orderKeysInc = new Set(includedLines.map(l => l.orderGroupKey));
+  const excludedOrderCnt = orderKeysAll.size - orderKeysInc.size;
+  const excludedLineCnt = todayOutLines.length - includedLines.length;
+
+  document.getElementById('modalSummaryText').innerHTML =
+    `今日出貨共 <span style="color:#1e3a8a;">${orderKeysAll.size}</span> 筆客單（${todayOutLines.length} 筆明細） ｜ ` +
+    `已選納入：<span style="color:#059669;">${orderKeysInc.size} 筆客單</span> ｜ ` +
+    `排除不輸出：<span style="color:#dc2626;">${excludedOrderCnt} 筆客單（${excludedLineCnt} 筆明細）</span>`;
+}
+
+function applyOutFilterAndClose() {
+  closeOutFilterModal();
+  if (store.items && (store.histOut || store.outOrder)) {
+    calculateHistOutbound(true);
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabBtn-main').classList.toggle('active', tab === 'main');
+  document.getElementById('tabBtn-hist').classList.toggle('active', tab === 'hist');
+  document.getElementById('panel-main').style.display = (tab === 'main') ? 'block' : 'none';
+  document.getElementById('panel-hist').style.display = (tab === 'hist') ? 'block' : 'none';
+}
+
+function runAllCalculations() {
+  const hasMainReady = store.items && store.yesterday;
+  const hasHistReady = store.items && (store.histOut || store.outOrder);
+  if (!store.items) {
+    alert('請先匯入「1. 品項清單」！');
+    return;
+  }
+  if (!hasMainReady && !hasHistReady) {
+    alert('請匯入「2. 前一日庫存」（計算每日庫存主報表）或「5. 出貨訂單 / 9. 歷史出貨紀錄統計」（計算出貨彙總）！');
+    return;
+  }
+  if (hasMainReady) calculateReport(!hasHistReady || currentTab === 'main');
+  if (hasHistReady) calculateHistOutbound(!hasMainReady || currentTab === 'hist');
+}
+
+function normalizeDateStr(val) {
+  if (!val) return '';
+  const s = String(val).trim().split(' ')[0].replace(/-/g, '/');
+  const parts = s.split('/');
+  if (parts.length === 3) {
+    const y = parts[0];
+    const m = parts[1].padStart(2, '0');
+    const d = parts[2].padStart(2, '0');
+    return `${y}/${m}/${d}`;
+  }
+  return s;
+}
+
+function roundClean(num, decimals = 6) {
+  const factor = Math.pow(10, decimals);
+  return Math.round((num + Number.EPSILON) * factor) / factor;
+}
+
+function fmtNumSmart(num, maxDec = 2) {
+  if (num === null || num === undefined || num === '') return '';
+  if (Math.abs(num) < 1e-9) return '0';
+  const rounded = roundClean(num, maxDec);
+  return rounded.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: maxDec });
+}
+
+function calculateHistOutbound(focusTab = true) {
+  if (!store.items || (!store.histOut && !store.outOrder)) return;
+
+  // 建立品項清單主檔（箱入數、箱重量、單瓶重量）
+  const masterMap = new Map();
+  store.items.forEach(r => {
+    const rawCode = String(getField(r, ['貨品代碼', '貨號', '品號'])).trim();
+    if (!rawCode || rawCode === '總計' || rawCode === '(空白)') return;
+    const normCode = cleanCode(rawCode);
+    const boxQty = toNum(getField(r, ['每箱瓶數', '箱入數']));
+    const boxWeight = toNum(getField(r, ['箱重量']));
+    const unitWeightField = toNum(getField(r, ['單瓶重量', '單位重量']));
+    const unitWeight = unitWeightField > 0 ? unitWeightField : (boxQty > 0 ? boxWeight / boxQty : 0);
+    masterMap.set(normCode, { boxQty, boxWeight, unitWeight });
+  });
+
+  const missingInMaster = new Set();
+  const groupMap = new Map();
+
+  function addOrderRowToGroup(dateStr, custOrderNo, receiverName, receiverAddr, qty, weight, boxes) {
+    const key = `${dateStr}|||${custOrderNo}|||${receiverName}|||${receiverAddr}`;
+    if (!groupMap.has(key)) {
+      groupMap.set(key, {
+        date: dateStr,
+        custOrderNo,
+        receiverName,
+        receiverAddr,
+        totalQty: 0,
+        totalWeight: 0,
+        totalBoxes: 0
+      });
+    }
+    const g = groupMap.get(key);
+    g.totalQty += qty;
+    g.totalWeight += weight;
+    g.totalBoxes += boxes;
+  }
+
+  // A. 先讀取「9. 歷史出貨紀錄統計（昨日產出的出貨彙總報表）」
+  if (store.histOut) {
+    let lastFilledDate = '';
+    store.histOut.forEach(r => {
+      const rawDateCol = String(getField(r, ['實際出庫日期', '出庫日期', '指定出貨日'])).trim();
+      const custOrderNo = String(getField(r, ['客單編號', '客單號'])).trim();
+      const receiverName = String(getField(r, ['收貨人姓名', '收貨人', '客戶名稱'])).trim();
+      const receiverAddr = String(getField(r, ['收貨人地址', '地址', '客戶地址'])).trim();
+
+      // 跳過「YYYY/MM/DD 合計」、「(空白) 合計」或全表「總計」列
+      if (rawDateCol.includes('合計') || rawDateCol === '總計' || custOrderNo === '總計') {
+        return;
+      }
+
+      // 若實際出庫日期有值（且非(空白)），更新向下填滿的日期；若為空白則沿用上一筆同日日期
+      if (rawDateCol && rawDateCol !== '(空白)') {
+        lastFilledDate = normalizeDateStr(rawDateCol);
+      } else if (rawDateCol === '(空白)') {
+        lastFilledDate = '';
+      }
+
+      // 跳過全空白列或無客單/收貨人的(空白)占位列
+      if (!custOrderNo && !receiverName && !receiverAddr) return;
+
+      // 判斷這份檔案是「已彙總格式（含加總 - 訂單數量）」還是「原始出貨明細格式（含貨號）」
+      const hasSummaryCols = (r['加總 - 訂單數量'] !== undefined) || (r['加總 - 品項重量'] !== undefined) || (r['加總 - 總箱數'] !== undefined);
+      if (hasSummaryCols) {
+        const sumQty = toNum(getField(r, ['加總 - 訂單數量', '訂單數量']));
+        const sumWeight = toNum(getField(r, ['加總 - 品項重量', '品項重量']));
+        const sumBoxes = toNum(getField(r, ['加總 - 總箱數', '總箱數']));
+        addOrderRowToGroup(lastFilledDate, custOrderNo, receiverName, receiverAddr, sumQty, sumWeight, sumBoxes);
+      } else {
+        // 相容：若使用者在 9 號槽直接丟明細檔也能自動計算（無貨號的加總列一律忽略）
+        const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+        const normCode = cleanCode(rawCode);
+        if (!normCode || normCode === '總計' || normCode === '合計' || normCode === '(空白)') return;
+        const orderQty = toNum(getField(r, ['訂單數量', '出貨數量', '數量']));
+        let boxQty = 0, unitWeight = 0;
+        if (normCode && masterMap.has(normCode)) {
+          const m = masterMap.get(normCode);
+          boxQty = m.boxQty;
+          unitWeight = m.unitWeight;
+        } else if (normCode) {
+          missingInMaster.add(rawCode || normCode);
+        }
+        const itemWeight = unitWeight > 0 ? orderQty * unitWeight : toNum(getField(r, ['品項重量']));
+        const itemBoxes = boxQty > 0 ? orderQty / boxQty : toNum(getField(r, ['總箱數']));
+        addOrderRowToGroup(lastFilledDate, custOrderNo, receiverName, receiverAddr, orderQty, itemWeight, itemBoxes);
+      }
+    });
+  }
+
+  // B. 再併入「5. 出貨訂單」中已勾選納入的今日出貨明細（排除取消勾選的筆數）
+  if (store.outOrder) {
+    if (todayOutLines.length === 0) buildTodayOutLines();
+    todayOutLines.forEach(line => {
+      if (!masterMap.has(line.normCode)) {
+        missingInMaster.add(line.rawCode || line.normCode);
+      }
+      if (line.excluded) return;
+      addOrderRowToGroup(line.date, line.custOrderNo, line.receiverName, line.receiverAddr, line.qty, line.weight, line.boxes);
+    });
+  }
+
+  // 更新「已排除筆數」提示徽章
+  const excludedLinesCnt = todayOutLines.filter(l => l.excluded).length;
+  const badgeEl = document.getElementById('excludedBadgeCount');
+  if (badgeEl) {
+    badgeEl.textContent = excludedLinesCnt > 0 ? `已排除 ${excludedLinesCnt} 筆明細` : '已排除 0 筆';
+    badgeEl.style.color = excludedLinesCnt > 0 ? '#dc2626' : 'inherit';
+    badgeEl.style.fontWeight = excludedLinesCnt > 0 ? '700' : 'normal';
+  }
+
+  // 依「實際出庫日期」由新到舊排序（與出貨彙總一致：2026/12/14 -> 2026/12/01），同日保持原始出現順序
+  const groupedList = Array.from(groupMap.values());
+  const dateOrder = Array.from(new Set(groupedList.map(x => x.date))).sort((a, b) => b.localeCompare(a));
+
+  histExportRows = [];
+  histDisplayRows = [];
+
+  let grandQty = 0;
+  let grandWeight = 0;
+  let grandBoxes = 0;
+
+  dateOrder.forEach(dt => {
+    const dayItems = groupedList.filter(x => x.date === dt);
+    let dayQty = 0;
+    let dayWeight = 0;
+    let dayBoxes = 0;
+
+    dayItems.forEach((item, idx) => {
+      const cleanW = roundClean(item.totalWeight, 6);
+      const cleanB = roundClean(item.totalBoxes, 6);
+
+      dayQty += item.totalQty;
+      dayWeight += cleanW;
+      dayBoxes += cleanB;
+
+      const rowObj = {
+        isSubtotal: false,
+        dateDisplay: idx === 0 ? (dt || '(空白)') : '',
+        actualDate: dt || '(空白)',
+        custOrderNo: item.custOrderNo,
+        receiverName: item.receiverName,
+        receiverAddr: item.receiverAddr,
+        qty: roundClean(item.totalQty, 4),
+        weight: cleanW,
+        boxes: cleanB
+      };
+      histExportRows.push(rowObj);
+      histDisplayRows.push(rowObj);
+    });
+
+    const subLabel = `${dt || '(空白)'} 合計`;
+    histDisplayRows.push({
+      isSubtotal: true,
+      dateDisplay: subLabel,
+      actualDate: dt || '(空白)',
+      custOrderNo: '',
+      receiverName: '',
+      receiverAddr: '',
+      qty: roundClean(dayQty, 4),
+      weight: roundClean(dayWeight, 6),
+      boxes: roundClean(dayBoxes, 6)
+    });
+
+    grandQty += dayQty;
+    grandWeight += dayWeight;
+    grandBoxes += dayBoxes;
+  });
+
+  // 更新警示區（若有貨號不在品項清單）
+  const alertBox = document.getElementById('alertBox');
+  if (missingInMaster.size > 0) {
+    alertBox.style.display = 'block';
+    alertBox.innerHTML = `<strong>⚠️ 注意：歷史出貨明細中有以下貨號不存在於「1. 品項清單」，其重量與箱數可能為 0，請確認品項主檔：</strong>
+      <ul><li>${Array.from(missingInMaster).join('、')}</li></ul>`;
+  }
+
+  // 更新統計卡片
+  const validDates = dateOrder.filter(d => d && d !== '(空白)');
+  document.getElementById('hsum-days').textContent = `${validDates.length} 天`;
+  document.getElementById('hsum-range').textContent = validDates.length > 0
+    ? `${validDates[validDates.length - 1]} ～ ${validDates[0]}`
+    : '-';
+  document.getElementById('hsum-orders').textContent = `${histExportRows.length} 筆`;
+  document.getElementById('hsum-qty').textContent = `${fmtInt(grandQty)} PK`;
+  document.getElementById('hsum-weight').textContent = `${fmtNumSmart(grandWeight, 2)} kg`;
+  document.getElementById('hsum-boxes').textContent = `${fmtNumSmart(grandBoxes, 2)} CS`;
+
+  document.getElementById('viewTabs').style.display = 'flex';
+  document.getElementById('tabCnt-hist').textContent = `${histExportRows.length} 筆`;
+  document.getElementById('btnExportHist').disabled = histExportRows.length === 0;
+
+  if (focusTab) {
+    switchTab('hist');
+  }
+  renderHistTable();
+}
+
+function renderHistTable() {
+  const kw = document.getElementById('histSearchInput').value.trim().toLowerCase();
+  const tbody = document.getElementById('histBody');
+  let html = '';
+
+  let fQty = 0, fWeight = 0, fBoxes = 0, fCount = 0;
+
+  if (!kw) {
+    // 無搜尋關鍵字時，完整顯示「含每日合計列」的標準出貨彙總結構
+    histDisplayRows.forEach(r => {
+      if (r.isSubtotal) {
+        html += `<tr class="subtotal-row">
+          <td>${escapeHtml(r.dateDisplay)}</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td class="num">${fmtNumSmart(r.qty, 2)}</td>
+          <td class="num">${fmtNumSmart(r.weight, 2)}</td>
+          <td class="num">${fmtNumSmart(r.boxes, 2)}</td>
+        </tr>`;
+      } else {
+        fCount++;
+        fQty += r.qty;
+        fWeight += r.weight;
+        fBoxes += r.boxes;
+        html += `<tr>
+          <td class="center">${escapeHtml(r.dateDisplay)}</td>
+          <td class="center"><strong>${escapeHtml(r.custOrderNo)}</strong></td>
+          <td class="wrap-cell">${escapeHtml(r.receiverName)}</td>
+          <td class="wrap-cell">${escapeHtml(r.receiverAddr)}</td>
+          <td class="num">${fmtNumSmart(r.qty, 2)}</td>
+          <td class="num">${fmtNumSmart(r.weight, 2)}</td>
+          <td class="num">${fmtNumSmart(r.boxes, 2)}</td>
+        </tr>`;
+      }
+    });
+    document.getElementById('histFilterCount').textContent = `共 ${fCount} 筆客單彙總（含每日合計列）`;
+  } else {
+    const matched = histExportRows.filter(r =>
+      r.actualDate.toLowerCase().includes(kw) ||
+      r.custOrderNo.toLowerCase().includes(kw) ||
+      r.receiverName.toLowerCase().includes(kw) ||
+      r.receiverAddr.toLowerCase().includes(kw)
+    );
+    matched.forEach(r => {
+      fCount++;
+      fQty += r.qty;
+      fWeight += r.weight;
+      fBoxes += r.boxes;
+      html += `<tr>
+        <td class="center">${escapeHtml(r.actualDate)}</td>
+        <td class="center"><strong>${escapeHtml(r.custOrderNo)}</strong></td>
+        <td class="wrap-cell">${escapeHtml(r.receiverName)}</td>
+        <td class="wrap-cell">${escapeHtml(r.receiverAddr)}</td>
+        <td class="num">${fmtNumSmart(r.qty, 2)}</td>
+        <td class="num">${fmtNumSmart(r.weight, 2)}</td>
+        <td class="num">${fmtNumSmart(r.boxes, 2)}</td>
+      </tr>`;
+    });
+    document.getElementById('histFilterCount').textContent = `篩選顯示 ${fCount} / ${histExportRows.length} 筆客單`;
+  }
+
+  tbody.innerHTML = html;
+  document.getElementById('histFoot').innerHTML = `<tr>
+    <td colspan="4" class="center">總計（共 ${fCount} 筆客單）</td>
+    <td class="num">${fmtNumSmart(fQty, 2)}</td>
+    <td class="num">${fmtNumSmart(fWeight, 2)}</td>
+    <td class="num">${fmtNumSmart(fBoxes, 2)}</td>
+  </tr>`;
+}
+
+function exportHistExcel() {
+  if (!histDisplayRows || histDisplayRows.length === 0) {
+    alert('尚無可匯出的歷史出貨彙總資料，請先匯入「1. 品項清單」與「5. 出貨訂單」或「9. 歷史出貨紀錄統計」！');
+    return;
+  }
+
+  const header = [
+    '實際出庫日期',
+    '客單編號',
+    '收貨人姓名',
+    '收貨人地址',
+    '加總 - 訂單數量',
+    '加總 - 品項重量',
+    '加總 - 總箱數'
+  ];
+
+  const aoa = [header];
+  histDisplayRows.forEach(r => {
+    aoa.push([
+      r.dateDisplay,
+      r.custOrderNo,
+      r.receiverName,
+      r.receiverAddr,
+      r.qty,
+      roundClean(r.weight, 4),
+      roundClean(r.boxes, 4)
+    ]);
+  });
+
+  const colWidths = [16, 18, 24, 44, 16, 16, 15];
+  const validDates = histExportRows.map(r => r.actualDate).filter(d => d && d !== '(空白)');
+  const stockDateTag = (document.getElementById('stockDate').value || '').replace(/\//g, '');
+  const tag = validDates.length > 0 ? validDates[0].replace(/\//g, '') : stockDateTag;
+  const fileName = tag ? `${tag}出貨明細彙總.xlsx` : '出貨明細彙總.xlsx';
+
+  OfflineExcel.exportXlsxFile('出貨彙總', aoa, [], colWidths, fileName);
+}
+
+function calculateReport(focusTab = true) {
+  if (!store.items) {
+    alert('請先匯入「1. 品項清單」！');
+    return;
+  }
+  if (!store.yesterday) {
+    alert('請先匯入「2. 前一日庫存」！');
+    return;
+  }
+
+  const warehouse = document.getElementById('warehouseName').value.trim() || '東方超捷台北港';
+  const stockDate = document.getElementById('stockDate').value.trim();
+
+  const masterMap = new Map();
+  const itemList = [];
+
+  store.items.forEach(r => {
+    const rawCode = String(getField(r, ['貨品代碼', '貨號', '品號'])).trim();
+    if (!rawCode || rawCode === '總計' || rawCode === '(空白)') return;
+    const normCode = cleanCode(rawCode);
+    const item = {
+      rawCode,
+      normCode,
+      name: String(getField(r, ['貨品名稱', '貨名', '品名'])).trim(),
+      palletQty: toNum(getField(r, ['棧板瓶數', '板入數'])),
+      boxQty: toNum(getField(r, ['每箱瓶數', '箱入數'])),
+      boxWeight: toNum(getField(r, ['箱重量'])),
+      boxVolume: toNum(getField(r, ['箱材積']))
+    };
+    itemList.push(item);
+    masterMap.set(normCode, item);
+  });
+
+  const unknownCodes = new Set();
+  function trackUnknown(normCode, rawCode) {
+    if (normCode && normCode !== '總計' && normCode !== '(空白)' && !masterMap.has(normCode)) {
+      unknownCodes.add(rawCode || normCode);
+    }
+  }
+
+  const initTaxedMap = {};
+  const initBondedMap = {};
+  const badTaxedMap = {};
+
+  // 1. 解析前一日庫存
+  store.yesterday.forEach(r => {
+    const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+    const normCode = cleanCode(rawCode);
+    if (!normCode || normCode === '總計' || normCode === '(空白)') return;
+    trackUnknown(normCode, rawCode);
+
+    const qty = toNum(getField(r, ['庫存數量', '庫存量', '數量']));
+    const releaseStatus = String(getField(r, ['報單放行', '報單'])).trim();
+    const groupType = String(getField(r, ['群品'])).trim();
+
+    if (releaseStatus === '未放行') {
+      initBondedMap[normCode] = (initBondedMap[normCode] || 0) + qty;
+    } else {
+      initTaxedMap[normCode] = (initTaxedMap[normCode] || 0) + qty;
+      if (groupType === '不良品') {
+        badTaxedMap[normCode] = (badTaxedMap[normCode] || 0) + qty;
+      }
+    }
+  });
+
+  // 2. 保稅品入庫
+  const inBondedMap = {};
+  if (store.inBonded) {
+    store.inBonded.forEach(r => {
+      if (isSummaryRow(r)) return;
+      const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+      const normCode = cleanCode(rawCode);
+      if (!normCode || normCode === '總計' || normCode === '(空白)') return;
+      trackUnknown(normCode, rawCode);
+
+      const qty = toNum(getField(r, ['到貨量', '實到數量(良品)', '入庫數量', '數量']));
+      inBondedMap[normCode] = (inBondedMap[normCode] || 0) + qty;
+    });
+  }
+
+  // 3. 完稅品入庫
+  const inTaxedMap = {};
+  if (store.inTaxed) {
+    store.inTaxed.forEach(r => {
+      if (isSummaryRow(r)) return;
+      const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+      const normCode = cleanCode(rawCode);
+      if (!normCode || normCode === '總計' || normCode === '(空白)') return;
+      trackUnknown(normCode, rawCode);
+
+      const qty = toNum(getField(r, ['到貨量', '實到數量(良品)', '入庫數量', '數量']));
+      inTaxedMap[normCode] = (inTaxedMap[normCode] || 0) + qty;
+    });
+  }
+
+  // 4. 出貨訂單（抓訂單數量）
+  const outOrderMap = {};
+  if (store.outOrder) {
+    store.outOrder.forEach(r => {
+      if (isSummaryRow(r)) return;
+      const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+      const normCode = cleanCode(rawCode);
+      if (!normCode || normCode === '總計' || normCode === '(空白)') return;
+      trackUnknown(normCode, rawCode);
+
+      const qty = toNum(getField(r, ['訂單數量', '出貨數量', '數量']));
+      outOrderMap[normCode] = (outOrderMap[normCode] || 0) + qty;
+    });
+  }
+
+  // 5. D2 報單資料
+  const d2Map = {};
+  if (store.d2) {
+    store.d2.forEach(r => {
+      const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+      const normCode = cleanCode(rawCode);
+      if (!normCode || normCode === '總計' || normCode === '(空白)') return;
+      trackUnknown(normCode, rawCode);
+
+      const qty = toNum(getField(r, ['新庫存量', '移倉數量', '數量']));
+      d2Map[normCode] = (d2Map[normCode] || 0) + qty;
+    });
+  }
+
+  // 6. 系統調帳（未稅）
+  const adjBondedNetMap = {};
+  if (store.adjBonded) {
+    store.adjBonded.forEach(r => {
+      const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+      const normCode = cleanCode(rawCode);
+      if (!normCode || normCode === '總計' || normCode === '(空白)') return;
+      trackUnknown(normCode, rawCode);
+
+      const outQty = toNum(getField(r, ['總PK數', '出庫數量']));
+      const inQty = toNum(getField(r, ['到貨量', '實到數量(良品)', '入庫數量']));
+      const signedQty = toNum(getField(r, ['調帳數量', '數量']));
+      adjBondedNetMap[normCode] = (adjBondedNetMap[normCode] || 0) + inQty - outQty + signedQty;
+    });
+  }
+
+  // 7. 系統調帳（完稅）
+  const adjTaxedNetMap = {};
+  if (store.adjTaxed) {
+    store.adjTaxed.forEach(r => {
+      const rawCode = String(getField(r, ['貨號', '貨品代碼'])).trim();
+      const normCode = cleanCode(rawCode);
+      if (!normCode || normCode === '總計' || normCode === '(空白)') return;
+      trackUnknown(normCode, rawCode);
+
+      const outQty = toNum(getField(r, ['總PK數', '出庫數量']));
+      const inQty = toNum(getField(r, ['到貨量', '實到數量(良品)', '入庫數量']));
+      const signedQty = toNum(getField(r, ['調帳數量', '數量']));
+      adjTaxedNetMap[normCode] = (adjTaxedNetMap[normCode] || 0) + inQty - outQty + signedQty;
+    });
+  }
+
+  computedRows = itemList.map(item => {
+    const k = item.normCode;
+    const box = item.boxQty;
+    const calcCS = pk => (box > 0 ? pk / box : 0);
+
+    const initTaxed = initTaxedMap[k] || 0;
+    const initBonded = initBondedMap[k] || 0;
+    const initTotalPK = initTaxed + initBonded;
+
+    const inBondedPK = inBondedMap[k] || 0;
+    const inTaxedPK = inTaxedMap[k] || 0;
+    const inTotalPK = inBondedPK + inTaxedPK;
+
+    const outPK = outOrderMap[k] || 0;
+    const unpickedPK = 0;
+    const d2PK = d2Map[k] || 0;
+    const adjTaxedNet = adjTaxedNetMap[k] || 0;
+    const adjBondedNet = adjBondedNetMap[k] || 0;
+
+    const badTaxedPK = badTaxedMap[k] || 0;
+    const taxAllPK = initTaxed + inTaxedPK + d2PK - outPK + unpickedPK + adjTaxedNet;
+    const taxGoodPK = taxAllPK - badTaxedPK;
+    const bondedPK = initBonded + inBondedPK - d2PK + adjBondedNet;
+
+    return {
+      warehouse,
+      stockDate,
+      custCode: `WSI-${item.rawCode}`,
+      code: item.rawCode,
+      name: item.name,
+      palletQty: item.palletQty,
+      boxQty: item.boxQty,
+      initPK: initTotalPK,
+      initCS: calcCS(initTotalPK),
+      inPK: inTotalPK,
+      inCS: calcCS(inTotalPK),
+      outPK: outPK,
+      outCS: calcCS(outPK),
+      unpickedPK: unpickedPK,
+      unpickedCS: calcCS(unpickedPK),
+      taxGoodPK: taxGoodPK,
+      taxGoodCS: calcCS(taxGoodPK),
+      badPK: badTaxedPK,
+      badCS: calcCS(badTaxedPK),
+      taxAllPK: taxAllPK,
+      taxAllCS: calcCS(taxAllPK),
+      bondedPK: bondedPK,
+      bondedCS: calcCS(bondedPK),
+      boxWeight: item.boxWeight,
+      boxVolume: item.boxVolume
+    };
+  });
+
+  const alertBox = document.getElementById('alertBox');
+  if (unknownCodes.size > 0) {
+    alertBox.style.display = 'block';
+    alertBox.innerHTML = `<strong>⚠️ 注意：以下貨號出現在庫存或異動單據中，但不存在於「品項清單」，依規則主報表僅列出品項清單之品項：</strong>
+      <ul><li>${Array.from(unknownCodes).join('、')}</li></ul>`;
+  } else {
+    alertBox.style.display = 'none';
+  }
+
+  updateSummaryCards();
+  document.getElementById('viewTabs').style.display = 'flex';
+  document.getElementById('tabCnt-main').textContent = `${computedRows.length} 筆`;
+  document.getElementById('summaryCards').style.display = 'grid';
+  document.getElementById('filterBar').style.display = 'flex';
+  document.getElementById('tableWrap').style.display = 'block';
+  document.getElementById('btnExport').disabled = false;
+  if (focusTab) {
+    switchTab('main');
+  }
+  renderTable();
+}
+
+function fmtInt(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+function fmtCS(n) {
+  if (!n) return '0';
+  return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function updateSummaryCards() {
+  let sumInitPK = 0, sumInitCS = 0;
+  let sumInPK = 0, sumInCS = 0;
+  let sumOutPK = 0, sumOutCS = 0;
+  let sumTaxGoodPK = 0, sumTaxGoodCS = 0;
+  let sumBadPK = 0, sumBadCS = 0;
+  let sumTaxAllPK = 0, sumTaxAllCS = 0;
+  let sumBondedPK = 0, sumBondedCS = 0;
+
+  computedRows.forEach(r => {
+    sumInitPK += r.initPK; sumInitCS += r.initCS;
+    sumInPK += r.inPK; sumInCS += r.inCS;
+    sumOutPK += r.outPK; sumOutCS += r.outCS;
+    sumTaxGoodPK += r.taxGoodPK; sumTaxGoodCS += r.taxGoodCS;
+    sumBadPK += r.badPK; sumBadCS += r.badCS;
+    sumTaxAllPK += r.taxAllPK; sumTaxAllCS += r.taxAllCS;
+    sumBondedPK += r.bondedPK; sumBondedCS += r.bondedCS;
+  });
+
+  document.getElementById('sum-items').textContent = `${computedRows.length} 筆`;
+  document.getElementById('sum-init').textContent = `${fmtInt(sumInitPK)} PK`;
+  document.getElementById('sum-init-cs').textContent = `${fmtCS(sumInitCS)} CS`;
+  document.getElementById('sum-in').textContent = `${fmtInt(sumInPK)} PK`;
+  document.getElementById('sum-in-cs').textContent = `${fmtCS(sumInCS)} CS`;
+  document.getElementById('sum-out').textContent = `${fmtInt(sumOutPK)} PK`;
+  document.getElementById('sum-out-cs').textContent = `${fmtCS(sumOutCS)} CS`;
+  document.getElementById('sum-taxGood').textContent = `${fmtInt(sumTaxGoodPK)} PK`;
+  document.getElementById('sum-taxGood-cs').textContent = `${fmtCS(sumTaxGoodCS)} CS`;
+  document.getElementById('sum-bad').textContent = `${fmtInt(sumBadPK)} PK`;
+  document.getElementById('sum-bad-cs').textContent = `${fmtCS(sumBadCS)} CS`;
+  document.getElementById('sum-taxAll').textContent = `${fmtInt(sumTaxAllPK)} PK`;
+  document.getElementById('sum-taxAll-cs').textContent = `${fmtCS(sumTaxAllCS)} CS`;
+  document.getElementById('sum-bonded').textContent = `${fmtInt(sumBondedPK)} PK`;
+  document.getElementById('sum-bonded-cs').textContent = `${fmtCS(sumBondedCS)} CS`;
+}
+
+function renderTable() {
+  const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+  const mode = document.getElementById('viewFilter').value;
+
+  const filtered = computedRows.filter(r => {
+    if (kw) {
+      const hit = r.code.toLowerCase().includes(kw) ||
+                  r.custCode.toLowerCase().includes(kw) ||
+                  r.name.toLowerCase().includes(kw);
+      if (!hit) return false;
+    }
+    if (mode === 'nonzero') {
+      return r.initPK !== 0 || r.inPK !== 0 || r.outPK !== 0 || r.taxAllPK !== 0 || r.bondedPK !== 0 || r.badPK !== 0;
+    }
+    if (mode === 'moved') {
+      return r.inPK !== 0 || r.outPK !== 0 || (r.taxAllPK + r.bondedPK !== r.initPK);
+    }
+    if (mode === 'bad') {
+      return r.badPK !== 0;
+    }
+    return true;
+  });
+
+  document.getElementById('filterCount').textContent = `目前顯示 ${filtered.length} / ${computedRows.length} 筆品項`;
+
+  const tbody = document.getElementById('reportBody');
+  let html = '';
+
+  let tInitPK = 0, tInitCS = 0, tInPK = 0, tInCS = 0, tOutPK = 0, tOutCS = 0;
+  let tUnpPK = 0, tUnpCS = 0, tGoodPK = 0, tGoodCS = 0, tBadPK = 0, tBadCS = 0;
+  let tAllPK = 0, tAllCS = 0, tBondPK = 0, tBondCS = 0;
+
+  filtered.forEach(r => {
+    tInitPK += r.initPK; tInitCS += r.initCS;
+    tInPK += r.inPK; tInCS += r.inCS;
+    tOutPK += r.outPK; tOutCS += r.outCS;
+    tUnpPK += r.unpickedPK; tUnpCS += r.unpickedCS;
+    tGoodPK += r.taxGoodPK; tGoodCS += r.taxGoodCS;
+    tBadPK += r.badPK; tBadCS += r.badCS;
+    tAllPK += r.taxAllPK; tAllCS += r.taxAllCS;
+    tBondPK += r.bondedPK; tBondCS += r.bondedCS;
+
+    const negClass = (v) => v < 0 ? 'highlight-warn' : '';
+    const inClass = r.inPK > 0 ? 'highlight-pos' : '';
+    const outClass = r.outPK > 0 ? 'highlight-neg' : '';
+    const badClass = r.badPK > 0 ? 'highlight-neg' : '';
+
+    html += `<tr>
+      <td class="center">${escapeHtml(r.warehouse)}</td>
+      <td class="center">${escapeHtml(r.stockDate)}</td>
+      <td class="center">${escapeHtml(r.custCode)}</td>
+      <td class="center"><strong>${escapeHtml(r.code)}</strong></td>
+      <td class="name-col" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+      <td class="num">${r.palletQty}</td>
+      <td class="num">${r.boxQty}</td>
+      <td class="num">${r.initPK}</td>
+      <td class="num">${fmtCS(r.initCS)}</td>
+      <td class="num ${inClass}">${r.inPK}</td>
+      <td class="num ${inClass}">${fmtCS(r.inCS)}</td>
+      <td class="num ${outClass}">${r.outPK}</td>
+      <td class="num ${outClass}">${fmtCS(r.outCS)}</td>
+      <td class="num">${r.unpickedPK}</td>
+      <td class="num">${fmtCS(r.unpickedCS)}</td>
+      <td class="num ${negClass(r.taxGoodPK)}">${r.taxGoodPK}</td>
+      <td class="num ${negClass(r.taxGoodPK)}">${fmtCS(r.taxGoodCS)}</td>
+      <td class="num ${badClass}">${r.badPK}</td>
+      <td class="num ${badClass}">${fmtCS(r.badCS)}</td>
+      <td class="num ${negClass(r.taxAllPK)}">${r.taxAllPK}</td>
+      <td class="num ${negClass(r.taxAllPK)}">${fmtCS(r.taxAllCS)}</td>
+      <td class="num ${negClass(r.bondedPK)}">${r.bondedPK}</td>
+      <td class="num ${negClass(r.bondedPK)}">${fmtCS(r.bondedCS)}</td>
+      <td class="num">${r.boxWeight}</td>
+      <td class="num">${r.boxVolume}</td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = html;
+
+  document.getElementById('reportFoot').innerHTML = `<tr>
+    <td colspan="7" class="center">篩選結果合計（共 ${filtered.length} 筆）</td>
+    <td class="num">${fmtInt(tInitPK)}</td>
+    <td class="num">${fmtCS(tInitCS)}</td>
+    <td class="num">${fmtInt(tInPK)}</td>
+    <td class="num">${fmtCS(tInCS)}</td>
+    <td class="num">${fmtInt(tOutPK)}</td>
+    <td class="num">${fmtCS(tOutCS)}</td>
+    <td class="num">${fmtInt(tUnpPK)}</td>
+    <td class="num">${fmtCS(tUnpCS)}</td>
+    <td class="num">${fmtInt(tGoodPK)}</td>
+    <td class="num">${fmtCS(tGoodCS)}</td>
+    <td class="num">${fmtInt(tBadPK)}</td>
+    <td class="num">${fmtCS(tBadCS)}</td>
+    <td class="num">${fmtInt(tAllPK)}</td>
+    <td class="num">${fmtCS(tAllCS)}</td>
+    <td class="num">${fmtInt(tBondPK)}</td>
+    <td class="num">${fmtCS(tBondCS)}</td>
+    <td></td>
+    <td></td>
+  </tr>`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function exportExcel() {
+  if (!computedRows || computedRows.length === 0) {
+    alert('尚無可匯出的資料，請先執行計算！');
+    return;
+  }
+
+  const row1 = [
+    '當日總庫存清表', '', '', '', '', '', '',
+    '期初庫存數量', '',
+    '當日入庫數量', '',
+    '當日出庫數量', '',
+    '已揀未出貨數量', '',
+    '完稅好品數量', '',
+    '異常品數量', '',
+    '全部完稅品數量', '',
+    '未稅數量', '', '', ''
+  ];
+
+  const row2 = [
+    '倉別', '庫存日期', '客戶貨品代碼', '貨品代碼', '貨品名稱', '棧板瓶數', '每箱瓶數',
+    '庫存pk數', '庫存CS數',
+    '入庫PK數', '入庫CS',
+    '出庫PK數', '出庫CS數',
+    '未扣PK數', '未扣CS數',
+    '庫存PK數', '庫存CS數',
+    '庫存PK數', '庫存CS數',
+    '可用PK數', '可用CS數',
+    '庫存PK數', '庫存CS數',
+    '箱重量', '箱材積'
+  ];
+
+  const aoa = [row1, row2];
+
+  computedRows.forEach(r => {
+    aoa.push([
+      r.warehouse,
+      r.stockDate,
+      r.custCode,
+      r.code,
+      r.name,
+      r.palletQty,
+      r.boxQty,
+      r.initPK,
+      r.initCS,
+      r.inPK,
+      r.inCS,
+      r.outPK,
+      r.outCS,
+      r.unpickedPK,
+      r.unpickedCS,
+      r.taxGoodPK,
+      r.taxGoodCS,
+      r.badPK,
+      r.badCS,
+      r.taxAllPK,
+      r.taxAllCS,
+      r.bondedPK,
+      r.bondedCS,
+      r.boxWeight,
+      r.boxVolume
+    ]);
+  });
+
+  const merges = [
+    'A1:G1', 'H1:I1', 'J1:K1', 'L1:M1', 'N1:O1', 'P1:Q1', 'R1:S1', 'T1:U1', 'V1:Y1'
+  ];
+
+  const colWidths = [
+    16, 13, 16, 12, 52,
+    10, 10, 11, 11, 11,
+    11, 11, 11, 11, 11,
+    11, 11, 11, 11, 11,
+    11, 11, 11, 10, 11
+  ];
+
+  const dateTag = (document.getElementById('stockDate').value || '').replace(/\//g, '');
+  const fileName = dateTag ? `英勝_每日庫存明細_${dateTag}.xlsx` : '英勝_每日庫存明細.xlsx';
+
+  OfflineExcel.exportXlsxFile('每日庫存明細', aoa, merges, colWidths, fileName);
+}
+</script>
+</body>
+</html>

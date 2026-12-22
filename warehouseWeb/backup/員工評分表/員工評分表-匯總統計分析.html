@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>員工評分統計分析系統（台北港）</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --primary: #1f4e78;
+    --primary-light: #2f6ca3;
+    --accent: #d9e1f2;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #d9dfe7;
+    --text: #1e293b;
+    --muted: #64748b;
+    --good: #15803d;
+    --good-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --low: #b91c1c;
+    --low-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #163a5c, #1f4e78);
+    color: #fff;
+    padding: 18px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+  }
+  header .sub {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  button, .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-pdf { background: #dc2626; color: #fff; }
+  .btn-pdf:hover { background: #b91c1c; }
+  .btn-excel { background: #15803d; color: #fff; }
+  .btn-excel:hover { background: #166534; }
+  .btn-html { background: #0284c7; color: #fff; }
+  .btn-html:hover { background: #0369a1; }
+  .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+
+  .container {
+    max-width: 1440px;
+    margin: 20px auto;
+    padding: 0 20px 40px;
+  }
+
+
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .empty-state {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-state h3 { margin: 0 0 8px; color: var(--primary); font-size: 17px; }
+  .empty-state p { margin: 0; font-size: 13.5px; }
+
+
+  .btn-supp { background: #d97706; color: #fff; }
+  .btn-supp:hover { background: #b45309; }
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 820px) {
+    .upload-grid { grid-template-columns: 1fr; }
+  }
+  .upload-grid .upload-panel { margin-bottom: 0; }
+  .upload-panel.supp-panel {
+    border-color: #f59e0b;
+    background: #fffdf7;
+  }
+  .upload-panel.supp-panel.dragover {
+    border-color: #d97706;
+    background: #fef3c7;
+  }
+  .upload-panel.supp-panel strong { color: #b45309; }
+  .supp-status-bar {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 6px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #78350f;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .supp-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+    font-weight: 600;
+  }
+
+  /* Dropzone */
+  .upload-panel {
+    background: var(--card);
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 18px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .upload-panel.dragover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  .upload-panel strong, .upload-panel p { pointer-events: none; }
+  .upload-panel strong { color: var(--primary); font-size: 15px; }
+  .upload-panel p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  /* Paste Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 720px;
+    padding: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+  .modal-box h3 { margin: 0 0 8px; color: var(--primary); }
+  .modal-box textarea {
+    width: 100%;
+    height: 220px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 12px;
+    resize: vertical;
+  }
+
+  /* Alert / Notice */
+  .notice-bar {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #78350f;
+    display: none;
+  }
+  .notice-bar ul { margin: 4px 0 0 18px; padding: 0; }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-value { font-size: 22px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Tabs & Filter Bar */
+  .control-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .filters select, .filters input {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .chk-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+
+  /* Per-section & per-list filter bar */
+  .sec-filter-bar {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .sec-filter-bar label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .sec-filter-bar select, .sec-filter-bar input {
+    padding: 5px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .btn-xs {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+  }
+  .btn-xs:hover { background: #cbd5e1; }
+  .sub-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+  }
+  .sub-header-row h3 {
+    margin: 0 !important;
+  }
+
+  /* Report Sections */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .section-header h2 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--primary);
+  }
+  .badge {
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  th {
+    background: #e2e8f0;
+    color: #1e293b;
+    font-weight: 700;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  th.sticky-col, td.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #f8fafc;
+    text-align: left;
+    font-weight: 600;
+  }
+  th.sticky-col {
+    background: #cbd5e1;
+    z-index: 4;
+  }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  tbody tr:nth-child(even) td.sticky-col { background: #f1f5f9; }
+  tbody tr:hover td { background: #eff6ff; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.center { text-align: center; }
+
+  .score-high { color: var(--good); font-weight: 700; }
+  .score-mid { color: #0f172a; }
+  .score-warn { color: var(--warn); font-weight: 600; }
+  .score-low { color: var(--low); font-weight: 700; background: #fef2f2 !important; }
+  .total-col { background: #eef2ff !important; font-weight: 700; color: var(--primary); }
+  tr.summary-row td {
+    background: #e2e8f0 !important;
+    font-weight: 700;
+    border-top: 2px solid #64748b;
+  }
+
+  /* Print Header (Only visible when exporting PDF) */
+  .print-only-header { display: none; }
+
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 8mm 10mm 8mm 10mm;
+    }
+    body { background: #fff; font-size: 9.5pt; margin: 0; padding: 0; }
+    header, .upload-grid, .upload-panel, .supp-status-bar, .control-bar, .notice-bar, .kpi-grid, .empty-state, .vertical-block, .sub-table-title, .sec-filter-bar, .sub-header-row, .no-print {
+      display: none !important;
+    }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .print-only-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #1f4e78;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .print-only-header h1 { margin: 0; font-size: 14pt; color: #1f4e78; }
+    .print-only-header .meta { font-size: 8.5pt; color: #475569; text-align: right; }
+    .section-card {
+      display: block !important;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .section-header { margin-bottom: 6px; padding-bottom: 4px; }
+    .section-header h2 { font-size: 13pt; }
+    .table-wrap { overflow: visible !important; }
+    table { width: 100%; font-size: 8.5pt; }
+    th, td { padding: 4px 6px; border: 1px solid #94a3b8; }
+    th.sticky-col, td.sticky-col { position: static; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    .page-break-before { page-break-before: always; break-before: page; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>員工評分統計分析報表系統</h1>
+    <div class="sub">支援 Excel (.xlsx/.xls/.csv) 離線匯入｜週平均・月平均・雙月平均（最新優先排序）｜一鍵 PDF 報告匯出</div>
+  </div>
+  <div class="toolbar">
+    <button class="btn-ghost" onclick="document.getElementById('fileInput').click()">📂 匯入主評分表</button>
+    <button class="btn-ghost" onclick="openPasteModal('main')">📋 貼上主明細</button>
+    <button class="btn-supp" onclick="document.getElementById('suppFileInput').click()">➕ 補打分匯入</button>
+    <button class="btn-ghost" onclick="openPasteModal('supp')">📝 貼上補打分</button>
+    <button class="btn-ghost" id="btnClearData" style="display:none" onclick="clearData()">🗑️ 清除資料</button>
+    <button class="btn-excel" id="btnExportExcel" onclick="exportExcel()" disabled>📥 匯出整理 Excel</button>
+    <button class="btn-html" id="btnExportHTML" onclick="exportResultHTML()" disabled>🌐 匯出結果 HTML</button>
+    <button class="btn-pdf" id="btnPrintPDF" onclick="printPDF()" disabled>🖨️ 導出 PDF 統計報告</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Print Header -->
+  <div class="print-only-header">
+    <div>
+      <h1 id="printTitle">員工評分統計分析報告</h1>
+      <div id="printSub" style="font-size:9.5pt; color:#334155; margin-top:2px;">統計週期：最新優先排序（週平均／月平均／雙月平均）</div>
+    </div>
+    <div class="meta" id="printMeta"></div>
+  </div>
+
+  <!-- Dual Upload Dropzones -->
+  <div class="upload-grid">
+    <div class="upload-panel" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" onclick="this.value=null" onchange="handleFileSelect(event)">
+      <strong>📂 1. 匯入主「員工評分表」（拖曳或點擊）</strong>
+      <p>自動讀取「週評分-明細」（或第一個工作表）；可先匯入主表再補打分，或直接匯入補打分。</p>
+    </div>
+    <div class="upload-panel supp-panel" id="suppDropZone" onclick="document.getElementById('suppFileInput').click()">
+      <input type="file" id="suppFileInput" accept=".xlsx,.xls,.csv" style="display:none" onclick="this.value=null" onchange="handleSuppFileSelect(event)">
+      <strong>➕ 2. 補打分匯入（簡易月平均表，如 9月/10月/11月平均分）</strong>
+      <p>自動辨識「員工資訊 + 各月平均分」格式；若該人員當月已有分數，則與新補分數取平均值！</p>
+    </div>
+  </div>
+
+  <!-- Supplemental Status Bar -->
+  <div class="supp-status-bar" id="suppStatusBar">
+    <span id="suppStatusText"></span>
+    <button class="btn-xs" style="background:#fde68a; color:#78350f;" onclick="clearSuppData()">移除補打分資料</button>
+  </div>
+
+
+  <!-- Empty State -->
+  <div class="empty-state" id="emptyState">
+    <h3>尚未匯入評分資料</h3>
+    <p>請點擊或拖曳檔案至上方「1. 匯入主員工評分表」或「2. 補打分匯入」，也可使用右上角「貼上」功能離線輸入。</p>
+  </div>
+
+  <!-- Data Quality / Anomaly Notice -->
+  <div class="notice-bar" id="noticeBar"></div>
+
+  <!-- KPI Summary -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Controls -->
+  <div class="control-bar" id="controlBar">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="all" onclick="switchTab('all', this)">📊 全部總覽（PDF完整報告）</button>
+      <button class="tab-btn" data-tab="bimonthly" onclick="switchTab('bimonthly', this)">🗓️ 雙月平均</button>
+      <button class="tab-btn" data-tab="monthly" onclick="switchTab('monthly', this)">📅 月平均</button>
+      <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly', this)">⏱️ 週平均</button>
+    </div>
+    <div class="filters">
+      <select id="deptFilter" onchange="renderAll()">
+        <option value="ALL">全部部門／職稱</option>
+      </select>
+      <input type="text" id="searchInput" placeholder="搜尋姓名或工號..." oninput="renderAll()">
+      <label class="chk-label" title="取消勾選則僅顯示最新排序明細列表">
+        <input type="checkbox" id="showVerticalList" checked onchange="renderAll()"> 顯示垂直明細表（最新排最上）
+      </label>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div id="sec-bimonthly" class="section-card">
+    <div class="section-header">
+      <h2>1. 雙月平均統計（1,2月一次；3,4月一次以此類推 — 最新排最左／最上）</h2>
+      <span class="badge" id="badge-bimonthly"></span>
+    </div>
+    <div class="sec-filter-bar">
+      <label>🔍 雙月清單篩選：</label>
+      <select id="flt-bi-period" onchange="renderSection('bi')"><option value="ALL">全部雙月區間</option></select>
+      <select id="flt-bi-dept" onchange="renderSection('bi')"><option value="ALL">全部部門／職稱</option></select>
+      <select id="flt-bi-emp" onchange="renderSection('bi')"><option value="ALL">全部人員</option></select>
+      <select id="flt-bi-score" onchange="renderSection('bi')">
+        <option value="ALL">全部分數等級</option>
+        <option value="HIGH">90分以上 (優良)</option>
+        <option value="MID">80~89.9分 (正常)</option>
+        <option value="WARN">75~79.9分 (注意)</option>
+        <option value="LOW">未滿75分 (待加強)</option>
+      </select>
+      <input type="text" id="flt-bi-kw" placeholder="關鍵字篩選..." oninput="renderSection('bi')">
+      <button class="btn-xs" onclick="resetSectionFilter('bi')">重置篩選</button>
+    </div>
+    <div class="sub-header-row">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155;">【橫向趨勢對照表】最新雙月排最左側</h3>
+    </div>
+    <div class="table-wrap" id="tbl-bi-pivot"></div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <div class="sub-header-row">
+        <h3 class="sub-table-title" style="font-size:13.5px; color:#334155;">【垂直分期明細表】最新雙月排最上方</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="flt-bi-vert-period" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12.5px;" onchange="renderSection('bi')">
+            <option value="ALL">明細顯示：全部雙月</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap" id="tbl-bi-vert"></div>
+    </div>
+  </div>
+
+  <div id="sec-monthly" class="section-card page-break-before">
+    <div class="section-header">
+      <h2>2. 月平均統計（最新月份排最左／最上）</h2>
+      <span class="badge" id="badge-monthly"></span>
+    </div>
+    <div class="sec-filter-bar">
+      <label>🔍 月平均清單篩選：</label>
+      <select id="flt-mo-period" onchange="renderSection('mo')"><option value="ALL">全部月份</option></select>
+      <select id="flt-mo-dept" onchange="renderSection('mo')"><option value="ALL">全部部門／職稱</option></select>
+      <select id="flt-mo-emp" onchange="renderSection('mo')"><option value="ALL">全部人員</option></select>
+      <select id="flt-mo-score" onchange="renderSection('mo')">
+        <option value="ALL">全部分數等級</option>
+        <option value="HIGH">90分以上 (優良)</option>
+        <option value="MID">80~89.9分 (正常)</option>
+        <option value="WARN">75~79.9分 (注意)</option>
+        <option value="LOW">未滿75分 (待加強)</option>
+      </select>
+      <input type="text" id="flt-mo-kw" placeholder="關鍵字篩選..." oninput="renderSection('mo')">
+      <button class="btn-xs" onclick="resetSectionFilter('mo')">重置篩選</button>
+    </div>
+    <div class="sub-header-row">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155;">【橫向趨勢對照表】最新月份排最左側</h3>
+    </div>
+    <div class="table-wrap" id="tbl-mo-pivot"></div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <div class="sub-header-row">
+        <h3 class="sub-table-title" style="font-size:13.5px; color:#334155;">【垂直分期明細表】最新月份排最上方</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="flt-mo-vert-period" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12.5px;" onchange="renderSection('mo')">
+            <option value="ALL">明細顯示：全部月份</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap" id="tbl-mo-vert"></div>
+    </div>
+  </div>
+
+  <div id="sec-weekly" class="section-card page-break-before">
+    <div class="section-header">
+      <h2>3. 週平均統計（最新週別排最左／最上）</h2>
+      <span class="badge" id="badge-weekly"></span>
+    </div>
+    <div class="sec-filter-bar">
+      <label>🔍 週平均清單篩選：</label>
+      <select id="flt-wk-period" onchange="renderSection('wk')"><option value="ALL">全部週別</option></select>
+      <select id="flt-wk-dept" onchange="renderSection('wk')"><option value="ALL">全部部門／職稱</option></select>
+      <select id="flt-wk-emp" onchange="renderSection('wk')"><option value="ALL">全部人員</option></select>
+      <select id="flt-wk-score" onchange="renderSection('wk')">
+        <option value="ALL">全部分數等級</option>
+        <option value="HIGH">90分以上 (優良)</option>
+        <option value="MID">80~89.9分 (正常)</option>
+        <option value="WARN">75~79.9分 (注意)</option>
+        <option value="LOW">未滿75分 (待加強)</option>
+      </select>
+      <input type="text" id="flt-wk-kw" placeholder="關鍵字篩選..." oninput="renderSection('wk')">
+      <button class="btn-xs" onclick="resetSectionFilter('wk')">重置篩選</button>
+    </div>
+    <div class="sub-header-row">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155;">【橫向趨勢對照表】最新週別排最左側（PDF 列印自動顯示最近 10 週以確保版面清晰）</h3>
+    </div>
+    <div class="table-wrap" id="tbl-wk-pivot"></div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <div class="sub-header-row">
+        <h3 class="sub-table-title" style="font-size:13.5px; color:#334155;">【垂直分期明細表】最新週別排最上方</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="flt-wk-vert-period" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12.5px;" onchange="renderSection('wk')">
+            <option value="ALL">明細顯示：全部週別</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap" id="tbl-wk-vert"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Paste Modal -->
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal-box">
+    <h3 id="pasteModalTitle">📋 直接貼上 Excel 明細資料（完全無需網路）</h3>
+    <p id="pasteModalDesc" style="font-size:12.5px; color:#475569; margin:0 0 10px;">
+      請在 Excel 的「週評分-明細」全選（Ctrl+A）並複製（Ctrl+C），貼入下方框內後點擊「開始解析計算」。
+    </p>
+    <textarea id="pasteArea" placeholder="在此貼上包含標題列的 Excel 資料（Tab 分隔）..."></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;">
+      <button class="btn-outline" onclick="closePasteModal()">取消</button>
+      <button class="btn-primary" onclick="parsePastedText()">開始解析計算</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Built-in dataset from 員工評分表-匯總-台北港20261019.xlsx so it works immediately out of the box
+const DEFAULT_DATA = [];
+
+let rawRecords = [];      // 主評分明細紀錄 (週評分明細)
+let suppRecords = [];     // 補打分月平均紀錄 (簡易版各月平均分)
+let suppFileNames = [];   // 已匯入的補打分檔名清單
+let currentFileName = "";
+let activeTab = "all";
+let pasteMode = "main";
+
+const MONTH_MAP = {
+  'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
+  'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12,
+  '1月': 1, '2月': 2, '3月': 3, '4月': 4, '5月': 5, '6月': 6,
+  '7月': 7, '8月': 8, '9月': 9, '10月': 10, '11月': 11, '12月': 12
+};
+
+const NUM_TO_MONTH_STR = {
+  1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr', 5: 'May', 6: 'Jun',
+  7: 'Jul', 8: 'Aug', 9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dec'
+};
+
+const BIMONTH_NAMES = {
+  1: '一二月', 2: '一二月',
+  3: '三四月', 4: '三四月',
+  5: '五六月', 6: '五六月',
+  7: '七八月', 8: '七八月',
+  9: '九十月', 10: '九十月',
+  11: '十一十二月', 12: '十一十二月'
+};
+
+const BIMONTH_ORDER = {
+  '十一十二月': 6, '九十月': 5, '七八月': 4, '五六月': 3, '三四月': 2, '一二月': 1
+};
+
+// Enhanced employee parser: supports Tab/space separated AND concatenated strings like "曾國烜D02466客服課"
+function parseEmployee(rawStr) {
+  const clean = String(rawStr || '').trim();
+  if (!clean) return { name: '', empId: '', role: '' };
+
+  // 1. Try splitting by whitespace first
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 3) {
+    return { name: parts[0], empId: parts[1], role: parts.slice(2).join(' ') };
+  }
+  if (parts.length === 2) {
+    // Check if second token has EmpID + Role stuck together, e.g. "D02466客服課"
+    const m2 = parts[1].match(/^([A-Za-z]\d{4,6})(.*)$/);
+    if (m2) {
+      return { name: parts[0], empId: m2[1].toUpperCase(), role: m2[2].trim() };
+    }
+    return { name: parts[0], empId: parts[1], role: '' };
+  }
+
+  // 2. Single token without spaces, e.g., "曾國烜D02466客服課"
+  const mConcat = clean.match(/^([^\dA-Za-z]+?)([A-Za-z]\d{4,6})(.*)$/);
+  if (mConcat) {
+    return {
+      name: mConcat[1].trim(),
+      empId: mConcat[2].toUpperCase(),
+      role: mConcat[3].trim()
+    };
+  }
+
+  return { name: clean, empId: clean, role: '' };
+}
+
+function inferMonthAndBimonth(rowObj) {
+  let mStr = String(rowObj.month || '').trim();
+  const dateStr = String(rowObj.fillDate || '').trim();
+  if (!mStr && dateStr) {
+    const mMatch = dateStr.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i);
+    if (mMatch) mStr = mMatch[1][0].toUpperCase() + mMatch[1].slice(1,3).toLowerCase();
+  }
+  const mNum = MONTH_MAP[mStr] || 0;
+  if (mNum >= 1 && mNum <= 12 && NUM_TO_MONTH_STR[mNum]) {
+    mStr = NUM_TO_MONTH_STR[mNum];
+  }
+  let biStr = String(rowObj.bimonth || '').trim();
+  if ((!biStr || biStr === '異常') && mNum >= 1 && mNum <= 12) {
+    biStr = BIMONTH_NAMES[mNum];
+  }
+  const biNum = BIMONTH_ORDER[biStr] || Math.ceil(mNum / 2) || 0;
+  return { mStr, mNum, biStr, biNum };
+}
+
+function extractWeekInfo(wStr) {
+  const clean = String(wStr || '').replace(/\s+/g, ' ').trim();
+  const match = clean.match(/week\s*(\d+)/i);
+  const wNum = match ? parseInt(match[1], 10) : 0;
+  return { cleanWeek: clean, wNum };
+}
+
+function normalizeRows(rows) {
+  const parsed = [];
+  rows.forEach((r, idx) => {
+    const emp = parseEmployee(r.empRaw);
+    const { mStr, mNum, biStr, biNum } = inferMonthAndBimonth(r);
+    const { cleanWeek, wNum } = extractWeekInfo(r.weekRaw);
+    const score = Number(r.score);
+    if (!emp.name || r.score === '' || r.score === null || isNaN(score)) return;
+
+    parsed.push({
+      idx,
+      empId: emp.empId,
+      name: emp.name,
+      role: emp.role,
+      mStr,
+      mNum,
+      biStr,
+      biNum,
+      cleanWeek,
+      wNum,
+      fillDate: String(r.fillDate || '').trim(),
+      score
+    });
+  });
+  return parsed;
+}
+
+// Re-assign unified empRank & latestRole across both rawRecords and suppRecords
+function syncEmployeeMetadata() {
+  const empOrder = [];
+  const empSeen = new Set();
+  const latestRoleById = {};
+
+  const register = (r) => {
+    if (!empSeen.has(r.empId)) {
+      empSeen.add(r.empId);
+      empOrder.push(r.empId);
+      latestRoleById[r.empId] = r.role;
+    } else if (!latestRoleById[r.empId] && r.role) {
+      latestRoleById[r.empId] = r.role;
+    }
+  };
+
+  rawRecords.forEach(register);
+  suppRecords.forEach(register);
+
+  const empRank = {};
+  empOrder.forEach((id, i) => empRank[id] = i);
+
+  const applyMeta = (r, isSupp) => {
+    const role = latestRoleById[r.empId] || r.role;
+    r.latestRole = role;
+    r.empLabel = role ? `${r.empId} ${r.name} (${role})` : `${r.empId} ${r.name}`;
+    r.empRank = empRank[r.empId] ?? 999;
+    r.isSupp = isSupp;
+  };
+
+  rawRecords.forEach(r => applyMeta(r, false));
+  suppRecords.forEach(r => applyMeta(r, true));
+}
+
+function getAllCombinedRecords() {
+  return [...rawRecords, ...suppRecords];
+}
+
+function clearData() {
+  rawRecords = [];
+  suppRecords = [];
+  suppFileNames = [];
+  currentFileName = "";
+  document.getElementById('fileInput').value = '';
+  document.getElementById('suppFileInput').value = '';
+  document.getElementById('searchInput').value = '';
+  populateDeptFilter();
+  renderAll();
+}
+
+function clearSuppData() {
+  suppRecords = [];
+  suppFileNames = [];
+  document.getElementById('suppFileInput').value = '';
+  syncEmployeeMetadata();
+  populateDeptFilter();
+  renderAll();
+}
+
+function loadDefaultData() {
+  if (!DEFAULT_DATA || DEFAULT_DATA.length === 0) { populateDeptFilter(); renderAll(); return; }
+  const mapped = DEFAULT_DATA.map(arr => ({
+    bimonth: arr[0],
+    month: arr[1],
+    fillDate: arr[2],
+    weekRaw: arr[3],
+    empRaw: arr[4],
+    score: arr[5]
+  }));
+  rawRecords = normalizeRows(mapped);
+  syncEmployeeMetadata();
+  populateDeptFilter();
+  renderAll();
+}
+
+function populateDeptFilter() {
+  const allRecs = getAllCombinedRecords();
+  const sel = document.getElementById('deptFilter');
+  const roles = [...new Set(allRecs.map(r => r.latestRole).filter(Boolean))];
+  sel.innerHTML = '<option value="ALL">全域：全部部門／職稱' + (roles.length ? ` (${roles.length})` : '') + '</option>' +
+    roles.map(role => `<option value="${role}">${role}</option>`).join('');
+
+  const empsMap = new Map();
+  allRecs.forEach(r => {
+    if (!empsMap.has(r.empId)) empsMap.set(r.empId, r);
+  });
+  const empsList = [...empsMap.values()].sort((a, b) => a.empRank - b.empRank);
+
+  const getUniquePeriods = (pKey, sKey) => {
+    const m = new Map();
+    allRecs.forEach(r => { if (r[pKey] && !m.has(r[pKey])) m.set(r[pKey], r[sKey]); });
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  };
+
+  const periodsByKey = {
+    bi: { list: getUniquePeriods('biStr', 'biNum'), label: '全部雙月區間', vLabel: '明細顯示：全部雙月' },
+    mo: { list: getUniquePeriods('mStr', 'mNum'), label: '全部月份', vLabel: '明細顯示：全部月份' },
+    wk: { list: getUniquePeriods('cleanWeek', 'wNum'), label: '全部週別', vLabel: '明細顯示：全部週別' }
+  };
+
+  ['bi', 'mo', 'wk'].forEach(prefix => {
+    const pSel = document.getElementById(`flt-${prefix}-period`);
+    const vpSel = document.getElementById(`flt-${prefix}-vert-period`);
+    const dSel = document.getElementById(`flt-${prefix}-dept`);
+    const eSel = document.getElementById(`flt-${prefix}-emp`);
+    const pInfo = periodsByKey[prefix];
+
+    pSel.innerHTML = `<option value="ALL">${pInfo.label} (${pInfo.list.length})</option>` +
+      pInfo.list.map(p => `<option value="${p}">${p}</option>`).join('');
+    vpSel.innerHTML = `<option value="ALL">${pInfo.vLabel}</option>` +
+      pInfo.list.map(p => `<option value="${p}">僅看：${p}</option>`).join('');
+    dSel.innerHTML = `<option value="ALL">全部部門／職稱</option>` +
+      roles.map(role => `<option value="${role}">${role}</option>`).join('');
+    eSel.innerHTML = `<option value="ALL">全部人員 (${empsList.length})</option>` +
+      empsList.map(emp => `<option value="${emp.empId}">${emp.empLabel}</option>`).join('');
+  });
+}
+
+function resetSectionFilter(prefix) {
+  document.getElementById(`flt-${prefix}-period`).value = 'ALL';
+  document.getElementById(`flt-${prefix}-dept`).value = 'ALL';
+  document.getElementById(`flt-${prefix}-emp`).value = 'ALL';
+  document.getElementById(`flt-${prefix}-score`).value = 'ALL';
+  document.getElementById(`flt-${prefix}-kw`).value = '';
+  document.getElementById(`flt-${prefix}-vert-period`).value = 'ALL';
+  renderSection(prefix);
+}
+
+function checkAnomalies(records) {
+  const notices = [];
+  const weekDates = {};
+  records.filter(r => !r.isSupp).forEach(r => {
+    if (!weekDates[r.cleanWeek]) weekDates[r.cleanWeek] = new Set();
+    if (r.fillDate) weekDates[r.cleanWeek].add(r.fillDate);
+  });
+  Object.entries(weekDates).forEach(([wk, dates]) => {
+    if (dates.size > 1) {
+      notices.push(`偵測到週別「<b>${wk}</b>」包含多個填寫日期（${[...dates].join('、')}），週平均已自動合併計算，月平均與雙月平均則依填寫月份分別歸屬。`);
+    }
+  });
+
+  const idRoles = {};
+  records.forEach(r => {
+    if (!idRoles[r.empId]) idRoles[r.empId] = new Set();
+    if (r.role) idRoles[r.empId].add(`${r.name}(${r.role})`);
+  });
+  Object.entries(idRoles).forEach(([id, set]) => {
+    if (set.size > 1) {
+      notices.push(`工號「<b>${id}</b>」在資料期間內有職稱異動（${[...set].join(' → ')}），統計時已自動依工號合併為同一人。`);
+    }
+  });
+
+  // Check overlapping employee-month pairs between rawRecords and suppRecords
+  const origEmpMonths = new Set(rawRecords.map(r => `${r.empId}||${r.mStr}`));
+  const overlapped = [];
+  suppRecords.forEach(s => {
+    const key = `${s.empId}||${s.mStr}`;
+    if (origEmpMonths.has(key)) {
+      overlapped.push(`${s.name}(${s.mStr})`);
+    }
+  });
+  if (overlapped.length > 0) {
+    const uniqueOv = [...new Set(overlapped)];
+    notices.push(`補打分重疊自動平均：<b>${uniqueOv.join('、')}</b> 在原評分表已有分數，已自動與補打分數取平均值。`);
+  }
+
+  const bar = document.getElementById('noticeBar');
+  if (notices.length > 0) {
+    bar.style.display = 'block';
+    bar.innerHTML = `<strong>⚠️ 資料自動校準提示：</strong><ul>${notices.map(n => `<li>${n}</li>`).join('')}</ul>`;
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+function getFilteredRecords() {
+  const dept = document.getElementById('deptFilter').value;
+  const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+  return getAllCombinedRecords().filter(r => {
+    if (dept !== 'ALL' && r.latestRole !== dept) return false;
+    if (kw && !r.empLabel.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+}
+
+function matchScoreTier(avg, tier) {
+  if (tier === 'ALL' || isNaN(avg)) return true;
+  if (tier === 'HIGH') return avg >= 90;
+  if (tier === 'MID') return avg >= 80 && avg < 90;
+  if (tier === 'WARN') return avg >= 75 && avg < 80;
+  if (tier === 'LOW') return avg < 75;
+  return true;
+}
+
+function scoreClass(val) {
+  if (val === null || val === undefined || isNaN(val)) return '';
+  if (val >= 90) return 'score-high';
+  if (val < 75) return 'score-low';
+  if (val < 80) return 'score-warn';
+  return 'score-mid';
+}
+
+function fmt(val) {
+  return (val === null || val === undefined || isNaN(val)) ? '-' : Number(val).toFixed(2);
+}
+
+/*
+ * Core Averaging Engine with Supplemental Score (補打分) Support:
+ * - For Weekly ('cleanWeek'): uses weekly records (`!r.isSupp`), or if a supplemental record has a week label, includes it.
+ * - For Monthly ('mStr'):
+ *     Step 1: Compute each employee's original monthly average `origAvg` from `rawRecords` (if present).
+ *     Step 2: Compute each employee's supplemental monthly average `suppAvg` from `suppRecords` (if present).
+ *     Step 3: If BOTH `origAvg` and `suppAvg` exist for (empId, month), final monthly score = `(origAvg + suppAvg) / 2`!
+ *             If only one exists, use that one.
+ * - For Bimonthly ('biStr'):
+ *     Derived from each employee's effective monthly scores in that bimonth (or direct bimonthly average of effective monthly scores),
+ *     ensuring that if a month had both original & supplemental scores averaged, the bimonthly score reflects that averaged monthly score!
+ */
+function buildPeriodStats(baseRecords, periodKey, sortKey, isWeekly = false, secFilters = null) {
+  const fPeriod = secFilters ? secFilters.period : 'ALL';
+  const fDept = secFilters ? secFilters.dept : 'ALL';
+  const fEmp = secFilters ? secFilters.emp : 'ALL';
+  const fScore = secFilters ? secFilters.score : 'ALL';
+  const fKw = secFilters ? secFilters.kw.toLowerCase() : '';
+  const fVertPeriod = secFilters ? secFilters.vertPeriod : 'ALL';
+
+  const records = baseRecords.filter(r => {
+    if (isWeekly && !r[periodKey]) return false;
+    if (fPeriod !== 'ALL' && r[periodKey] !== fPeriod) return false;
+    if (fDept !== 'ALL' && r.latestRole !== fDept) return false;
+    if (fEmp !== 'ALL' && r.empId !== fEmp) return false;
+    if (fKw && !r.empLabel.toLowerCase().includes(fKw) && !String(r[periodKey]).toLowerCase().includes(fKw)) return false;
+    return true;
+  });
+
+  // Get unique periods sorted descending (newest first)
+  const periodMap = new Map();
+  records.forEach(r => {
+    const pName = r[periodKey];
+    const pSort = r[sortKey];
+    if (!pName) return;
+    if (!periodMap.has(pName)) periodMap.set(pName, pSort);
+  });
+  const periodsDesc = [...periodMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(e => e[0]);
+
+  // Unique employees sorted by empRank
+  const empMap = new Map();
+  records.forEach(r => {
+    if (!empMap.has(r.empId)) {
+      empMap.set(r.empId, { empId: r.empId, name: r.name, empLabel: r.empLabel, empRank: r.empRank });
+    }
+  });
+  let emps = [...empMap.values()].sort((a, b) => a.empRank - b.empRank);
+
+  // Compute effective cell values (empId, period)
+  const cellEffective = {}; // `${empId}||${pName}` -> { avg, count, note }
+
+  if (isWeekly) {
+    // Weekly: direct average of weekly records
+    const rawAgg = {};
+    records.forEach(r => {
+      const pName = r[periodKey];
+      const k = `${r.empId}||${pName}`;
+      if (!rawAgg[k]) rawAgg[k] = { sum: 0, count: 0 };
+      rawAgg[k].sum += r.score;
+      rawAgg[k].count += 1;
+    });
+    Object.entries(rawAgg).forEach(([k, v]) => {
+      cellEffective[k] = { avg: v.sum / v.count, count: v.count, note: '' };
+    });
+  } else if (periodKey === 'mStr') {
+    // Monthly: separate original vs supplemental per (empId, mStr), average them if both exist!
+    const origAgg = {};
+    const suppAgg = {};
+    records.forEach(r => {
+      const k = `${r.empId}||${r.mStr}`;
+      if (r.isSupp) {
+        if (!suppAgg[k]) suppAgg[k] = { sum: 0, count: 0 };
+        suppAgg[k].sum += r.score;
+        suppAgg[k].count += 1;
+      } else {
+        if (!origAgg[k]) origAgg[k] = { sum: 0, count: 0 };
+        origAgg[k].sum += r.score;
+        origAgg[k].count += 1;
+      }
+    });
+    const allKeys = new Set([...Object.keys(origAgg), ...Object.keys(suppAgg)]);
+    allKeys.forEach(k => {
+      const o = origAgg[k];
+      const s = suppAgg[k];
+      if (o && s) {
+        const oAvg = o.sum / o.count;
+        const sAvg = s.sum / s.count;
+        cellEffective[k] = {
+          avg: (oAvg + sAvg) / 2,
+          count: o.count + s.count,
+          note: `原${oAvg.toFixed(1)}+補${sAvg.toFixed(1)}平均`
+        };
+      } else if (o) {
+        cellEffective[k] = { avg: o.sum / o.count, count: o.count, note: '' };
+      } else if (s) {
+        cellEffective[k] = { avg: s.sum / s.count, count: s.count, note: '補打分' };
+      }
+    });
+  } else {
+    // Bimonthly ('biStr'): compute effective monthly scores first, then average across months in that bimonth
+    const origMoAgg = {};
+    const suppMoAgg = {};
+    const moMeta = {}; // `${empId}||${mStr}` -> { biStr, count }
+    records.forEach(r => {
+      const mk = `${r.empId}||${r.mStr}`;
+      moMeta[mk] = { empId: r.empId, mStr: r.mStr, biStr: r.biStr };
+      if (r.isSupp) {
+        if (!suppMoAgg[mk]) suppMoAgg[mk] = { sum: 0, count: 0 };
+        suppMoAgg[mk].sum += r.score;
+        suppMoAgg[mk].count += 1;
+      } else {
+        if (!origMoAgg[mk]) origMoAgg[mk] = { sum: 0, count: 0 };
+        origMoAgg[mk].sum += r.score;
+        origMoAgg[mk].count += 1;
+      }
+    });
+
+    const biAcc = {}; // `${empId}||${biStr}` -> { sumOfMonthAvgs, monthCount, rawRecordCount, notes }
+    Object.keys(moMeta).forEach(mk => {
+      const { empId, biStr } = moMeta[mk];
+      const o = origMoAgg[mk];
+      const s = suppMoAgg[mk];
+      let effMoAvg = NaN;
+      let recCnt = 0;
+      let note = '';
+      if (o && s) {
+        effMoAvg = ((o.sum / o.count) + (s.sum / s.count)) / 2;
+        recCnt = o.count + s.count;
+        note = '含原+補平均';
+      } else if (o) {
+        effMoAvg = o.sum / o.count;
+        recCnt = o.count;
+      } else if (s) {
+        effMoAvg = s.sum / s.count;
+        recCnt = s.count;
+        note = '含補打分';
+      }
+      if (!isNaN(effMoAvg)) {
+        const bk = `${empId}||${biStr}`;
+        if (!biAcc[bk]) biAcc[bk] = { sum: 0, mCount: 0, rCount: 0, notes: new Set() };
+        biAcc[bk].sum += effMoAvg;
+        biAcc[bk].mCount += 1;
+        biAcc[bk].rCount += recCnt;
+        if (note) biAcc[bk].notes.add(note);
+      }
+    });
+
+    Object.entries(biAcc).forEach(([bk, v]) => {
+      cellEffective[bk] = {
+        avg: v.sum / v.mCount,
+        count: v.rCount,
+        note: [...v.notes].join('、')
+      };
+    });
+  }
+
+  // Compute employee overall totals from cellEffective
+  const empTotalAgg = {};
+  emps.forEach(emp => {
+    let sum = 0, cnt = 0;
+    periodsDesc.forEach(p => {
+      const c = cellEffective[`${emp.empId}||${p}`];
+      if (c && !isNaN(c.avg)) { sum += c.avg; cnt += 1; }
+    });
+    if (cnt > 0) empTotalAgg[emp.empId] = { sum, count: cnt };
+  });
+
+  // Filter employees by score tier
+  if (fScore !== 'ALL') {
+    emps = emps.filter(emp => {
+      const tAgg = empTotalAgg[emp.empId];
+      const tAvg = tAgg ? (tAgg.sum / tAgg.count) : NaN;
+      return matchScoreTier(tAvg, fScore);
+    });
+  }
+
+  // Compute period totals & grand average across filtered employees
+  const periodTotalAgg = {};
+  let grandSum = 0, grandCount = 0;
+  periodsDesc.forEach(p => {
+    let pSum = 0, pCnt = 0;
+    emps.forEach(emp => {
+      const c = cellEffective[`${emp.empId}||${p}`];
+      if (c && !isNaN(c.avg)) {
+        pSum += c.avg;
+        pCnt += 1;
+        grandSum += c.avg;
+        grandCount += 1;
+      }
+    });
+    if (pCnt > 0) periodTotalAgg[p] = { sum: pSum, count: pCnt };
+  });
+
+  // Render Pivot HTML
+  let pHtml = '';
+  if (emps.length === 0 || periodsDesc.length === 0) {
+    pHtml = '<div style="padding:16px; text-align:center; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:6px;">目前篩選條件下無符合的統計資料</div>';
+  } else {
+    pHtml = `<table><thead><tr><th class="sticky-col">人員（工號／姓名／部門）</th>`;
+    periodsDesc.forEach((p, idx) => {
+      const hidePrint = (isWeekly && idx >= 10) ? ' class="no-print"' : '';
+      pHtml += `<th${hidePrint}>${p}</th>`;
+    });
+    pHtml += `<th class="total-col">篩選區間總平均</th></tr></thead><tbody>`;
+
+    emps.forEach(emp => {
+      pHtml += `<tr><td class="sticky-col">${emp.empLabel}</td>`;
+      periodsDesc.forEach((p, idx) => {
+        const hidePrint = (isWeekly && idx >= 10) ? ' no-print' : '';
+        const c = cellEffective[`${emp.empId}||${p}`];
+        if (c && !isNaN(c.avg)) {
+          const titleAttr = c.note ? ` title="${c.note}"` : '';
+          pHtml += `<td class="num ${scoreClass(c.avg)}${hidePrint}"${titleAttr}>${fmt(c.avg)}</td>`;
+        } else {
+          pHtml += `<td class="center${hidePrint}">-</td>`;
+        }
+      });
+      const tAgg = empTotalAgg[emp.empId];
+      const tAvg = tAgg ? (tAgg.sum / tAgg.count) : NaN;
+      pHtml += `<td class="num total-col ${scoreClass(tAvg)}">${fmt(tAvg)}</td></tr>`;
+    });
+
+    pHtml += `<tr class="summary-row"><td class="sticky-col">各期全員平均</td>`;
+    periodsDesc.forEach((p, idx) => {
+      const hidePrint = (isWeekly && idx >= 10) ? ' no-print' : '';
+      const pAgg = periodTotalAgg[p];
+      const pAvg = pAgg ? (pAgg.sum / pAgg.count) : NaN;
+      pHtml += `<td class="num${hidePrint}">${fmt(pAvg)}</td>`;
+    });
+    const gAvg = grandCount > 0 ? (grandSum / grandCount) : NaN;
+    pHtml += `<td class="num total-col">${fmt(gAvg)}</td></tr></tbody></table>`;
+  }
+
+  // Render Vertical HTML
+  const vertPeriods = (fVertPeriod !== 'ALL') ? periodsDesc.filter(p => p === fVertPeriod) : periodsDesc;
+  let vHtml = '';
+  let vRowsCount = 0;
+  let vSum = 0, vCount = 0;
+  let vBody = '';
+
+  vertPeriods.forEach(p => {
+    let firstInGroup = true;
+    emps.forEach(emp => {
+      const c = cellEffective[`${emp.empId}||${p}`];
+      if (!c || isNaN(c.avg)) return;
+      if (fScore !== 'ALL' && !matchScoreTier(c.avg, fScore)) return;
+      const badgeHtml = c.note ? `<span class="supp-tag no-print">${c.note}</span>` : '';
+      vBody += `<tr>
+        <td class="center" style="font-weight:${firstInGroup ? '700' : '400'};">${p}</td>
+        <td class="center">${emp.empId}</td>
+        <td>${emp.name}</td>
+        <td>${emp.empLabel}${badgeHtml}</td>
+        <td class="num ${scoreClass(c.avg)}">${fmt(c.avg)}</td>
+      </tr>`;
+      firstInGroup = false;
+      vRowsCount++;
+      vSum += c.avg;
+      vCount += 1;
+    });
+  });
+
+  if (vRowsCount === 0) {
+    vHtml = '<div style="padding:16px; text-align:center; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:6px;">目前篩選條件下無符合的明細紀錄</div>';
+  } else {
+    const vAvg = vCount > 0 ? (vSum / vCount) : NaN;
+    vHtml = `<table><thead><tr><th>週期（最新排最上）</th><th>工號</th><th>姓名</th><th>人員統整</th><th>平均分數</th></tr></thead><tbody>${vBody}<tr class="summary-row"><td colspan="4" class="center">顯示明細總平均</td><td class="num">${fmt(vAvg)}</td></tr></tbody></table>`;
+  }
+
+  // Compatibility adapter for Excel export (`cellAgg` shape `{sum, count}`)
+  const cellAggCompat = {};
+  Object.entries(cellEffective).forEach(([k, v]) => {
+    cellAggCompat[k] = { sum: v.avg, count: 1 };
+  });
+
+  const gAvg = grandCount > 0 ? (grandSum / grandCount) : NaN;
+  return { pHtml, vHtml, periodsDesc, emps, cellAgg: cellAggCompat, empTotalAgg, periodTotalAgg, gAvg };
+}
+
+function getSecFilters(prefix) {
+  return {
+    period: document.getElementById(`flt-${prefix}-period`).value,
+    dept: document.getElementById(`flt-${prefix}-dept`).value,
+    emp: document.getElementById(`flt-${prefix}-emp`).value,
+    score: document.getElementById(`flt-${prefix}-score`).value,
+    kw: document.getElementById(`flt-${prefix}-kw`).value.trim(),
+    vertPeriod: document.getElementById(`flt-${prefix}-vert-period`).value
+  };
+}
+
+function renderSection(prefix) {
+  const allRecs = getAllCombinedRecords();
+  if (!allRecs || allRecs.length === 0) return;
+  const baseRecords = getFilteredRecords();
+  if (!window._latestStats) window._latestStats = {};
+
+  if (prefix === 'bi') {
+    const biStats = buildPeriodStats(baseRecords, 'biStr', 'biNum', false, getSecFilters('bi'));
+    document.getElementById('tbl-bi-pivot').innerHTML = biStats.pHtml;
+    document.getElementById('tbl-bi-vert').innerHTML = biStats.vHtml;
+    document.getElementById('badge-bimonthly').textContent = `顯示 ${biStats.periodsDesc.length} 個雙月區間・${biStats.emps.length} 人（最新：${biStats.periodsDesc[0] || '-'}）`;
+    window._latestStats.biStats = biStats;
+  } else if (prefix === 'mo') {
+    const moStats = buildPeriodStats(baseRecords, 'mStr', 'mNum', false, getSecFilters('mo'));
+    document.getElementById('tbl-mo-pivot').innerHTML = moStats.pHtml;
+    document.getElementById('tbl-mo-vert').innerHTML = moStats.vHtml;
+    document.getElementById('badge-monthly').textContent = `顯示 ${moStats.periodsDesc.length} 個月份・${moStats.emps.length} 人（最新：${moStats.periodsDesc[0] || '-'}）`;
+    window._latestStats.moStats = moStats;
+  } else if (prefix === 'wk') {
+    const wkStats = buildPeriodStats(baseRecords, 'cleanWeek', 'wNum', true, getSecFilters('wk'));
+    document.getElementById('tbl-wk-pivot').innerHTML = wkStats.pHtml;
+    document.getElementById('tbl-wk-vert').innerHTML = wkStats.vHtml;
+    document.getElementById('badge-weekly').textContent = `顯示 ${wkStats.periodsDesc.length} 週・${wkStats.emps.length} 人（最新：${wkStats.periodsDesc[0] || '-'}）`;
+    window._latestStats.wkStats = wkStats;
+  }
+}
+
+function renderAll() {
+  const allRecs = getAllCombinedRecords();
+  const hasData = allRecs.length > 0;
+  document.getElementById('emptyState').style.display = hasData ? 'none' : 'block';
+  document.getElementById('kpiGrid').style.display = hasData ? 'grid' : 'none';
+  document.getElementById('controlBar').style.display = hasData ? 'flex' : 'none';
+  document.getElementById('btnExportExcel').disabled = !hasData;
+  document.getElementById('btnExportHTML').disabled = !hasData;
+  document.getElementById('btnPrintPDF').disabled = !hasData;
+  document.getElementById('btnClearData').style.display = hasData ? 'inline-flex' : 'none';
+
+  // Supplemental status bar
+  const suppBar = document.getElementById('suppStatusBar');
+  if (suppRecords.length > 0) {
+    suppBar.style.display = 'flex';
+    const suppEmps = new Set(suppRecords.map(r => r.empId)).size;
+    const suppMonths = [...new Set(suppRecords.map(r => r.mStr))].join('、');
+    document.getElementById('suppStatusText').innerHTML =
+      `➕ <b>已合併補打分資料</b>（${suppFileNames.join('、') || '貼上資料'}）：共 <b>${suppEmps}</b> 人、<b>${suppRecords.length}</b> 筆月平均分數（月份：${suppMonths}）— 重疊月份已自動與原分數取平均`;
+  } else {
+    suppBar.style.display = 'none';
+  }
+
+  const secs = ['bimonthly', 'monthly', 'weekly'];
+  if (!hasData) {
+    document.getElementById('noticeBar').style.display = 'none';
+    secs.forEach(s => document.getElementById('sec-' + s).style.display = 'none');
+    return;
+  }
+  secs.forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    el.style.display = (activeTab === 'all' || activeTab === s) ? 'block' : 'none';
+  });
+  checkAnomalies(allRecs);
+  const records = getFilteredRecords();
+
+  renderSection('bi');
+  renderSection('mo');
+  renderSection('wk');
+
+  const showVert = document.getElementById('showVerticalList').checked;
+  document.querySelectorAll('.vertical-block').forEach(el => {
+    el.style.display = showVert ? 'block' : 'none';
+  });
+
+  // Render KPI cards
+  const allBi = buildPeriodStats(records, 'biStr', 'biNum', false, null);
+  const allWk = buildPeriodStats(records, 'cleanWeek', 'wNum', true, null);
+
+  const latestBi = allBi.periodsDesc[0] || '-';
+  const latestBiAgg = allBi.periodTotalAgg[latestBi];
+  const latestBiAvg = latestBiAgg ? (latestBiAgg.sum / latestBiAgg.count) : NaN;
+
+  const latestWk = allWk.periodsDesc[0] || '-';
+  const latestWkAgg = allWk.periodTotalAgg[latestWk];
+  const latestWkAvg = latestWkAgg ? (latestWkAgg.sum / latestWkAgg.count) : NaN;
+
+  let topName = '-', topScore = -1;
+  allBi.emps.forEach(emp => {
+    const agg = allBi.cellAgg[`${emp.empId}||${latestBi}`];
+    if (agg && agg.count > 0) {
+      const avg = agg.sum / agg.count;
+      if (avg > topScore) { topScore = avg; topName = `${emp.name} (${fmt(avg)})`; }
+    }
+  });
+
+  const srcTitle = currentFileName || (suppFileNames.length ? suppFileNames.join('+') : '評分資料');
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">統計人數／總資料筆數</div>
+      <div class="kpi-value">${allBi.emps.length} 人 / ${records.length} 筆</div>
+      <div class="kpi-sub">來源：${srcTitle}${suppRecords.length ? ` (含補打分 ${suppRecords.length} 筆)` : ''}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">全期總平均分數</div>
+      <div class="kpi-value">${fmt(allBi.gAvg)} 分</div>
+      <div class="kpi-sub">涵蓋 ${allBi.periodsDesc.length} 個雙月區間</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">最新雙月平均（${latestBi}）</div>
+      <div class="kpi-value">${fmt(latestBiAvg)} 分</div>
+      <div class="kpi-sub">最新雙月最高：${topName}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">最新一週平均（${latestWk}）</div>
+      <div class="kpi-value">${fmt(latestWkAvg)} 分</div>
+      <div class="kpi-sub">${allWk.periodsDesc.length > 0 ? `共 ${allWk.periodsDesc.length} 週明細` : '目前僅含月平均補打分'}</div>
+    </div>
+  `;
+}
+
+function switchTab(tab, btn) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const secs = ['bimonthly', 'monthly', 'weekly'];
+  secs.forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    if (tab === 'all' || tab === s) {
+      el.style.display = 'block';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+// Drag & drop and File Input handling (Main + Supplemental, Chrome hardened)
+function extractDroppedFile(dataTransfer) {
+  if (!dataTransfer) return null;
+  if (dataTransfer.items && dataTransfer.items.length > 0) {
+    for (let i = 0; i < dataTransfer.items.length; i++) {
+      if (dataTransfer.items[i].kind === 'file') {
+        const f = dataTransfer.items[i].getAsFile();
+        if (f) return f;
+      }
+    }
+  }
+  if (dataTransfer.files && dataTransfer.files.length > 0) {
+    return dataTransfer.files[0];
+  }
+  return null;
+}
+
+function bindDropZone(el, mode) {
+  ['dragenter', 'dragover'].forEach(evtName => {
+    el.addEventListener(evtName, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      el.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'dragend'].forEach(evtName => {
+    el.addEventListener(evtName, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      el.classList.remove('dragover');
+    });
+  });
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    el.classList.remove('dragover');
+    const file = extractDroppedFile(e.dataTransfer);
+    if (file) {
+      processUploadedFile(file, mode);
+    }
+  });
+}
+
+// Prevent browser from navigating away if dropped slightly outside a dropzone; default to main sheet
+['dragenter', 'dragover'].forEach(evtName => {
+  window.addEventListener(evtName, e => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  }, false);
+});
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  const file = extractDroppedFile(e.dataTransfer);
+  if (file) {
+    processUploadedFile(file, 'main');
+  }
+}, false);
+
+const dropZone = document.getElementById('dropZone');
+const suppDropZone = document.getElementById('suppDropZone');
+bindDropZone(dropZone, 'main');
+bindDropZone(suppDropZone, 'supp');
+
+function handleFileSelect(e) {
+  if (e.target.files && e.target.files[0]) {
+    processUploadedFile(e.target.files[0], 'main');
+  }
+}
+
+function handleSuppFileSelect(e) {
+  if (e.target.files && e.target.files[0]) {
+    processUploadedFile(e.target.files[0], 'supp');
+  }
+}
+
+function processUploadedFile(file, mode = 'main') {
+  const baseName = file.name.replace(/\.[^/.]+$/, "");
+  if (typeof XLSX === 'undefined') {
+    alert('目前為完全無網路環境且瀏覽器未快取 SheetJS，請改用右上角「貼上」功能直接從 Excel 複製貼上！');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      if (mode === 'supp') {
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        ingestSupplementalRows(jsonRows, baseName);
+      } else {
+        const targetSheet = wb.SheetNames.includes('週評分-明細') ? '週評分-明細' : wb.SheetNames[0];
+        const ws = wb.Sheets[targetSheet];
+        const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        currentFileName = baseName;
+        ingestRowObjects(jsonRows);
+      }
+    } catch (err) {
+      alert('檔案解析失敗：' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function ingestRowObjects(jsonRows) {
+  const mapped = jsonRows.map(row => {
+    const keys = Object.keys(row);
+    const findVal = (patterns) => {
+      const k = keys.find(key => patterns.some(p => key.includes(p)));
+      return k ? row[k] : '';
+    };
+    return {
+      bimonth: findVal(['雙月']),
+      month: findVal(['月份']),
+      fillDate: findVal(['填寫日期', '日期']),
+      weekRaw: findVal(['評分週別', '週別']),
+      empRaw: findVal(['倉庫人員清單', '人員', '員工']),
+      score: findVal(['總計', 'Sum Total', '總分'])
+    };
+  });
+
+  const normalized = normalizeRows(mapped);
+  if (normalized.length === 0) {
+    alert('未找到有效的評分資料，請確認工作表包含「評分週別」、「倉庫人員清單」與「總計Sum Total」欄位。');
+    return;
+  }
+  rawRecords = normalized;
+  syncEmployeeMetadata();
+  populateDeptFilter();
+  renderAll();
+}
+
+// Parse supplemental monthly table (e.g., 員工評分表簡易版.xlsx: Col 0 = Employee Info, Col 1..N = "9月平均分", "10月平均分", "11月平均分"...)
+function parseMonthHeader(headerStr) {
+  const h = String(headerStr || '').trim();
+  // Match Chinese month like "9月平均分", "10月", "11月分數"
+  const mZh = h.match(/^(\d{1,2})\s*月/);
+  if (mZh) {
+    const mNum = parseInt(mZh[1], 10);
+    if (mNum >= 1 && mNum <= 12) return mNum;
+  }
+  // Match English month like "Sep", "Oct", "Nov"
+  const mEn = h.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i);
+  if (mEn) {
+    const key = mEn[1][0].toUpperCase() + mEn[1].slice(1,3).toLowerCase();
+    return MONTH_MAP[key] || 0;
+  }
+  return 0;
+}
+
+function ingestSupplementalRows(jsonRows, sourceLabel = '補打分表') {
+  if (!jsonRows || jsonRows.length === 0) {
+    alert('補打分檔案中沒有資料列。');
+    return;
+  }
+  const keys = Object.keys(jsonRows[0]);
+  // Identify employee column (usually first column or __EMPTY / 倉庫人員清單 / 姓名)
+  let empCol = keys.find(k => ['倉庫人員清單', '人員', '員工', '姓名'].some(p => k.includes(p))) || keys[0];
+
+  // Identify month columns
+  const monthCols = [];
+  keys.forEach(k => {
+    if (k === empCol) return;
+    const mNum = parseMonthHeader(k);
+    if (mNum >= 1 && mNum <= 12) {
+      monthCols.push({ colName: k, mNum, mStr: NUM_TO_MONTH_STR[mNum] });
+    }
+  });
+
+  if (monthCols.length === 0) {
+    alert('無法辨識補打分檔案中的月份欄位（標題需包含如「9月平均分」、「10月平均分」或「Sep」等月份名稱）。');
+    return;
+  }
+
+  const newSupp = [];
+  jsonRows.forEach((row, rIdx) => {
+    const empRaw = row[empCol];
+    const emp = parseEmployee(empRaw);
+    if (!emp.name) return;
+
+    monthCols.forEach(mc => {
+      const val = row[mc.colName];
+      if (val === '' || val === null || val === undefined) return;
+      const numScore = Number(val);
+      if (isNaN(numScore)) return;
+
+      const biStr = BIMONTH_NAMES[mc.mNum];
+      const biNum = BIMONTH_ORDER[biStr] || Math.ceil(mc.mNum / 2);
+      newSupp.push({
+        idx: rIdx,
+        empId: emp.empId,
+        name: emp.name,
+        role: emp.role,
+        mStr: mc.mStr,
+        mNum: mc.mNum,
+        biStr,
+        biNum,
+        cleanWeek: '',
+        wNum: 0,
+        fillDate: '',
+        score: numScore
+      });
+    });
+  });
+
+  if (newSupp.length === 0) {
+    alert('未解析到有效的補打分數值，請確認各月份欄位內含有數字分數。');
+    return;
+  }
+
+  // Replace or append? Append so multiple supplemental sheets can be loaded, while avoiding exact duplicate uploads of the same file
+  suppRecords = [...suppRecords, ...newSupp];
+  if (!suppFileNames.includes(sourceLabel)) suppFileNames.push(sourceLabel);
+  if (!currentFileName) currentFileName = sourceLabel;
+
+  syncEmployeeMetadata();
+  populateDeptFilter();
+  renderAll();
+}
+
+// Paste Modal functions (supports 'main' and 'supp')
+function openPasteModal(mode = 'main') {
+  pasteMode = mode;
+  document.getElementById('pasteArea').value = '';
+  if (mode === 'supp') {
+    document.getElementById('pasteModalTitle').textContent = '📝 貼上補打分資料（簡易月平均格式）';
+    document.getElementById('pasteModalDesc').textContent = '請在 Excel 補打分表（包含人員欄位與「9月平均分、10月平均分...」標題列）全選複製後貼入下方：';
+  } else {
+    document.getElementById('pasteModalTitle').textContent = '📋 直接貼上主評分明細資料（完全無需網路）';
+    document.getElementById('pasteModalDesc').textContent = '請在 Excel 的「週評分-明細」全選（Ctrl+A）並複製（Ctrl+C），貼入下方框內後點擊「開始解析計算」。';
+  }
+  document.getElementById('pasteModal').classList.add('open');
+}
+function closePasteModal() { document.getElementById('pasteModal').classList.remove('open'); }
+
+function parsePastedText() {
+  const text = document.getElementById('pasteArea').value.trim();
+  if (!text) return;
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) {
+    alert('請貼上包含標題列與至少一筆資料的內容。');
+    return;
+  }
+  const headers = lines[0].split('\t').map(h => h.trim());
+  const jsonRows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split('\t');
+    const obj = {};
+    headers.forEach((h, idx) => {
+      const key = h || `__EMPTY_${idx}`;
+      obj[key] = cols[idx] !== undefined ? cols[idx].trim() : '';
+    });
+    jsonRows.push(obj);
+  }
+  if (pasteMode === 'supp') {
+    ingestSupplementalRows(jsonRows, '手動貼上補打分');
+  } else {
+    currentFileName = "手動貼上明細資料";
+    ingestRowObjects(jsonRows);
+  }
+  closePasteModal();
+}
+
+// Export Excel
+function exportExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('目前為離線狀態且未載入 SheetJS 套件，請先使用「導出 PDF 統計報告」功能。');
+    return;
+  }
+  const { biStats, moStats, wkStats } = window._latestStats;
+  const wb = XLSX.utils.book_new();
+
+  const buildSheetFromStats = (stats, periodTitle) => {
+    const aoa = [];
+    aoa.push([`${periodTitle}橫向趨勢對照表（最新排最左）`]);
+    aoa.push(['人員統整', ...stats.periodsDesc, '全期總平均']);
+    stats.emps.forEach(emp => {
+      const row = [emp.empLabel];
+      stats.periodsDesc.forEach(p => {
+        const agg = stats.cellAgg[`${emp.empId}||${p}`];
+        row.push(agg && agg.count > 0 ? Number((agg.sum / agg.count).toFixed(2)) : '-');
+      });
+      const tAgg = stats.empTotalAgg[emp.empId];
+      row.push(tAgg ? Number((tAgg.sum / tAgg.count).toFixed(2)) : '-');
+      aoa.push(row);
+    });
+    const avgRow = ['各期全員平均'];
+    stats.periodsDesc.forEach(p => {
+      const pAgg = stats.periodTotalAgg[p];
+      avgRow.push(pAgg ? Number((pAgg.sum / pAgg.count).toFixed(2)) : '-');
+    });
+    avgRow.push(Number(stats.gAvg.toFixed(2)));
+    aoa.push(avgRow);
+
+    aoa.push([]);
+    aoa.push([`${periodTitle}垂直分期明細表（最新排最上）`]);
+    aoa.push([periodTitle, '工號', '姓名', '人員統整', '評分筆數', '平均分數']);
+    stats.periodsDesc.forEach(p => {
+      stats.emps.forEach(emp => {
+        const agg = stats.cellAgg[`${emp.empId}||${p}`];
+        if (agg && agg.count > 0) {
+          aoa.push([p, emp.empId, emp.name, emp.empLabel, agg.count, Number((agg.sum / agg.count).toFixed(2))]);
+        }
+      });
+    });
+    return XLSX.utils.aoa_to_sheet(aoa);
+  };
+
+  XLSX.utils.book_append_sheet(wb, buildSheetFromStats(wkStats, '週平均'), '週平均');
+  XLSX.utils.book_append_sheet(wb, buildSheetFromStats(moStats, '月平均'), '月平均');
+  XLSX.utils.book_append_sheet(wb, buildSheetFromStats(biStats, '雙月平均'), '雙月平均');
+
+  XLSX.writeFile(wb, `${currentFileName}_統計報表.xlsx`);
+}
+
+// Export Standalone Result HTML
+function exportResultHTML() {
+  const allRecs = getAllCombinedRecords();
+  if (!allRecs || allRecs.length === 0 || !window._latestStats) return;
+  const { biStats, moStats, wkStats } = window._latestStats;
+  const now = new Date();
+  const ts = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const dept = document.getElementById('deptFilter').value;
+  const kw = document.getElementById('searchInput').value.trim();
+  const filterDesc = [
+    dept === 'ALL' ? '全部部門／職稱' : `部門／職稱：${dept}`,
+    kw ? `關鍵字：${kw}` : ''
+  ].filter(Boolean).join(' ｜ ');
+
+  const kpiHTML = document.getElementById('kpiGrid').innerHTML.replace(/\s*\(含補打分\s*\d+\s*筆\)/g, '');
+
+
+  const styleContent = document.querySelector('style').innerHTML;
+
+  const makeFilterBar = (prefix, labelText) => `
+    <div class="sec-filter-bar no-print">
+      <label>🔍 ${labelText}篩選：</label>
+      <input type="text" placeholder="搜尋工號、姓名、部門或週期..." oninput="filterLocalTables('${prefix}', this.value)">
+      <select onchange="filterLocalScore('${prefix}', this.value)">
+        <option value="ALL">全部分數等級</option>
+        <option value="HIGH">含 90分以上</option>
+        <option value="WARN">含 未滿80分</option>
+        <option value="LOW">含 未滿75分</option>
+      </select>
+    </div>`;
+
+  const standaloneHTML = `<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${currentFileName} — 員工評分統計分析結果</title>
+<style>
+${styleContent}
+.result-banner {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.result-banner strong { color: var(--primary); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>${currentFileName} — 員工評分統計分析結果</h1>
+    <div class="sub">篩選條件：${filterDesc} ｜ 排序方式：最新週期優先 ｜ 匯出時間：${ts}</div>
+  </div>
+  <div class="toolbar">
+    <button class="btn-pdf" onclick="window.print()">🖨️ 導出 PDF 統計報告</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="print-only-header">
+    <div>
+      <h1>${currentFileName} — 統計分析報告</h1>
+      <div style="font-size:9.5pt; color:#334155; margin-top:2px;">篩選條件：${filterDesc} ｜ 排序方式：最新週期優先</div>
+    </div>
+    <div class="meta">製表時間：${ts}<br>共 ${allRecs.length} 筆評分資料</div>
+  </div>
+
+  <div class="result-banner no-print">
+    <div><strong>📊 靜態統計報告快照</strong>（可直接分享或離線開啟檢視，各清單皆內建即時篩選功能）</div>
+    <div>篩選條件：${filterDesc} ｜ 製表時間：${ts}</div>
+  </div>
+
+  <div class="kpi-grid">${kpiHTML}</div>
+
+  <div class="control-bar">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterSec('all', this)">📊 全部總覽</button>
+      <button class="tab-btn" onclick="filterSec('bimonthly', this)">🗓️ 雙月平均</button>
+      <button class="tab-btn" onclick="filterSec('monthly', this)">📅 月平均</button>
+      <button class="tab-btn" onclick="filterSec('weekly', this)">⏱️ 週平均</button>
+    </div>
+    <div class="filters">
+      <label class="chk-label">
+        <input type="checkbox" checked onchange="toggleVert(this.checked)"> 顯示垂直明細表（最新排最上）
+      </label>
+    </div>
+  </div>
+
+  <div id="sec-bimonthly" class="section-card" data-kw="" data-score="ALL">
+    <div class="section-header">
+      <h2>1. 雙月平均統計（1,2月一次；3,4月一次以此類推 — 最新排最左／最上）</h2>
+      <span class="badge">顯示 ${biStats.periodsDesc.length} 個雙月區間・${biStats.emps.length} 人</span>
+    </div>
+    ${makeFilterBar('bimonthly', '雙月清單')}
+    <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【橫向趨勢對照表】最新雙月排最左側</h3>
+    <div class="table-wrap">${biStats.pHtml.replace(/\s+title="[^"]*"/g, '')}</div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【垂直分期明細表】最新雙月排最上方</h3>
+      <div class="table-wrap">${biStats.vHtml.replace(/<span class="supp-tag[^"]*">[^<]*<\/span>/g, '')}</div>
+    </div>
+  </div>
+
+  <div id="sec-monthly" class="section-card page-break-before" data-kw="" data-score="ALL">
+    <div class="section-header">
+      <h2>2. 月平均統計（最新月份排最左／最上）</h2>
+      <span class="badge">顯示 ${moStats.periodsDesc.length} 個月份・${moStats.emps.length} 人</span>
+    </div>
+    ${makeFilterBar('monthly', '月平均清單')}
+    <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【橫向趨勢對照表】最新月份排最左側</h3>
+    <div class="table-wrap">${moStats.pHtml.replace(/\s+title="[^"]*"/g, '')}</div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【垂直分期明細表】最新月份排最上方</h3>
+      <div class="table-wrap">${moStats.vHtml.replace(/<span class="supp-tag[^"]*">[^<]*<\/span>/g, '')}</div>
+    </div>
+  </div>
+
+  <div id="sec-weekly" class="section-card page-break-before" data-kw="" data-score="ALL">
+    <div class="section-header">
+      <h2>3. 週平均統計（最新週別排最左／最上）</h2>
+      <span class="badge">顯示 ${wkStats.periodsDesc.length} 週・${wkStats.emps.length} 人</span>
+    </div>
+    ${makeFilterBar('weekly', '週平均清單')}
+    <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【橫向趨勢對照表】最新週別排最左側（PDF 列印自動顯示最近 10 週以確保版面清晰）</h3>
+    <div class="table-wrap">${wkStats.pHtml.replace(/\s+title="[^"]*"/g, '')}</div>
+    <div class="vertical-block" style="margin-top:18px;">
+      <h3 class="sub-table-title" style="font-size:13.5px; color:#334155; margin:0 0 8px;">【垂直分期明細表】最新週別排最上方</h3>
+      <div class="table-wrap">${wkStats.vHtml.replace(/<span class="supp-tag[^"]*">[^<]*<\/span>/g, '')}</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterSec(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['bimonthly', 'monthly', 'weekly'].forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    el.style.display = (tab === 'all' || tab === s) ? 'block' : 'none';
+  });
+}
+function toggleVert(show) {
+  document.querySelectorAll('.vertical-block').forEach(el => {
+    el.style.display = show ? 'block' : 'none';
+  });
+}
+function applySecTableFilter(secId) {
+  const sec = document.getElementById('sec-' + secId);
+  const kw = (sec.dataset.kw || '').toLowerCase();
+  const sc = sec.dataset.score || 'ALL';
+  sec.querySelectorAll('tbody tr:not(.summary-row)').forEach(tr => {
+    const txt = tr.textContent.toLowerCase();
+    const matchKw = !kw || txt.includes(kw);
+    let matchSc = true;
+    if (sc === 'HIGH') matchSc = tr.querySelector('.score-high') !== null;
+    else if (sc === 'WARN') matchSc = tr.querySelector('.score-warn, .score-low') !== null;
+    else if (sc === 'LOW') matchSc = tr.querySelector('.score-low') !== null;
+    tr.style.display = (matchKw && matchSc) ? '' : 'none';
+  });
+}
+function filterLocalTables(secId, val) {
+  document.getElementById('sec-' + secId).dataset.kw = val.trim();
+  applySecTableFilter(secId);
+}
+function filterLocalScore(secId, val) {
+  document.getElementById('sec-' + secId).dataset.score = val;
+  applySecTableFilter(secId);
+}
+<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([standaloneHTML], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${currentFileName}_統計結果報告.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Print / Export PDF
+function printPDF() {
+  const allRecs = getAllCombinedRecords();
+  if (!allRecs || allRecs.length === 0) return;
+  const now = new Date();
+  const ts = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const dept = document.getElementById('deptFilter').value;
+  document.getElementById('printTitle').textContent = `${currentFileName} — 統計分析報告`;
+  document.getElementById('printSub').textContent = `篩選條件：${dept === 'ALL' ? '全部部門／職稱' : dept} ｜ 排序方式：最新週期優先`;
+  document.getElementById('printMeta').innerHTML = `製表時間：${ts}<br>共 ${allRecs.length} 筆評分資料`;
+  window.print();
+}
+
+// Initialize on load
+loadDefaultData();
+</script>
+</body>
+</html>

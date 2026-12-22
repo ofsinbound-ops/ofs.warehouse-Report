@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>標籤批次列印與加工品標籤工具</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif; background: #f0f2f5; color: #000; }
+
+    /* 控制列與操作面板 (螢幕可見、列印時隱藏) */
+    .no-print {
+      background: #ffffff;
+      border-bottom: 1px solid #dcdfe6;
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .toolbar-row {
+      padding: 10px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid #edf0f5;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-row.processed-bar {
+      background: #fffbe6;
+      border-bottom: 1px solid #ffe58f;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .tag-blue { background: #e6f7ff; color: #096dd9; border: 1px solid #91d5ff; }
+    .tag-orange { background: #fff7e6; color: #d46b08; border: 1px solid #ffd591; }
+
+    .btn {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .btn-primary { background: #1890ff; color: white; }
+    .btn-primary:hover { background: #096dd9; }
+    .btn-warning { background: #fa8c16; color: white; }
+    .btn-warning:hover { background: #d46b08; }
+    .btn-success { background: #52c41a; color: white; }
+    .btn-success:hover { background: #389e0d; }
+
+    .status-text {
+      color: #555;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .box-summary-panel {
+      padding: 12px 20px 15px 20px;
+      background: #fafbfc;
+      display: none;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 8px;
+    }
+
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 8px;
+    }
+
+    .store-card {
+      background: #ffffff;
+      border: 1px solid #e1e4e8;
+      border-radius: 4px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .store-badge {
+      background: #e6f7ff;
+      color: #1890ff;
+      border: 1px solid #91d5ff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .store-info-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-left: 8px;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .store-tag-count {
+      font-size: 11px;
+      color: #555;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    /* 螢幕預覽卡片樣式 */
+    .preview-header {
+      text-align: center;
+      padding-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #666;
+    }
+
+    .label-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 20px 30px 20px;
+      gap: 12px;
+    }
+
+    .label-box {
+      width: 200px;
+      height: 140px;
+      background: #ffffff;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px dashed #bbb;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .auto-fit-svg {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .svg-store { height: 18px; }
+
+    /* 商品名稱：最多 2 行、極緊湊行高不截斷字底 */
+    .product-name-clamp {
+      width: 100%;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.1;
+      text-align: center;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-all;
+      margin: 1px 0;
+    }
+
+    .barcode-wrapper {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 1px 0;
+    }
+
+    .barcode-svg {
+      width: 95%;
+      height: 100%;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 96%;
+      height: 18px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .price-item {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .store-only-box {
+      justify-content: center;
+    }
+    .store-only-box .svg-store {
+      height: 36px;
+    }
+
+    /* 加工品專用預覽與列印調整 (貨號 -> 產品 -> 條碼) */
+    .processed-box {
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+    .processed-box .svg-sku {
+      height: 18px;
+    }
+    .processed-box .product-name-clamp {
+      font-size: 11px;
+      line-height: 1.1;
+    }
+    .processed-box .barcode-wrapper {
+      height: 48px;
+    }
+
+    #printSummaryContainer {
+      display: none;
+    }
+
+    /* 列印控制 */
+    @media print {
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff;
+      }
+      .no-print, .preview-header { display: none !important; }
+
+      body.print-mode-labels {
+        @page { margin: 0; }
+      }
+      body.print-mode-labels .label-container {
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+      body.print-mode-labels .label-box {
+        width: 100vw;
+        height: 100vh;
+        max-width: 100%;
+        max-height: 100%;
+        padding: 1.2mm 1.5mm 0.8mm 1.5mm;
+        border: none;
+        box-shadow: none;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      /* 完整標籤垂直高度分配 */
+      body.print-mode-labels .svg-store {
+        height: 17%;
+      }
+      body.print-mode-labels .product-name-clamp {
+        font-size: 8pt;
+        line-height: 1.05;
+        height: 30%;
+        max-height: 30%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+      }
+      body.print-mode-labels .barcode-wrapper {
+        height: 37%;
+        margin: 0;
+      }
+      body.print-mode-labels .barcode-svg {
+        width: 95%;
+        height: 100%;
+      }
+      body.print-mode-labels .price-row {
+        height: 16%;
+        width: 96%;
+        margin: 0 auto;
+      }
+      body.print-mode-labels .price-item {
+        font-size: 8.5pt;
+        line-height: 1;
+      }
+      body.print-mode-labels .store-only-box .svg-store {
+        height: 40%;
+      }
+
+      /* 加工品標籤列印專屬分配 (貨號 19% -> 產品 35% -> 條碼 44%) */
+      body.print-mode-labels .processed-box {
+        padding: 1.5mm 1.5mm 1mm 1.5mm;
+        justify-content: space-between;
+      }
+      body.print-mode-labels .processed-box .svg-sku {
+        height: 19%;
+      }
+      body.print-mode-labels .processed-box .product-name-clamp {
+        font-size: 8.5pt;
+        line-height: 1.05;
+        height: 35%;
+        max-height: 35%;
+      }
+      body.print-mode-labels .processed-box .barcode-wrapper {
+        height: 44%;
+      }
+
+      body.print-mode-labels #printSummaryContainer { display: none !important; }
+
+      /* A4 清單列印模式 */
+      body.print-mode-summary {
+        @page { size: A4 portrait; margin: 15mm; }
+      }
+      body.print-mode-summary .label-container { display: none !important; }
+      body.print-mode-summary #printSummaryContainer {
+        display: block !important;
+        background: #fff;
+        color: #000;
+        width: 100%;
+      }
+      body.print-mode-summary .summary-print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+      body.print-mode-summary .summary-print-table th,
+      body.print-mode-summary .summary-print-table td {
+        border: 1px solid #333;
+        padding: 8px 10px;
+        text-align: left;
+        font-size: 11pt;
+      }
+      body.print-mode-summary .summary-print-table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+      }
+    }
+  </style>
+</head>
+<body class="print-mode-labels">
+
+  <div class="no-print">
+    <!-- 功能一：一般出貨標籤與店家清單 -->
+    <div class="toolbar-row">
+      <span class="section-tag tag-blue">1. 出貨標籤</span>
+      <input type="file" id="standardFileInput" accept=".xls,.xlsx" />
+      <button class="btn btn-primary" onclick="printStandardLabels()">🏷️ 列印出貨標籤</button>
+      <button class="btn btn-success" onclick="printStoreSummary()">📄 列印店家清單 (A4)</button>
+      <span id="standardStatus" class="status-text"></span>
+    </div>
+
+    <!-- 功能二：加工品標籤 (獨立匯入不同格式 Excel) -->
+    <div class="toolbar-row processed-bar">
+      <span class="section-tag tag-orange">2. 加工品標籤</span>
+      <input type="file" id="processedFileInput" accept=".xls,.xlsx" />
+      <button class="btn btn-warning" onclick="printProcessedLabels()">⚙️ 列印加工品標籤</button>
+      <span id="processedStatus" class="status-text"></span>
+    </div>
+
+    <!-- 店家與店號預覽面板 -->
+    <div class="box-summary-panel" id="summaryPanel">
+      <div class="panel-title">📦 店家與店號對照清單</div>
+      <div class="store-grid" id="storeGrid"></div>
+    </div>
+  </div>
+
+  <div id="printSummaryContainer"></div>
+  <div class="preview-header" id="previewHeader" style="display: none;"></div>
+  <div class="label-container" id="labelContainer"></div>
+
+  <script>
+    let standardRows = [];
+    let processedRows = [];
+    let globalStoreBoxList = [];
+    let activePreviewType = ''; // 'standard' 或 'processed'
+
+    function sanitizeBarcode(val) {
+      if (val === undefined || val === null) return '';
+      let str = String(val).trim();
+      if (str.includes('e') || str.includes('E')) {
+        str = Number(val).toLocaleString('fullwide', { useGrouping: false });
+      }
+      if (str.endsWith('.0')) {
+        str = str.slice(0, -2);
+      }
+      return str;
+    }
+
+    function isValidEan13(codeStr) {
+      if (!/^\d{13}$/.test(codeStr)) return false;
+      const digits = codeStr.split('').map(Number);
+      let sOdd = 0, sEven = 0;
+      for (let i = 0; i < 12; i++) {
+        if (i % 2 === 0) sOdd += digits[i];
+        else sEven += digits[i];
+      }
+      const checksum = (10 - ((sOdd + sEven * 3) % 10)) % 10;
+      return checksum === digits[12];
+    }
+
+    function getTextVisualWidth(str) {
+      let len = 0;
+      for (let i = 0; i < str.length; i++) {
+        len += str.charCodeAt(i) > 255 ? 2 : 1;
+      }
+      return len;
+    }
+
+    function buildFitTextSvg(text, className, isBold = false) {
+      const visualWidth = Math.max(getTextVisualWidth(text) * 11, 100);
+      const fontWeight = isBold ? "bold" : "600";
+      return `
+        <svg class="auto-fit-svg ${className}" viewBox="0 0 ${visualWidth} 30" preserveAspectRatio="xMidYMid meet">
+          <text x="50%" y="22" text-anchor="middle" font-size="22" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft JhengHei', sans-serif" font-weight="${fontWeight}" fill="#000">${text}</text>
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 監聽 1：一般出貨標籤檔案匯入
+    // ==========================================
+    document.getElementById('standardFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        standardRows = XLSX.utils.sheet_to_json(sheet, { raw: false });
+
+        renderStandardLabels(standardRows);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // ==========================================
+    // 監聽 2：加工品標籤檔案匯入
+    // ==========================================
+    document.getElementById('processedFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        processedRows = XLSX.utils.sheet_to_json(sheet, { raw: false });
+
+        renderProcessedLabels(processedRows);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // ==========================================
+    // 渲染 1：一般出貨標籤與店家明細
+    // ==========================================
+    function renderStandardLabels(rows) {
+      activePreviewType = 'standard';
+      const container = document.getElementById('labelContainer');
+      const storeGrid = document.getElementById('storeGrid');
+      const summaryPanel = document.getElementById('summaryPanel');
+      const previewHeader = document.getElementById('previewHeader');
+
+      container.innerHTML = '';
+      storeGrid.innerHTML = '';
+
+      let totalPrintCount = 0;
+      let storeCounter = 0;
+
+      // 店家分組統計
+      const storeMap = new Map();
+      rows.forEach(row => {
+        const store = row['店家名'] ? String(row['店家名']).trim() : '';
+        if (!store) return;
+
+        const barcode = sanitizeBarcode(row['條碼']);
+        const count = parseInt(row['列印數量'], 10) || 1;
+        const isStoreOnly = !barcode || barcode === '' || barcode === '0';
+
+        if (!storeMap.has(store)) {
+          storeCounter++;
+          storeMap.set(store, {
+            storeNo: storeCounter,
+            storeName: store,
+            productLabelCount: 0,
+            boxLabelCount: 0
+          });
+        }
+
+        const storeInfo = storeMap.get(store);
+        if (isStoreOnly) {
+          storeInfo.boxLabelCount += count;
+        } else {
+          storeInfo.productLabelCount += count;
+        }
+      });
+
+      globalStoreBoxList = Array.from(storeMap.values());
+      const barcodesToRender = [];
+
+      rows.forEach((row, rowIndex) => {
+        const store = row['店家名'] ? String(row['店家名']).trim() : '';
+        const product = row['產品'] ? String(row['產品']).trim() : '';
+        const barcode = sanitizeBarcode(row['條碼']);
+        const retailPrice = row['零售價'] !== undefined && row['零售價'] !== null ? String(row['零售價']).trim() : '';
+        const memberPrice = row['會員價'] !== undefined && row['會員價'] !== null ? String(row['會員價']).trim() : '';
+        const count = parseInt(row['列印數量'], 10) || 1;
+
+        const isStoreOnly = !barcode || barcode === '' || barcode === '0';
+        const storeInfo = storeMap.get(store);
+        const currentStoreNo = storeInfo ? storeInfo.storeNo : '';
+
+        for (let i = 0; i < count; i++) {
+          totalPrintCount++;
+          const box = document.createElement('div');
+          box.className = 'label-box' + (isStoreOnly ? ' store-only-box' : '');
+
+          if (isStoreOnly) {
+            box.innerHTML = buildFitTextSvg(`${currentStoreNo}.${store}`, 'svg-store', true);
+          } else {
+            const svgId = `std-barcode-${rowIndex}-${i}`;
+            let priceHtml = `<div class="price-item">售價:${retailPrice}</div>`;
+            if (memberPrice !== '' && memberPrice !== 'undefined' && memberPrice !== 'null') {
+              priceHtml += `<div class="price-item">會員價:${memberPrice}</div>`;
+            }
+
+            box.innerHTML = `
+              ${buildFitTextSvg(store, 'svg-store', true)}
+              <div class="product-name-clamp" title="${product}">${product}</div>
+              <div class="barcode-wrapper">
+                <svg id="${svgId}" class="barcode-svg"></svg>
+              </div>
+              <div class="price-row">${priceHtml}</div>
+            `;
+            barcodesToRender.push({ id: svgId, code: barcode, height: 20 });
+          }
+          container.appendChild(box);
+        }
+      });
+
+      drawAllBarcodes(barcodesToRender);
+
+      if (globalStoreBoxList.length > 0) {
+        summaryPanel.style.display = 'block';
+        globalStoreBoxList.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'store-card';
+          card.innerHTML = `
+            <div style="display: flex; align-items: center; overflow: hidden;">
+              <span class="store-badge">${item.storeNo}</span>
+              <span class="store-info-name" title="${item.storeName}">${item.storeName}</span>
+            </div>
+            <div class="store-tag-count">
+              <b>${item.productLabelCount + item.boxLabelCount} 張</b>
+              <span style="font-size: 11px; color: #888;">(品項:${item.productLabelCount} + 箱標:${item.boxLabelCount})</span>
+            </div>
+          `;
+          storeGrid.appendChild(card);
+        });
+      } else {
+        summaryPanel.style.display = 'none';
+      }
+
+      generateSummaryPrintTable();
+      previewHeader.style.display = 'block';
+      previewHeader.innerText = '目前預覽：出貨標籤（完整版）';
+      document.getElementById('standardStatus').innerText = `已載入，共 ${totalPrintCount} 張（${storeCounter} 間店家）`;
+    }
+
+    // ==========================================
+    // 渲染 2：加工品標籤 (順序：貨號 -> 產品 -> 條碼)
+    // ==========================================
+    function renderProcessedLabels(rows) {
+      activePreviewType = 'processed';
+      const container = document.getElementById('labelContainer');
+      const summaryPanel = document.getElementById('summaryPanel');
+      const previewHeader = document.getElementById('previewHeader');
+
+      container.innerHTML = '';
+      summaryPanel.style.display = 'none';
+
+      let totalPrintCount = 0;
+      const barcodesToRender = [];
+
+      rows.forEach((row, rowIndex) => {
+        const sku = row['貨號'] ? String(row['貨號']).trim() : '';
+        const product = row['產品'] ? String(row['產品']).trim() : '';
+        const barcode = sanitizeBarcode(row['條碼']);
+        const count = parseInt(row['列印數量'], 10) || 1;
+
+        if (!sku && !product && !barcode) return;
+
+        for (let i = 0; i < count; i++) {
+          totalPrintCount++;
+          const box = document.createElement('div');
+          box.className = 'label-box processed-box';
+          const svgId = `proc-barcode-${rowIndex}-${i}`;
+
+          box.innerHTML = `
+            ${buildFitTextSvg(sku, 'svg-sku', true)}
+            <div class="product-name-clamp" title="${product}">${product}</div>
+            <div class="barcode-wrapper">
+              <svg id="${svgId}" class="barcode-svg"></svg>
+            </div>
+          `;
+          if (barcode) {
+            barcodesToRender.push({ id: svgId, code: barcode, height: 22 });
+          }
+          container.appendChild(box);
+        }
+      });
+
+      drawAllBarcodes(barcodesToRender);
+
+      previewHeader.style.display = 'block';
+      previewHeader.innerText = '目前預覽：加工品標籤（貨號 ➔ 產品 ➔ 條碼）';
+      document.getElementById('processedStatus').innerText = `已載入加工品清單，共 ${totalPrintCount} 張`;
+    }
+
+    // 統一繪製條碼 (支援 EAN-13 標準排版與 Code128)
+    function drawAllBarcodes(list) {
+      requestAnimationFrame(() => {
+        list.forEach(item => {
+          try {
+            const isEan = isValidEan13(item.code);
+            JsBarcode(`#${item.id}`, item.code, {
+              format: isEan ? "EAN13" : "CODE128",
+              width: isEan ? 1.4 : 1.3,
+              height: item.height,
+              displayValue: true,
+              fontSize: 13,
+              font: "monospace",
+              flat: false,
+              margin: 0
+            });
+          } catch (err) {
+            console.error(`條碼繪製失敗: ${item.code}`, err);
+          }
+        });
+      });
+    }
+
+    // 生成 A4 店家清單
+    function generateSummaryPrintTable() {
+      const printContainer = document.getElementById('printSummaryContainer');
+      if (globalStoreBoxList.length === 0) {
+        printContainer.innerHTML = '';
+        return;
+      }
+
+      const today = new Date().toLocaleDateString('zh-TW');
+      let html = `
+        <div style="text-align: center; margin-bottom: 15px;">
+          <h2 style="font-size: 14pt; margin-bottom: 8px; color: #333;">出貨分貨與店家明細表</h2>
+          <div style="font-size: 13pt; font-weight: bold; color: #000;">出貨日期：${today} ｜ 總店數：${globalStoreBoxList.length} 家</div>
+        </div>
+        <table class="summary-print-table">
+          <thead>
+            <tr>
+              <th style="width: 10%; text-align: center;">店號</th>
+              <th style="width: 42%;">店家名稱</th>
+              <th style="width: 16%; text-align: center;">商品標籤張數</th>
+              <th style="width: 16%; text-align: center;">合計標籤張數</th>
+              <th style="width: 16%; text-align: center;">檢核 / 簽收</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      globalStoreBoxList.forEach(item => {
+        const total = item.productLabelCount + item.boxLabelCount;
+        html += `
+          <tr>
+            <td style="text-align: center; font-weight: bold; font-size: 14pt;">${item.storeNo}</td>
+            <td style="font-weight: 600;">${item.storeName}</td>
+            <td style="text-align: center;">${item.productLabelCount} 張</td>
+            <td style="text-align: center; font-weight: bold;">${total} 張</td>
+            <td></td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+      `;
+
+      printContainer.innerHTML = html;
+    }
+
+    // 觸發列印 1：出貨標籤
+    function printStandardLabels() {
+      if (standardRows.length === 0) {
+        alert('請先在「1. 出貨標籤」選擇匯入 Excel 檔案！');
+        return;
+      }
+      if (activePreviewType !== 'standard') {
+        renderStandardLabels(standardRows);
+      }
+      document.body.className = 'print-mode-labels';
+      setTimeout(() => {
+        window.print();
+      }, 200);
+    }
+
+    // 觸發列印 2：加工品標籤
+    function printProcessedLabels() {
+      if (processedRows.length === 0) {
+        alert('請先在「2. 加工品標籤」選擇匯入加工用 Excel 檔案！');
+        return;
+      }
+      if (activePreviewType !== 'processed') {
+        renderProcessedLabels(processedRows);
+      }
+      document.body.className = 'print-mode-labels';
+      setTimeout(() => {
+        window.print();
+      }, 200);
+    }
+
+    // 觸發列印 3：A4 店家清單
+    function printStoreSummary() {
+      if (globalStoreBoxList.length === 0) {
+        alert('請先在「1. 出貨標籤」匯入出貨 Excel 檔案！');
+        return;
+      }
+      document.body.className = 'print-mode-summary';
+      setTimeout(() => {
+        window.print();
+      }, 200);
+    }
+  </script>
+</body>
+</html>

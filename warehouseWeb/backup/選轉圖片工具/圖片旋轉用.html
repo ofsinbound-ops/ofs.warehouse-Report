@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>證照掃描水平校正與裁切工具</title>
+  <style>
+    :root {
+      --bg-color: #1e1e24;
+      --panel-color: #2b2b36;
+      --text-color: #f0f0f5;
+      --accent-color: #3b82f6;
+      --accent-hover: #2563eb;
+      --border-color: #3f3f4e;
+    }
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", system-ui, sans-serif; }
+    body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    header {
+      background-color: var(--panel-color);
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    .toolbar {
+      background-color: var(--panel-color);
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .control-group {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(0,0,0,0.2); padding: 6px 12px; border-radius: 6px;
+    }
+    button, .file-label {
+      background-color: var(--accent-color);
+      color: white; border: none; padding: 7px 14px;
+      border-radius: 5px; cursor: pointer; font-size: 14px;
+      transition: background 0.15s; display: inline-flex; align-items: center; gap: 4px;
+    }
+    button:hover, .file-label:hover { background-color: var(--accent-hover); }
+    button.secondary { background-color: #4b5563; }
+    button.secondary:hover { background-color: #374151; }
+    button.success { background-color: #10b981; }
+    button.success:hover { background-color: #059669; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    input[type="file"] { display: none; }
+    input[type="range"] { width: 220px; cursor: pointer; }
+    .angle-display {
+      min-width: 58px; text-align: right; font-variant-numeric: tabular-nums;
+      font-weight: bold; color: #60a5fa;
+    }
+    .workspace {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      overflow: auto; padding: 24px; position: relative;
+      background-image: radial-gradient(#383846 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .canvas-wrapper {
+      position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      background: #fff; line-height: 0;
+    }
+    canvas { max-width: 100%; max-height: 75vh; display: block; }
+    /* 水平參考輔助線 */
+    .guide-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-evenly;
+    }
+    .guide-line {
+      width: 100%; height: 1px; background-color: rgba(255, 59, 48, 0.75);
+      box-shadow: 0 0 2px rgba(255,255,255,0.8);
+    }
+    /* 互動裁切框 */
+    #cropBox {
+      position: absolute; border: 2px dashed #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      cursor: move; display: none;
+    }
+    .resize-handle {
+      width: 12px; height: 12px; background: #10b981;
+      position: absolute; right: -6px; bottom: -6px; cursor: nwse-resize;
+      border-radius: 2px;
+    }
+    .hint { color: #9ca3af; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📐 證照掃描水平校正與裁切工具</h1>
+  <span class="hint">支援拖曳圖片至畫面、0.1° 精準旋轉、自動補白底與框選裁切</span>
+</header>
+
+<div class="toolbar">
+  <label class="file-label">
+    📂 選擇圖片
+    <input type="file" id="fileInput" accept="image/*">
+  </label>
+
+  <div class="control-group">
+    <span>旋轉角度：</span>
+    <button class="secondary" id="btnMinus" disabled title="逆時針 0.1°">-0.1°</button>
+    <input type="range" id="angleSlider" min="-15" max="15" step="0.1" value="0" disabled>
+    <button class="secondary" id="btnPlus" disabled title="順時針 0.1°">+0.1°</button>
+    <span class="angle-display" id="angleValue">0.0°</span>
+    <button class="secondary" id="btnReset" disabled>歸零</button>
+  </div>
+
+  <div class="control-group">
+    <label style="cursor:pointer; display:flex; align-items:center; gap:5px; font-size:14px;">
+      <input type="checkbox" id="toggleGuides" checked> 顯示水平參考線
+    </label>
+  </div>
+
+  <div class="control-group">
+    <button class="secondary" id="btnToggleCrop" disabled>✂️ 開啟裁切框</button>
+    <button class="success" id="btnApplyCrop" disabled style="display:none;">確認裁切</button>
+  </div>
+
+  <button class="success" id="btnDownload" disabled>💾 下載結果 (JPG)</button>
+</div>
+
+<div class="workspace" id="dropZone">
+  <div id="emptyPrompt" style="text-align:center; color:#9ca3af;">
+    <p style="font-size:16px; margin-bottom:8px;">請點擊左上角「選擇圖片」或直接將證照圖檔拖曳至此處</p>
+    <p style="font-size:13px;">所有運算皆在本地瀏覽器完成，不會上傳任何圖片</p>
+  </div>
+
+  <div class="canvas-wrapper" id="canvasWrapper" style="display:none;">
+    <canvas id="canvas"></canvas>
+    <div class="guide-overlay" id="guideOverlay">
+      <div class="guide-line"></div>
+      <div class="guide-line"></div>
+      <div class="guide-line"></div>
+      <div class="guide-line"></div>
+      <div class="guide-line"></div>
+    </div>
+    <div id="cropBox">
+      <div class="resize-handle" id="resizeHandle"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const emptyPrompt = document.getElementById('emptyPrompt');
+  const canvasWrapper = document.getElementById('canvasWrapper');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  const angleSlider = document.getElementById('angleSlider');
+  const angleValue = document.getElementById('angleValue');
+  const btnMinus = document.getElementById('btnMinus');
+  const btnPlus = document.getElementById('btnPlus');
+  const btnReset = document.getElementById('btnReset');
+  const toggleGuides = document.getElementById('toggleGuides');
+  const guideOverlay = document.getElementById('guideOverlay');
+
+  const btnToggleCrop = document.getElementById('btnToggleCrop');
+  const btnApplyCrop = document.getElementById('btnApplyCrop');
+  const btnDownload = document.getElementById('btnDownload');
+  const cropBox = document.getElementById('cropBox');
+  const resizeHandle = document.getElementById('resizeHandle');
+
+  let sourceImage = null;
+  let currentAngle = 0;
+  let isCropping = false;
+
+  // 載入圖片處理
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        sourceImage = img;
+        currentAngle = 0;
+        angleSlider.value = 0;
+        updateAngleDisplay();
+        enableControls();
+        emptyPrompt.style.display = 'none';
+        canvasWrapper.style.display = 'block';
+        resetCropMode();
+        renderRotated();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  fileInput.addEventListener('change', (e) => loadImageFile(e.target.files[0]));
+
+  // 支援拖放檔案
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer.files.length > 0) loadImageFile(e.dataTransfer.files[0]);
+  });
+
+  function enableControls() {
+    [angleSlider, btnMinus, btnPlus, btnReset, btnToggleCrop, btnDownload].forEach(el => el.disabled = false);
+  }
+
+  function updateAngleDisplay() {
+    angleValue.textContent = `${parseFloat(currentAngle).toFixed(1)}°`;
+  }
+
+  // 核心旋轉演算法（含自動擴大畫布與補白底）
+  function renderRotated() {
+    if (!sourceImage) return;
+    const rad = (currentAngle * Math.PI) / 180;
+    const sin = Math.abs(Math.sin(rad));
+    const cos = Math.abs(Math.cos(rad));
+
+    const newWidth = Math.round(sourceImage.width * cos + sourceImage.height * sin);
+    const newHeight = Math.round(sourceImage.width * sin + sourceImage.height * cos);
+
+    canvas.width = newWidth;
+    canvas.height = newHeight;
+
+    // 填滿純白底色
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, newWidth, newHeight);
+
+    // 移動至中心點旋轉並繪製
+    ctx.save();
+    ctx.translate(newWidth / 2, newHeight / 2);
+    ctx.rotate(rad);
+    ctx.drawImage(sourceImage, -sourceImage.width / 2, -sourceImage.height / 2);
+    ctx.restore();
+  }
+
+  // 角度控制事件
+  angleSlider.addEventListener('input', (e) => {
+    currentAngle = parseFloat(e.target.value);
+    updateAngleDisplay();
+    renderRotated();
+  });
+
+  btnMinus.addEventListener('click', () => {
+    currentAngle = Math.max(-15, Math.round((currentAngle - 0.1) * 10) / 10);
+    angleSlider.value = currentAngle;
+    updateAngleDisplay();
+    renderRotated();
+  });
+
+  btnPlus.addEventListener('click', () => {
+    currentAngle = Math.min(15, Math.round((currentAngle + 0.1) * 10) / 10);
+    angleSlider.value = currentAngle;
+    updateAngleDisplay();
+    renderRotated();
+  });
+
+  btnReset.addEventListener('click', () => {
+    currentAngle = 0;
+    angleSlider.value = 0;
+    updateAngleDisplay();
+    renderRotated();
+  });
+
+  toggleGuides.addEventListener('change', (e) => {
+    guideOverlay.style.display = e.target.checked ? 'flex' : 'none';
+  });
+
+  // 裁切框邏輯
+  function resetCropMode() {
+    isCropping = false;
+    cropBox.style.display = 'none';
+    btnApplyCrop.style.display = 'none';
+    btnApplyCrop.disabled = true;
+    btnToggleCrop.textContent = '✂️ 開啟裁切框';
+  }
+
+  btnToggleCrop.addEventListener('click', () => {
+    isCropping = !isCropping;
+    if (isCropping) {
+      const rect = canvas.getBoundingClientRect();
+      cropBox.style.display = 'block';
+      cropBox.style.left = `${rect.width * 0.05}px`;
+      cropBox.style.top = `${rect.height * 0.05}px`;
+      cropBox.style.width = `${rect.width * 0.9}px`;
+      cropBox.style.height = `${rect.height * 0.9}px`;
+      btnApplyCrop.style.display = 'inline-flex';
+      btnApplyCrop.disabled = false;
+      btnToggleCrop.textContent = '取消裁切';
+    } else {
+      resetCropMode();
+    }
+  });
+
+  // 拖曳與縮放裁切框
+  let dragAction = null;
+  let startX, startY, startLeft, startTop, startW, startH;
+
+  cropBox.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    dragAction = (e.target === resizeHandle) ? 'resize' : 'move';
+    startX = e.clientX;
+    startY = e.clientY;
+    startLeft = cropBox.offsetLeft;
+    startTop = cropBox.offsetTop;
+    startW = cropBox.offsetWidth;
+    startH = cropBox.offsetHeight;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!dragAction) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const maxW = canvas.offsetWidth;
+    const maxH = canvas.offsetHeight;
+
+    if (dragAction === 'move') {
+      const newLeft = Math.max(0, Math.min(maxW - startW, startLeft + dx));
+      const newTop = Math.max(0, Math.min(maxH - startH, startTop + dy));
+      cropBox.style.left = `${newLeft}px`;
+      cropBox.style.top = `${newTop}px`;
+    } else if (dragAction === 'resize') {
+      const newW = Math.max(30, Math.min(maxW - startLeft, startW + dx));
+      const newH = Math.max(30, Math.min(maxH - startTop, startH + dy));
+      cropBox.style.width = `${newW}px`;
+      cropBox.style.height = `${newH}px`;
+    }
+  });
+
+  window.addEventListener('mouseup', () => { dragAction = null; });
+
+  // 套用裁切並更新為新的基準圖
+  btnApplyCrop.addEventListener('click', () => {
+    const scaleX = canvas.width / canvas.offsetWidth;
+    const scaleY = canvas.height / canvas.offsetHeight;
+
+    const sx = Math.round(cropBox.offsetLeft * scaleX);
+    const sy = Math.round(cropBox.offsetTop * scaleY);
+    const sw = Math.round(cropBox.offsetWidth * scaleX);
+    const sh = Math.round(cropBox.offsetHeight * scaleY);
+
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = sw;
+    tempCanvas.height = sh;
+    tempCanvas.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    const croppedImg = new Image();
+    croppedImg.onload = () => {
+      sourceImage = croppedImg;
+      currentAngle = 0;
+      angleSlider.value = 0;
+      updateAngleDisplay();
+      resetCropMode();
+      renderRotated();
+    };
+    croppedImg.src = tempCanvas.toDataURL('image/png');
+  });
+
+  // 下載結果
+  btnDownload.addEventListener('click', () => {
+    if (isCropping) resetCropMode();
+    const link = document.createElement('a');
+    link.download = `證照轉正_${new Date().getTime()}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.95);
+    link.click();
+  });
+</script>
+</body>
+</html>

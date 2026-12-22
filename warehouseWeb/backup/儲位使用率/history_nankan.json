@@ -1,0 +1,42 @@
+[
+  {
+    "date": "2026-12-04",
+    "warehouse": "南崁倉",
+    "shelf_total": 12416,
+    "shelf_occupied": 7974,
+    "shelf_rate": 64.22,
+    "flat_capacity": null,
+    "flat_occupied": 1276,
+    "flat_rate": null
+  },
+  {
+    "date": "2026-12-11",
+    "warehouse": "南崁倉",
+    "shelf_total": 12416,
+    "shelf_occupied": 8214,
+    "shelf_rate": 66.16,
+    "flat_capacity": null,
+    "flat_occupied": 1154,
+    "flat_rate": null
+  },
+  {
+    "date": "2026-12-18",
+    "warehouse": "南崁倉",
+    "shelf_total": 12416,
+    "shelf_occupied": 8145,
+    "shelf_rate": 65.6,
+    "flat_capacity": null,
+    "flat_occupied": 1118,
+    "flat_rate": null
+  },
+  {
+    "date": "2026-12-25",
+    "warehouse": "南崁倉",
+    "shelf_total": 12416,
+    "shelf_occupied": 7888,
+    "shelf_rate": 63.53,
+    "flat_capacity": null,
+    "flat_occupied": 1189,
+    "flat_rate": null
+  }
+]
