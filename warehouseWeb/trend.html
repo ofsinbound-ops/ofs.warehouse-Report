@@ -83,6 +83,15 @@
   .legend { display: flex; gap: 18px; font-size: 13px; margin-bottom: 10px; flex-wrap: wrap; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
   svg { width: 100%; height: auto; display: block; }
+  .client-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .client-controls select, .client-controls input {
+    padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-family: inherit; font-size: 13px; background: white; color: var(--text); outline: none;
+  }
+  .mini-bar { display: inline-flex; align-items: center; gap: 6px; min-width: 110px; justify-content: flex-end; }
+  .mini-track { width: 56px; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 999px; }
+  .badge-wh { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: white; }
 </style>
 </head>
 <body>
@@ -138,6 +147,58 @@
         </thead>
         <tbody id="tbody-summary">
           <tr><td colspan="8" class="empty">尚無資料</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="client-chart-title">各客戶儲位佔比趨勢圖 (%)</div>
+    <div class="client-controls">
+      <select id="client-metric-select" onchange="renderClients()">
+        <option value="total_share_pct">總儲位佔比 (%)</option>
+        <option value="shelf_share_pct">貨架佔比 (%)</option>
+        <option value="flat_share_pct">平面佔比 (%)</option>
+      </select>
+      <select id="client-select-filter" onchange="renderClients()">
+        <option value="TOP5">顯示前 5 大客戶</option>
+        <option value="TOP10">顯示前 10 大客戶</option>
+      </select>
+      <input type="text" id="client-search-input" placeholder="搜尋客戶簡稱..." oninput="renderClients()">
+    </div>
+    <div class="legend" id="client-chart-legend"></div>
+    <div id="client-chart-wrap" class="empty">目前載入的 JSON 尚未包含客戶佔比（clients）資料；使用 v4.0 / v4.9 匯出新週次快照後即可自動顯示。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="client-table-title">各客戶儲位佔比彙總明細（貨架 / 平面 / 總儲位）</div>
+    <div class="client-controls">
+      <select id="client-sort-select" onchange="renderClients()">
+        <option value="TOTAL_DESC">依平均總儲位佔比 高 → 低</option>
+        <option value="SHELF_DESC">依平均貨架佔比 高 → 低</option>
+        <option value="FLAT_DESC">依平均平面佔比 高 → 低</option>
+        <option value="NAME_ASC">依客戶名稱 A → Z</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto; max-height: 460px;">
+      <table>
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>週期</th>
+            <th>倉別</th>
+            <th>客戶簡稱</th>
+            <th class="num">資料筆數</th>
+            <th class="num">平均貨架格數</th>
+            <th class="num">平均貨架佔比</th>
+            <th class="num">平均平面板數</th>
+            <th class="num">平均平面佔比</th>
+            <th class="num">平均總儲位數</th>
+            <th class="num">平均總儲位佔比</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-clients">
+          <tr><td colspan="11" class="empty">目前載入的 JSON 尚未包含客戶佔比（clients）資料；使用 v4.0 / v4.9 匯出新週次快照後即可自動顯示。</td></tr>
         </tbody>
       </table>
     </div>
@@ -338,6 +399,213 @@ function render() {
       <td class="num">${r.avgFlatRate !== null ? r.avgFlatRate.toFixed(2) + '%' : '-'}</td>
     </tr>
   `).join('');
+  renderClients();
+}
+
+const CLIENT_COLORS = ['#0d9488', '#2563eb', '#7c3aed', '#d97706', '#dc2626', '#059669', '#db2777', '#4f46e5', '#0891b2', '#65a30d'];
+
+function shareBarHtml(pct, color) {
+  const v = Number(pct || 0);
+  return `<div class="mini-bar"><div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, Math.max(0, v))}%;background:${color}"></div></div><strong>${v.toFixed(2)}%</strong></div>`;
+}
+
+function populateClientFilterOptions(clientKeys) {
+  const sel = document.getElementById('client-select-filter');
+  if (!sel) return;
+  const prev = sel.value || 'TOP5';
+  const sortedNames = Array.from(new Set(clientKeys)).sort((a, b) => a.localeCompare(b));
+  sel.innerHTML =
+    '<option value="TOP5">顯示前 5 大客戶</option>' +
+    '<option value="TOP10">顯示前 10 大客戶</option>' +
+    sortedNames.map(k => `<option value="KEY:${k}">${k}</option>`).join('');
+  if (prev === 'TOP5' || prev === 'TOP10' || sortedNames.map(k => 'KEY:' + k).includes(prev)) {
+    sel.value = prev;
+  }
+}
+
+function aggregateClients() {
+  const withClients = RAW_DATA.filter(r =>
+    Array.isArray(r.clients) && r.clients.length > 0 &&
+    (CURRENT_WH === 'ALL' || r.warehouse === CURRENT_WH)
+  );
+  const groups = new Map();
+  withClients.forEach(r => {
+    const b = getBucket(r.date, CURRENT_PERIOD);
+    r.clients.forEach(c => {
+      const cname = c.client || '未標示客戶';
+      const key = `${b}|${r.warehouse}|${cname}`;
+      if (!groups.has(key)) {
+        groups.set(key, { bucket: b, warehouse: r.warehouse, client: cname, items: [] });
+      }
+      groups.get(key).items.push(c);
+    });
+  });
+
+  return Array.from(groups.values()).map(g => {
+    const n = g.items.length;
+    const avg = fn => g.items.reduce((a, x) => a + Number(fn(x) || 0), 0) / n;
+    return {
+      bucket: g.bucket,
+      warehouse: g.warehouse,
+      client: g.client,
+      label: CURRENT_WH === 'ALL' ? `${g.client} (${g.warehouse})` : g.client,
+      count: n,
+      shelf_count: avg(x => x.shelf_count),
+      shelf_share_pct: avg(x => x.shelf_share_pct),
+      flat_count: avg(x => x.flat_count),
+      flat_share_pct: avg(x => x.flat_share_pct),
+      total_count: avg(x => x.total_count),
+      total_share_pct: avg(x => x.total_share_pct)
+    };
+  });
+}
+
+function renderClientChart(aggRows, metric, selectedFilter, q) {
+  const wrap = document.getElementById('client-chart-wrap');
+  const legend = document.getElementById('client-chart-legend');
+  if (!wrap || !legend) return;
+
+  if (!aggRows.length) {
+    legend.innerHTML = '';
+    wrap.innerHTML = '目前載入的 JSON 尚未包含客戶佔比（clients）資料；使用 v4.0 / v4.9 匯出新週次快照後即可自動顯示。';
+    return;
+  }
+
+  let filtered = aggRows.filter(r => {
+    if (q && !r.client.toUpperCase().includes(q) && !r.label.toUpperCase().includes(q)) return false;
+    if (selectedFilter.startsWith('KEY:') && r.label !== selectedFilter.slice(4)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    legend.innerHTML = '';
+    wrap.innerHTML = '找不到符合條件的客戶資料';
+    return;
+  }
+
+  // Rank series by latest/average metric
+  const seriesAvg = new Map();
+  filtered.forEach(r => {
+    if (!seriesAvg.has(r.label)) seriesAvg.set(r.label, { sum: 0, n: 0 });
+    const o = seriesAvg.get(r.label);
+    o.sum += r[metric];
+    o.n += 1;
+  });
+  let rankedLabels = Array.from(seriesAvg.entries())
+    .sort((a, b) => (b[1].sum / b[1].n) - (a[1].sum / a[1].n))
+    .map(x => x[0]);
+
+  if (selectedFilter === 'TOP5') rankedLabels = rankedLabels.slice(0, 5);
+  else if (selectedFilter === 'TOP10') rankedLabels = rankedLabels.slice(0, 10);
+
+  const buckets = Array.from(new Set(filtered.map(r => r.bucket))).sort();
+  const maxVal = Math.max(10, ...filtered.filter(r => rankedLabels.includes(r.label)).map(r => r[metric]));
+  const yMax = Math.min(100, Math.ceil(maxVal / 10) * 10);
+
+  legend.innerHTML = rankedLabels.map((lbl, idx) => {
+    const color = CLIENT_COLORS[idx % CLIENT_COLORS.length];
+    return `<span><i class="dot" style="background:${color}"></i>${lbl}</span>`;
+  }).join('');
+
+  const W = 960, H = 300, P = 46;
+  const xStep = buckets.length > 1 ? (W - P * 2) / (buckets.length - 1) : 0;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let i = 0; i <= 5; i++) {
+    const p = (yMax / 5) * i;
+    const y = H - P - (p / yMax) * (H - P * 2);
+    svg += `<line x1="${P}" y1="${y}" x2="${W - P}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    svg += `<text x="${P - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${p.toFixed(0)}%</text>`;
+  }
+  buckets.forEach((b, i) => {
+    const x = buckets.length > 1 ? P + i * xStep : W / 2;
+    if (buckets.length <= 14 || i % Math.ceil(buckets.length / 10) === 0 || i === buckets.length - 1) {
+      svg += `<text x="${x}" y="${H - P + 20}" text-anchor="middle" font-size="11" fill="#64748b">${b}</text>`;
+    }
+  });
+
+  rankedLabels.forEach((lbl, idx) => {
+    const color = CLIENT_COLORS[idx % CLIENT_COLORS.length];
+    const pts = [];
+    buckets.forEach((b, i) => {
+      const found = filtered.find(r => r.bucket === b && r.label === lbl);
+      if (!found) return;
+      const x = buckets.length > 1 ? P + i * xStep : W / 2;
+      const y = H - P - (Math.min(yMax, Math.max(0, found[metric])) / yMax) * (H - P * 2);
+      pts.push({ x, y, val: found[metric], bucket: b });
+    });
+    if (pts.length > 1) {
+      svg += `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>`;
+    }
+    pts.forEach(p => {
+      svg += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${color}"><title>${lbl} (${p.bucket}): ${p.val.toFixed(2)}%</title></circle>`;
+    });
+  });
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+}
+
+function renderClients() {
+  const tbody = document.getElementById('tbody-clients');
+  if (!tbody) return;
+  const metricSel = document.getElementById('client-metric-select');
+  const filterSel = document.getElementById('client-select-filter');
+  const sortMode = document.getElementById('client-sort-select').value;
+  const q = (document.getElementById('client-search-input').value || '').trim().toUpperCase();
+  const metric = metricSel ? metricSel.value : 'total_share_pct';
+
+  const aggRows = aggregateClients();
+  populateClientFilterOptions(aggRows.map(r => r.label));
+  const selectedFilter = filterSel ? filterSel.value : 'TOP5';
+
+  const metricNameMap = {
+    total_share_pct: '總儲位佔比 (%)',
+    shelf_share_pct: '貨架佔比 (%)',
+    flat_share_pct: '平面佔比 (%)'
+  };
+  const periodNameMap = { weekly: '每週平均', monthly: '每月平均', quarterly: '每季平均' };
+  const ct = document.getElementById('client-chart-title');
+  if (ct) ct.textContent = `各客戶${metricNameMap[metric]}趨勢圖 — ${periodNameMap[CURRENT_PERIOD] || ''}`;
+
+  renderClientChart(aggRows, metric, selectedFilter, q);
+
+  if (!aggRows.length) {
+    tbody.innerHTML = `<tr><td colspan="11" class="empty">目前載入的 JSON 尚未包含客戶佔比（clients）資料；使用 v4.0 / v4.9 匯出新週次快照後即可自動顯示。</td></tr>`;
+    return;
+  }
+
+  let rows = aggRows.filter(r => {
+    if (q && !r.client.toUpperCase().includes(q) && !r.label.toUpperCase().includes(q)) return false;
+    if (selectedFilter.startsWith('KEY:') && r.label !== selectedFilter.slice(4)) return false;
+    return true;
+  });
+
+  if (sortMode === 'SHELF_DESC') rows.sort((a, b) => b.bucket.localeCompare(a.bucket) || b.shelf_share_pct - a.shelf_share_pct);
+  else if (sortMode === 'FLAT_DESC') rows.sort((a, b) => b.bucket.localeCompare(a.bucket) || b.flat_share_pct - a.flat_share_pct);
+  else if (sortMode === 'NAME_ASC') rows.sort((a, b) => b.bucket.localeCompare(a.bucket) || a.client.localeCompare(b.client));
+  else rows.sort((a, b) => b.bucket.localeCompare(a.bucket) || b.total_share_pct - a.total_share_pct);
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="11" class="empty">找不到符合條件的客戶資料</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r, i) => {
+    const color = WH_COLOR[r.warehouse] || '#334155';
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><strong>${r.bucket}</strong></td>
+      <td><span class="badge-wh" style="background:${color}">${r.warehouse}</span></td>
+      <td><strong>${r.client}</strong></td>
+      <td class="num">${r.count}</td>
+      <td class="num">${Math.round(r.shelf_count).toLocaleString('zh-TW')}</td>
+      <td class="num">${shareBarHtml(r.shelf_share_pct, color)}</td>
+      <td class="num">${Math.round(r.flat_count).toLocaleString('zh-TW')}</td>
+      <td class="num">${shareBarHtml(r.flat_share_pct, '#d97706')}</td>
+      <td class="num"><strong>${Math.round(r.total_count).toLocaleString('zh-TW')}</strong></td>
+      <td class="num">${shareBarHtml(r.total_share_pct, '#0f172a')}</td>
+    </tr>`;
+  }).join('');
 }
 
 autoLoad();
