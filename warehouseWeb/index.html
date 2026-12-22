@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="last-updated" content="2026/12/22 11:42" />
+  <meta name="last-updated" content="2026/12/22 15:18" />
   <title>東方超捷倉儲系統入口</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,6 +21,8 @@
       --primary-hover: #1e40af;
       --secondary: #0f766e;
       --secondary-hover: #115e59;
+      --trend: #4338ca;
+      --trend-hover: #3730a3;
       --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
       --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.1);
       --radius-lg: 20px;
@@ -173,6 +175,14 @@
       background: var(--secondary);
     }
 
+    .nav-card.trend {
+      grid-column: 1 / -1;
+    }
+
+    .nav-card.trend::before {
+      background: var(--trend);
+    }
+
     .nav-card:hover {
       transform: translateY(-6px);
       box-shadow: var(--shadow-lg);
@@ -181,6 +191,10 @@
 
     .nav-card.nankan:hover {
       border-color: rgba(15, 118, 110, 0.35);
+    }
+
+    .nav-card.trend:hover {
+      border-color: rgba(67, 56, 202, 0.35);
     }
 
     .nav-card:active {
@@ -208,6 +222,11 @@
     .nav-card.nankan .icon-box {
       background: rgba(15, 118, 110, 0.09);
       color: var(--secondary);
+    }
+
+    .nav-card.trend .icon-box {
+      background: rgba(67, 56, 202, 0.09);
+      color: var(--trend);
     }
 
     .folder-tag {
@@ -251,6 +270,10 @@
       color: var(--secondary);
     }
 
+    .nav-card.trend .card-action {
+      color: var(--trend);
+    }
+
     .nav-card:hover .card-action {
       background: var(--primary);
       color: #ffffff;
@@ -258,6 +281,11 @@
 
     .nav-card.nankan:hover .card-action {
       background: var(--secondary);
+      color: #ffffff;
+    }
+
+    .nav-card.trend:hover .card-action {
+      background: var(--trend);
       color: #ffffff;
     }
 
@@ -431,6 +459,27 @@
           <span class="arrow" aria-hidden="true">→</span>
         </div>
       </a>
+
+      <!-- 趨勢總覽 -->
+      <a href="./trend.html" class="nav-card trend" data-name="各倉儲位使用率趨勢總覽">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"></path>
+                <path d="m19 9-5 5-4-4-3 3"></path>
+              </svg>
+            </div>
+            <span class="folder-tag">/trend.html</span>
+          </div>
+          <h2>各倉儲位使用率趨勢總覽</h2>
+          <p>每週 / 每月 / 每季折線圖與彙總統計（自動讀取 history_taipei.json 與 history_nankan.json）</p>
+        </div>
+        <div class="card-action">
+          <span>前往趨勢總覽</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
     </section>
 
     <footer class="footer">
@@ -482,28 +531,28 @@
 
     // 顯示網頁更新時間
     function renderLastUpdated() {
-  const el = document.getElementById("lastUpdated");
-  if (!el) return;
+      const el = document.getElementById("lastUpdated");
+      if (!el) return;
 
-  const meta = document.querySelector('meta[name="last-updated"]');
-  const metaTime = meta ? meta.getAttribute("content").trim() : "";
+      const meta = document.querySelector('meta[name="last-updated"]');
+      const metaTime = meta ? meta.getAttribute("content").trim() : "";
 
-  if (metaTime) {
-    el.textContent = metaTime;
-    return;
-  }
+      if (metaTime) {
+        el.textContent = metaTime;
+        return;
+      }
 
-  if (document.lastModified) {
-    const modDate = new Date(document.lastModified);
-    if (!isNaN(modDate.getTime())) {
-      el.textContent = formatDateTime(modDate, false);
-      return;
+      if (document.lastModified) {
+        const modDate = new Date(document.lastModified);
+        if (!isNaN(modDate.getTime())) {
+          el.textContent = formatDateTime(modDate, false);
+          return;
+        }
+      }
+      el.textContent = "無法取得";
     }
-  }
-  el.textContent = "無法取得";
-}
 
-    // 綁定卡片點擊轉跳提示
+    // 綁定卡片點擊轉跳提示（並加上 ?t= 時間戳記防快取）
     function bindNavigationCards() {
       const overlay = document.getElementById("loadingOverlay");
       const loadingText = document.getElementById("loadingText");
@@ -514,6 +563,11 @@
           // 允許使用者用 Ctrl / Cmd / Shift / 中鍵開新分頁
           if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) {
             return;
+          }
+          const baseHref = card.getAttribute("href");
+          if (baseHref && window.location.protocol !== "file:") {
+            const cleanHref = baseHref.split("?")[0];
+            card.setAttribute("href", `${cleanHref}?t=${Date.now()}`);
           }
           const targetName = card.getAttribute("data-name") || "系統";
           loadingText.textContent = `正在前往 ${targetName}...`;
