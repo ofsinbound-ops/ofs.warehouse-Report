@@ -1,0 +1,36 @@
+name: Auto Update Timestamp
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'taipei/**'
+      - 'Nankan/**'
+      - 'nankan/**'
+
+permissions:
+  contents: write
+
+jobs:
+  update-timestamp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update last-updated meta tag
+        run: |
+          NOW=$(TZ="Asia/Taipei" date +"%Y\/%m\/%d %H:%M")
+          sed -i "s|<meta name=\"last-updated\" content=\".*\" />|<meta name=\"last-updated\" content=\"${NOW}\" />|g" index.html
+
+      - name: Commit and push if changed
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          if ! git diff --quiet index.html; then
+            git add index.html
+            git commit -m "chore: auto update timestamp [skip ci]"
+            git push
+          fi

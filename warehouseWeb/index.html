@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="last-updated" content="2026/12/22 11:42" />
   <title>東方超捷倉儲系統入口</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  /* 版本更新20261222 */
   <style>
     :root {
       --bg-gradient-1: #f4f7fb;
@@ -453,7 +453,6 @@
      * 若要固定顯示指定的更新時間，請在下方引號內填入日期時間（例如 "2026/12/18 13:50"）；
      * 若留空 ""，則會自動嘗試讀取 document.lastModified。
      */
-    const MANUAL_UPDATED_AT = "2026/12/18 13:50";
 
     // 數字補零工具
     const pad = (n) => String(n).padStart(2, "0");
@@ -483,23 +482,26 @@
 
     // 顯示網頁更新時間
     function renderLastUpdated() {
-      const el = document.getElementById("lastUpdated");
-      if (!el) return;
+  const el = document.getElementById("lastUpdated");
+  if (!el) return;
 
-      if (MANUAL_UPDATED_AT && MANUAL_UPDATED_AT.trim() !== "") {
-        el.textContent = MANUAL_UPDATED_AT.trim();
-        return;
-      }
+  const meta = document.querySelector('meta[name="last-updated"]');
+  const metaTime = meta ? meta.getAttribute("content").trim() : "";
 
-      if (document.lastModified) {
-        const modDate = new Date(document.lastModified);
-        if (!isNaN(modDate.getTime())) {
-          el.textContent = formatDateTime(modDate, false);
-          return;
-        }
-      }
-      el.textContent = "無法取得";
+  if (metaTime) {
+    el.textContent = metaTime;
+    return;
+  }
+
+  if (document.lastModified) {
+    const modDate = new Date(document.lastModified);
+    if (!isNaN(modDate.getTime())) {
+      el.textContent = formatDateTime(modDate, false);
+      return;
     }
+  }
+  el.textContent = "無法取得";
+}
 
     // 綁定卡片點擊轉跳提示
     function bindNavigationCards() {
