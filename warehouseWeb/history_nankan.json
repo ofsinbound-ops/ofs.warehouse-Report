@@ -1,0 +1,18 @@
+[
+  {
+    "date": "2026-12-22",
+    "warehouse": "南崁倉",
+    "shelf_total": 12416,
+    "shelf_occupied": 7974,
+    "shelf_rate": 64.22,
+    "zone_rates": {
+      "A": 66.2,
+      "B": 57.47,
+      "C": 61.56,
+      "D": 67.85
+    },
+    "flat_capacity": null,
+    "flat_occupied": 1276,
+    "flat_rate": null
+  }
+]

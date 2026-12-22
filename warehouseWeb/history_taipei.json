@@ -1,0 +1,30 @@
+[
+  {
+    "date": "2026-12-22",
+    "warehouse": "八里二倉",
+    "shelf_total": 2664,
+    "shelf_occupied": 2057,
+    "shelf_rate": 77.21,
+    "zone_rates": {
+      "F": 74.58,
+      "G": 88.71
+    },
+    "flat_capacity": 1575,
+    "flat_occupied": 1933,
+    "flat_rate": 122.73
+  },
+  {
+    "date": "2026-12-22",
+    "warehouse": "台北港",
+    "shelf_total": 2937,
+    "shelf_occupied": 2276,
+    "shelf_rate": 77.49,
+    "zone_rates": {
+      "H01~H09": 89.05,
+      "H10~H17": 70.98
+    },
+    "flat_capacity": 1100,
+    "flat_occupied": 358,
+    "flat_rate": 32.55
+  }
+]
