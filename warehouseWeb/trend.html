@@ -204,23 +204,43 @@ async function handleManualFiles(files) {
       alert('檔案格式錯誤：' + f.name);
     }
   }
-  if (collected.length) mergeRecords(collected);
+  if (collected.length) {
+    // 手動匯入時先清空既有資料，改用新選擇的檔案呈現
+    RAW_DATA = [];
+    const map = new Map();
+    collected.forEach(r => {
+      if (r && r.date && r.warehouse) map.set(`${r.date}|${r.warehouse}`, r);
+    });
+    RAW_DATA = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById('status-text').textContent = `已手動匯入並取代為 ${RAW_DATA.length} 筆歷史快照紀錄`;
+    render();
+  }
+  // 清空 input 值，確保下次選取相同檔名也能觸發 onchange
+  document.getElementById('file-json').value = '';
 }
 
 async function autoLoad() {
-  if (window.location.protocol === 'file:') return;
+  if (window.location.protocol === 'file:') {
+    document.getElementById('status-text').textContent = '本機開啟無法自動讀取外部 JSON，請點右上角手動匯入快照檔';
+    return;
+  }
   const t = Date.now();
   const collected = [];
   for (const fn of ['history_taipei.json', 'history_nankan.json']) {
     try {
-      const res = await fetch(`./${fn}?t=${t}`);
+      const res = await fetch(`./${fn}?t=${t}`, { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
         if (Array.isArray(json)) collected.push(...json);
       }
     } catch (e) {}
   }
-  if (collected.length) mergeRecords(collected);
+  if (collected.length) {
+    RAW_DATA = [];
+    mergeRecords(collected);
+  } else {
+    document.getElementById('status-text').textContent = '未偵測到 history_taipei.json 或 history_nankan.json，請確認檔案位置或手動匯入';
+  }
 }
 
 function aggregate() {

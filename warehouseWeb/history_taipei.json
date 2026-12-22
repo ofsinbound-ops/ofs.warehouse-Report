@@ -1,30 +1,82 @@
 [
   {
-    "date": "2026-12-22",
+    "date": "2026-12-04",
     "warehouse": "八里二倉",
     "shelf_total": 2664,
     "shelf_occupied": 2057,
     "shelf_rate": 77.21,
-    "zone_rates": {
-      "F": 74.58,
-      "G": 88.71
-    },
     "flat_capacity": 1575,
     "flat_occupied": 1933,
     "flat_rate": 122.73
   },
   {
-    "date": "2026-12-22",
+    "date": "2026-12-04",
     "warehouse": "台北港",
     "shelf_total": 2937,
     "shelf_occupied": 2276,
     "shelf_rate": 77.49,
-    "zone_rates": {
-      "H01~H09": 89.05,
-      "H10~H17": 70.98
-    },
     "flat_capacity": 1100,
     "flat_occupied": 358,
     "flat_rate": 32.55
+  },
+  {
+    "date": "2026-12-11",
+    "warehouse": "八里二倉",
+    "shelf_total": 2664,
+    "shelf_occupied": 2221,
+    "shelf_rate": 83.37,
+    "flat_capacity": 1575,
+    "flat_occupied": 1851,
+    "flat_rate": 117.52
+  },
+  {
+    "date": "2026-12-11",
+    "warehouse": "台北港",
+    "shelf_total": 2937,
+    "shelf_occupied": 2245,
+    "shelf_rate": 76.44,
+    "flat_capacity": 1100,
+    "flat_occupied": 377,
+    "flat_rate": 34.27
+  },
+  {
+    "date": "2026-12-18",
+    "warehouse": "八里二倉",
+    "shelf_total": 2664,
+    "shelf_occupied": 2311,
+    "shelf_rate": 86.75,
+    "flat_capacity": 1575,
+    "flat_occupied": 1777,
+    "flat_rate": 112.83
+  },
+  {
+    "date": "2026-12-18",
+    "warehouse": "台北港",
+    "shelf_total": 2937,
+    "shelf_occupied": 2177,
+    "shelf_rate": 74.12,
+    "flat_capacity": 1100,
+    "flat_occupied": 341,
+    "flat_rate": 31.0
+  },
+  {
+    "date": "2026-12-25",
+    "warehouse": "八里二倉",
+    "shelf_total": 2664,
+    "shelf_occupied": 2214,
+    "shelf_rate": 83.11,
+    "flat_capacity": 1575,
+    "flat_occupied": 1818,
+    "flat_rate": 115.43
+  },
+  {
+    "date": "2026-12-25",
+    "warehouse": "台北港",
+    "shelf_total": 2937,
+    "shelf_occupied": 2334,
+    "shelf_rate": 79.47,
+    "flat_capacity": 1100,
+    "flat_occupied": 351,
+    "flat_rate": 31.91
   }
 ]
