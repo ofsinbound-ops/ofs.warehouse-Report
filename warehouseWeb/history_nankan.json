@@ -30,6 +30,693 @@
     "flat_rate": null
   },
   {
+    "date": "2026-12-24",
+    "warehouse": "南崁倉",
+    "shelf_total": 12416,
+    "shelf_occupied": 8221,
+    "shelf_rate": 66.21,
+    "flat_capacity": null,
+    "flat_occupied": 1355,
+    "flat_rate": null,
+    "clients": [
+      {
+        "client": "GRAB",
+        "shelf_count": 1938,
+        "shelf_share_pct": 23.57,
+        "flat_count": 1009,
+        "flat_share_pct": 74.46,
+        "total_count": 2947,
+        "total_share_pct": 30.77
+      },
+      {
+        "client": "睿能",
+        "shelf_count": 791,
+        "shelf_share_pct": 9.62,
+        "flat_count": 59,
+        "flat_share_pct": 4.35,
+        "total_count": 850,
+        "total_share_pct": 8.88
+      },
+      {
+        "client": "臺灣聯合",
+        "shelf_count": 566,
+        "shelf_share_pct": 6.88,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 566,
+        "total_share_pct": 5.91
+      },
+      {
+        "client": "明基健康生活",
+        "shelf_count": 493,
+        "shelf_share_pct": 6,
+        "flat_count": 16,
+        "flat_share_pct": 1.18,
+        "total_count": 509,
+        "total_share_pct": 5.32
+      },
+      {
+        "client": "莎羅雅",
+        "shelf_count": 439,
+        "shelf_share_pct": 5.34,
+        "flat_count": 2,
+        "flat_share_pct": 0.15,
+        "total_count": 441,
+        "total_share_pct": 4.61
+      },
+      {
+        "client": "天僖",
+        "shelf_count": 418,
+        "shelf_share_pct": 5.08,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 418,
+        "total_share_pct": 4.37
+      },
+      {
+        "client": "至上科技",
+        "shelf_count": 382,
+        "shelf_share_pct": 4.65,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 382,
+        "total_share_pct": 3.99
+      },
+      {
+        "client": "高菱",
+        "shelf_count": 209,
+        "shelf_share_pct": 2.54,
+        "flat_count": 104,
+        "flat_share_pct": 7.68,
+        "total_count": 313,
+        "total_share_pct": 3.27
+      },
+      {
+        "client": "品元",
+        "shelf_count": 279,
+        "shelf_share_pct": 3.39,
+        "flat_count": 8,
+        "flat_share_pct": 0.59,
+        "total_count": 287,
+        "total_share_pct": 3
+      },
+      {
+        "client": "松下銷售",
+        "shelf_count": 177,
+        "shelf_share_pct": 2.15,
+        "flat_count": 50,
+        "flat_share_pct": 3.69,
+        "total_count": 227,
+        "total_share_pct": 2.37
+      },
+      {
+        "client": "富胖達",
+        "shelf_count": 190,
+        "shelf_share_pct": 2.31,
+        "flat_count": 4,
+        "flat_share_pct": 0.3,
+        "total_count": 194,
+        "total_share_pct": 2.03
+      },
+      {
+        "client": "奧托",
+        "shelf_count": 188,
+        "shelf_share_pct": 2.29,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 188,
+        "total_share_pct": 1.96
+      },
+      {
+        "client": "萊卡環球股份有限公司",
+        "shelf_count": 186,
+        "shelf_share_pct": 2.26,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 186,
+        "total_share_pct": 1.94
+      },
+      {
+        "client": "清水溪",
+        "shelf_count": 184,
+        "shelf_share_pct": 2.24,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 184,
+        "total_share_pct": 1.92
+      },
+      {
+        "client": "美商互動",
+        "shelf_count": 159,
+        "shelf_share_pct": 1.93,
+        "flat_count": 6,
+        "flat_share_pct": 0.44,
+        "total_count": 165,
+        "total_share_pct": 1.72
+      },
+      {
+        "client": "佳群",
+        "shelf_count": 158,
+        "shelf_share_pct": 1.92,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 158,
+        "total_share_pct": 1.65
+      },
+      {
+        "client": "愛克發材料",
+        "shelf_count": 103,
+        "shelf_share_pct": 1.25,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 103,
+        "total_share_pct": 1.08
+      },
+      {
+        "client": "愛易通",
+        "shelf_count": 98,
+        "shelf_share_pct": 1.19,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 98,
+        "total_share_pct": 1.02
+      },
+      {
+        "client": "豪邁",
+        "shelf_count": 83,
+        "shelf_share_pct": 1.01,
+        "flat_count": 3,
+        "flat_share_pct": 0.22,
+        "total_count": 86,
+        "total_share_pct": 0.9
+      },
+      {
+        "client": "薇斯卡亞",
+        "shelf_count": 80,
+        "shelf_share_pct": 0.97,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 80,
+        "total_share_pct": 0.84
+      },
+      {
+        "client": "富好",
+        "shelf_count": 77,
+        "shelf_share_pct": 0.94,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 77,
+        "total_share_pct": 0.8
+      },
+      {
+        "client": "沛航",
+        "shelf_count": 6,
+        "shelf_share_pct": 0.07,
+        "flat_count": 68,
+        "flat_share_pct": 5.02,
+        "total_count": 74,
+        "total_share_pct": 0.77
+      },
+      {
+        "client": "高立",
+        "shelf_count": 73,
+        "shelf_share_pct": 0.89,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 73,
+        "total_share_pct": 0.76
+      },
+      {
+        "client": "東方中宇",
+        "shelf_count": 68,
+        "shelf_share_pct": 0.83,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 68,
+        "total_share_pct": 0.71
+      },
+      {
+        "client": "恆誠",
+        "shelf_count": 68,
+        "shelf_share_pct": 0.83,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 68,
+        "total_share_pct": 0.71
+      },
+      {
+        "client": "香邑",
+        "shelf_count": 57,
+        "shelf_share_pct": 0.69,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 57,
+        "total_share_pct": 0.6
+      },
+      {
+        "client": "舞玖",
+        "shelf_count": 53,
+        "shelf_share_pct": 0.64,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 53,
+        "total_share_pct": 0.55
+      },
+      {
+        "client": "可麗娜",
+        "shelf_count": 49,
+        "shelf_share_pct": 0.6,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 49,
+        "total_share_pct": 0.51
+      },
+      {
+        "client": "超捷 / 財務部",
+        "shelf_count": 42,
+        "shelf_share_pct": 0.51,
+        "flat_count": 1,
+        "flat_share_pct": 0.07,
+        "total_count": 43,
+        "total_share_pct": 0.45
+      },
+      {
+        "client": "渡",
+        "shelf_count": 42,
+        "shelf_share_pct": 0.51,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 42,
+        "total_share_pct": 0.44
+      },
+      {
+        "client": "遠星文創",
+        "shelf_count": 41,
+        "shelf_share_pct": 0.5,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 41,
+        "total_share_pct": 0.43
+      },
+      {
+        "client": "合宇",
+        "shelf_count": 37,
+        "shelf_share_pct": 0.45,
+        "flat_count": 3,
+        "flat_share_pct": 0.22,
+        "total_count": 40,
+        "total_share_pct": 0.42
+      },
+      {
+        "client": "強電 / 盛科",
+        "shelf_count": 40,
+        "shelf_share_pct": 0.49,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 40,
+        "total_share_pct": 0.42
+      },
+      {
+        "client": "品思",
+        "shelf_count": 37,
+        "shelf_share_pct": 0.45,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 37,
+        "total_share_pct": 0.39
+      },
+      {
+        "client": "台灣海德堡",
+        "shelf_count": 31,
+        "shelf_share_pct": 0.38,
+        "flat_count": 3,
+        "flat_share_pct": 0.22,
+        "total_count": 34,
+        "total_share_pct": 0.36
+      },
+      {
+        "client": "激安殿堂",
+        "shelf_count": 29,
+        "shelf_share_pct": 0.35,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 29,
+        "total_share_pct": 0.3
+      },
+      {
+        "client": "泰唯",
+        "shelf_count": 22,
+        "shelf_share_pct": 0.27,
+        "flat_count": 6,
+        "flat_share_pct": 0.44,
+        "total_count": 28,
+        "total_share_pct": 0.29
+      },
+      {
+        "client": "采邑",
+        "shelf_count": 23,
+        "shelf_share_pct": 0.28,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 23,
+        "total_share_pct": 0.24
+      },
+      {
+        "client": "泰鋒",
+        "shelf_count": 22,
+        "shelf_share_pct": 0.27,
+        "flat_count": 1,
+        "flat_share_pct": 0.07,
+        "total_count": 23,
+        "total_share_pct": 0.24
+      },
+      {
+        "client": "畢嘉士",
+        "shelf_count": 22,
+        "shelf_share_pct": 0.27,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 22,
+        "total_share_pct": 0.23
+      },
+      {
+        "client": "捷寅",
+        "shelf_count": 22,
+        "shelf_share_pct": 0.27,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 22,
+        "total_share_pct": 0.23
+      },
+      {
+        "client": "睿能創意",
+        "shelf_count": 20,
+        "shelf_share_pct": 0.24,
+        "flat_count": 1,
+        "flat_share_pct": 0.07,
+        "total_count": 21,
+        "total_share_pct": 0.22
+      },
+      {
+        "client": "英霸聲學",
+        "shelf_count": 21,
+        "shelf_share_pct": 0.26,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 21,
+        "total_share_pct": 0.22
+      },
+      {
+        "client": "睿能新動力",
+        "shelf_count": 15,
+        "shelf_share_pct": 0.18,
+        "flat_count": 5,
+        "flat_share_pct": 0.37,
+        "total_count": 20,
+        "total_share_pct": 0.21
+      },
+      {
+        "client": "發發牧場",
+        "shelf_count": 20,
+        "shelf_share_pct": 0.24,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 20,
+        "total_share_pct": 0.21
+      },
+      {
+        "client": "明道",
+        "shelf_count": 20,
+        "shelf_share_pct": 0.24,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 20,
+        "total_share_pct": 0.21
+      },
+      {
+        "client": "汯錡",
+        "shelf_count": 19,
+        "shelf_share_pct": 0.23,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 19,
+        "total_share_pct": 0.2
+      },
+      {
+        "client": "和興",
+        "shelf_count": 18,
+        "shelf_share_pct": 0.22,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 18,
+        "total_share_pct": 0.19
+      },
+      {
+        "client": "辰鵬",
+        "shelf_count": 18,
+        "shelf_share_pct": 0.22,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 18,
+        "total_share_pct": 0.19
+      },
+      {
+        "client": "君瑞",
+        "shelf_count": 17,
+        "shelf_share_pct": 0.21,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 17,
+        "total_share_pct": 0.18
+      },
+      {
+        "client": "有倉",
+        "shelf_count": 12,
+        "shelf_share_pct": 0.15,
+        "flat_count": 4,
+        "flat_share_pct": 0.3,
+        "total_count": 16,
+        "total_share_pct": 0.17
+      },
+      {
+        "client": "純白色",
+        "shelf_count": 16,
+        "shelf_share_pct": 0.19,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 16,
+        "total_share_pct": 0.17
+      },
+      {
+        "client": "賽博購",
+        "shelf_count": 16,
+        "shelf_share_pct": 0.19,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 16,
+        "total_share_pct": 0.17
+      },
+      {
+        "client": "瑗予",
+        "shelf_count": 15,
+        "shelf_share_pct": 0.18,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 15,
+        "total_share_pct": 0.16
+      },
+      {
+        "client": "來歐盟",
+        "shelf_count": 14,
+        "shelf_share_pct": 0.17,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 14,
+        "total_share_pct": 0.15
+      },
+      {
+        "client": "三紡",
+        "shelf_count": 14,
+        "shelf_share_pct": 0.17,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 14,
+        "total_share_pct": 0.15
+      },
+      {
+        "client": "巨濎生物科技有限公司",
+        "shelf_count": 14,
+        "shelf_share_pct": 0.17,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 14,
+        "total_share_pct": 0.15
+      },
+      {
+        "client": "生態綠",
+        "shelf_count": 10,
+        "shelf_share_pct": 0.12,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 10,
+        "total_share_pct": 0.1
+      },
+      {
+        "client": "墨利斯",
+        "shelf_count": 10,
+        "shelf_share_pct": 0.12,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 10,
+        "total_share_pct": 0.1
+      },
+      {
+        "client": "哈克",
+        "shelf_count": 9,
+        "shelf_share_pct": 0.11,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 9,
+        "total_share_pct": 0.09
+      },
+      {
+        "client": "樂暢",
+        "shelf_count": 8,
+        "shelf_share_pct": 0.1,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 8,
+        "total_share_pct": 0.08
+      },
+      {
+        "client": "澳豐",
+        "shelf_count": 7,
+        "shelf_share_pct": 0.09,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 7,
+        "total_share_pct": 0.07
+      },
+      {
+        "client": "東渝國際",
+        "shelf_count": 6,
+        "shelf_share_pct": 0.07,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 6,
+        "total_share_pct": 0.06
+      },
+      {
+        "client": "美食多",
+        "shelf_count": 5,
+        "shelf_share_pct": 0.06,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 5,
+        "total_share_pct": 0.05
+      },
+      {
+        "client": "艾飛特",
+        "shelf_count": 5,
+        "shelf_share_pct": 0.06,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 5,
+        "total_share_pct": 0.05
+      },
+      {
+        "client": "先進工業",
+        "shelf_count": 5,
+        "shelf_share_pct": 0.06,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 5,
+        "total_share_pct": 0.05
+      },
+      {
+        "client": "日月欣",
+        "shelf_count": 4,
+        "shelf_share_pct": 0.05,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 4,
+        "total_share_pct": 0.04
+      },
+      {
+        "client": "歡沁",
+        "shelf_count": 3,
+        "shelf_share_pct": 0.04,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 3,
+        "total_share_pct": 0.03
+      },
+      {
+        "client": "得億",
+        "shelf_count": 3,
+        "shelf_share_pct": 0.04,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 3,
+        "total_share_pct": 0.03
+      },
+      {
+        "client": "伊利羅以",
+        "shelf_count": 2,
+        "shelf_share_pct": 0.02,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 2,
+        "total_share_pct": 0.02
+      },
+      {
+        "client": "八測",
+        "shelf_count": 0,
+        "shelf_share_pct": 0,
+        "flat_count": 2,
+        "flat_share_pct": 0.15,
+        "total_count": 2,
+        "total_share_pct": 0.02
+      },
+      {
+        "client": "BENQ",
+        "shelf_count": 1,
+        "shelf_share_pct": 0.01,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 1,
+        "total_share_pct": 0.01
+      },
+      {
+        "client": "科榮",
+        "shelf_count": 1,
+        "shelf_share_pct": 0.01,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 1,
+        "total_share_pct": 0.01
+      },
+      {
+        "client": "abc",
+        "shelf_count": 0,
+        "shelf_share_pct": 0,
+        "flat_count": 1,
+        "flat_share_pct": 0.07,
+        "total_count": 1,
+        "total_share_pct": 0.01
+      },
+      {
+        "client": "南崁資產",
+        "shelf_count": 0,
+        "shelf_share_pct": 0,
+        "flat_count": 1,
+        "flat_share_pct": 0.07,
+        "total_count": 1,
+        "total_share_pct": 0.01
+      }
+    ]
+  },
+  {
     "date": "2026-12-25",
     "warehouse": "南崁倉",
     "shelf_total": 12416,

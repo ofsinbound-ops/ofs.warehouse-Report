@@ -57,7 +57,166 @@
     "shelf_rate": 74.12,
     "flat_capacity": 1100,
     "flat_occupied": 341,
-    "flat_rate": 31.0
+    "flat_rate": 31
+  },
+  {
+    "date": "2026-12-24",
+    "warehouse": "八里二倉",
+    "shelf_total": 2664,
+    "shelf_occupied": 2160,
+    "shelf_rate": 81.08,
+    "flat_capacity": 1575,
+    "flat_occupied": 1613,
+    "flat_rate": 102.41,
+    "clients": [
+      {
+        "client": "廣達",
+        "shelf_count": 2160,
+        "shelf_share_pct": 100,
+        "flat_count": 1613,
+        "flat_share_pct": 100,
+        "total_count": 3773,
+        "total_share_pct": 100
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "warehouse": "台北港",
+    "shelf_total": 2937,
+    "shelf_occupied": 2298,
+    "shelf_rate": 78.24,
+    "flat_capacity": 1100,
+    "flat_occupied": 565,
+    "flat_rate": 51.36,
+    "clients": [
+      {
+        "client": "沅大",
+        "shelf_count": 1000,
+        "shelf_share_pct": 43.52,
+        "flat_count": 103,
+        "flat_share_pct": 18.23,
+        "total_count": 1103,
+        "total_share_pct": 38.53
+      },
+      {
+        "client": "廣達",
+        "shelf_count": 522,
+        "shelf_share_pct": 22.72,
+        "flat_count": 374,
+        "flat_share_pct": 66.19,
+        "total_count": 896,
+        "total_share_pct": 31.3
+      },
+      {
+        "client": "英勝",
+        "shelf_count": 511,
+        "shelf_share_pct": 22.24,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 511,
+        "total_share_pct": 17.85
+      },
+      {
+        "client": "英禾美",
+        "shelf_count": 131,
+        "shelf_share_pct": 5.7,
+        "flat_count": 17,
+        "flat_share_pct": 3.01,
+        "total_count": 148,
+        "total_share_pct": 5.17
+      },
+      {
+        "client": "康勝",
+        "shelf_count": 120,
+        "shelf_share_pct": 5.22,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 120,
+        "total_share_pct": 4.19
+      },
+      {
+        "client": "合璽",
+        "shelf_count": 3,
+        "shelf_share_pct": 0.13,
+        "flat_count": 57,
+        "flat_share_pct": 10.09,
+        "total_count": 60,
+        "total_share_pct": 2.1
+      },
+      {
+        "client": "長懋",
+        "shelf_count": 25,
+        "shelf_share_pct": 1.09,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 25,
+        "total_share_pct": 0.87
+      },
+      {
+        "client": "洛翌",
+        "shelf_count": 13,
+        "shelf_share_pct": 0.57,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 13,
+        "total_share_pct": 0.45
+      },
+      {
+        "client": "品元",
+        "shelf_count": 0,
+        "shelf_share_pct": 0,
+        "flat_count": 11,
+        "flat_share_pct": 1.95,
+        "total_count": 11,
+        "total_share_pct": 0.38
+      },
+      {
+        "client": "芮雅",
+        "shelf_count": 5,
+        "shelf_share_pct": 0.22,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 5,
+        "total_share_pct": 0.17
+      },
+      {
+        "client": "領峰",
+        "shelf_count": 4,
+        "shelf_share_pct": 0.17,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 4,
+        "total_share_pct": 0.14
+      },
+      {
+        "client": "清隆",
+        "shelf_count": 3,
+        "shelf_share_pct": 0.13,
+        "flat_count": 0,
+        "flat_share_pct": 0,
+        "total_count": 3,
+        "total_share_pct": 0.1
+      },
+      {
+        "client": "沐幸",
+        "shelf_count": 0,
+        "shelf_share_pct": 0,
+        "flat_count": 2,
+        "flat_share_pct": 0.35,
+        "total_count": 2,
+        "total_share_pct": 0.07
+      },
+      {
+        "client": "台北港資產",
+        "shelf_count": 0,
+        "shelf_share_pct": 0,
+        "flat_count": 1,
+        "flat_share_pct": 0.18,
+        "total_count": 1,
+        "total_share_pct": 0.03
+      }
+    ]
   },
   {
     "date": "2026-12-25",
